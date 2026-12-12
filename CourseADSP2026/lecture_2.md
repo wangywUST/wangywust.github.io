@@ -2169,8 +2169,6 @@ Having derived all three model classes, we can now compare their spectral behavi
 
 <iframe src="./CourseADSP2026/Fig/Chapter_2/arma_spectrum_interactive.html" width="100%" height="1080" style="border:0; border-radius:12px;" title="Interactive comparison of AR, MA, and ARMA power spectra"></iframe>
 
-> If the Markdown viewer blocks embedded HTML or JavaScript, open the [interactive AR/MA/ARMA spectrum explorer](./CourseADSP2026/Fig/Chapter_2/arma_spectrum_interactive.html) directly.
-
 ---
 
 **§5 Special Types of Random Processes**

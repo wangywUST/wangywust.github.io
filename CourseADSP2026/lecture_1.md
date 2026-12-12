@@ -198,10 +198,6 @@ so $\omega/(2\pi)$ is the fraction of a full cycle completed per sample.
 
 {% include figures/digital-frequency.html %}
 
-> If the Markdown viewer blocks embedded HTML or JavaScript, open the [interactive rad/sample demonstration](./CourseADSP2026/Fig/Chapter_1/digital_frequency_interactive.html) directly. The animated GIF below is a non-interactive fallback.
-
-![Animation showing phase advance per sample](./CourseADSP2026/Fig/Chapter_1/digital_frequency_rad_per_sample.gif)
-
 > **Dimensional note.** Formally, radians are dimensionless in SI. Writing rad/sample is nevertheless useful because it distinguishes digital angular frequency from analog angular frequency in rad/s and emphasizes that the phase increment is measured per discrete index step.
 
 ### Signals and Sequences
@@ -515,8 +511,6 @@ The interactive demonstration below connects four views of the same process:
 Change the sampling rate to see how the delay resolution changes. Move two paths into the same delay bin to observe that their complex coefficients combine; changing their phases can produce reinforcement or cancellation.
 
 <iframe src="./CourseADSP2026/Fig/Chapter_1/multipath_channel_tap_interactive.html" width="100%" height="2200" style="border:0; border-radius:12px;" title="Interactive multipath channel tap demonstration"></iframe>
-
-> If the Markdown viewer blocks embedded HTML or JavaScript, open the [interactive multipath channel tap demonstration](./CourseADSP2026/Fig/Chapter_1/multipath_channel_tap_interactive.html) directly.
 
 **Why OFDM helps.** Directly undoing the time-domain convolution $h(n)\ast x(n)$ can be difficult. OFDM is designed so that, after CP removal and an FFT, the channel becomes a simple per-subcarrier multiplication:
 
