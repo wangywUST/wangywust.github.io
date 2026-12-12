@@ -1343,6 +1343,54 @@
 
     {% include content-wrap.html %}
 
+    <!-- Visitor map (MapMyVisitors) — lazy-loaded after page load -->
+    <style>
+      .visitor-map-section {
+        max-width: 880px;
+        margin: 30px auto 10px;
+        padding: 0 20px;
+      }
+
+      #visitor-map-holder {
+        max-width: 840px;
+        margin: 0 auto;
+        overflow: hidden;
+        border-radius: 12px;
+      }
+
+      #visitor-map-holder img,
+      #visitor-map-holder svg {
+        max-width: 100%;
+        height: auto;
+      }
+    </style>
+
+    <section class="visitor-map-section" id="visitor-map-section" aria-label="访客分布">
+      <div id="visitor-map-holder"></div>
+    </section>
+
+    <script>
+      window.addEventListener('load', function () {
+        var holder = document.getElementById('visitor-map-holder');
+        var section = document.getElementById('visitor-map-section');
+        if (!holder || !section) return;
+
+        var s = document.createElement('script');
+        s.type = 'text/javascript';
+        s.id = 'mapmyvisitors';
+        s.async = true;
+        s.src = '//mapmyvisitors.com/map.js?d=j8Ir-iCglv2CE7bi9fo6hkiBgVGGVNbG7RlmLYYc9RI&cl=ffffff&w=a';
+        holder.appendChild(s);
+
+        // If the widget never appears (service unreachable), hide the section gracefully
+        setTimeout(function () {
+          if (!holder.querySelector('#mapmyvisitors-widget, .mapmyvisitors-map')) {
+            section.style.display = 'none';
+          }
+        }, 10000);
+      });
+    </script>
+
     {% include footer.html %}
   </body>
 </html>
