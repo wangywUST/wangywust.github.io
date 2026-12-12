@@ -50,45 +50,50 @@
       }
 
       #myLinks a {
-        color: #000000;
+        color: #1e3a8a;
         text-decoration: none;
-        font-size: 1.4rem;
-        font-weight: 500;
+        font-size: 1.45rem;
+        font-weight: 600;
         font-family: 'Crimson Pro', serif;
+        letter-spacing: 0.01em;
         position: relative;
-        padding: 8px 12px;
-        border-radius: 6px;
-        transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-        overflow: hidden;
+        padding: 8px 14px;
+        border-radius: 10px;
+        background-color: transparent;
+        transition: background-color 150ms ease-out;
       }
 
-      /* Enhanced navigation link hover effects */
-      #myLinks a::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: -100%;
-        width: 100%;
-        height: 100%;
-        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
-        transition: left 0.5s ease;
-        z-index: -1;
-      }
-
+      /* Hover: soft light wash — feedback lives on the interaction, not the rest state */
       #myLinks a:hover {
-        color: #2c5aa0;
-        background-color: rgba(44, 90, 160, 0.1);
-        transform: translateY(-2px);
-        box-shadow: 0 4px 12px rgba(44, 90, 160, 0.2);
+        background-color: rgba(255, 255, 255, 0.5);
       }
 
-      #myLinks a:hover::before {
-        left: 100%;
+      /* Current page: filled pill answers "where am I?" */
+      #myLinks a[aria-current="page"] {
+        color: #172554;
+        background-color: rgba(255, 255, 255, 0.9);
+        box-shadow: 0 1px 2px rgba(30, 64, 120, 0.12);
       }
 
+      #myLinks a[aria-current="page"]:hover {
+        background-color: rgba(255, 255, 255, 0.98);
+      }
+
+      /* Press feedback fires on pointer-down */
       #myLinks a:active {
-        transform: translateY(0);
-        transition: transform 0.1s ease;
+        transform: scale(0.97);
+        transition: transform 100ms ease-out;
+      }
+
+      #myLinks a:focus-visible {
+        outline: 2px solid rgba(37, 99, 235, 0.6);
+        outline-offset: 2px;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        #myLinks a:active {
+          transform: none;
+        }
       }
 
       /* Modified profile section with background image */
@@ -900,17 +905,22 @@
         }
 
         #myLinks a {
-          color: #e2e8f0;
+          color: #f1f5f9;
+          background-color: transparent;
         }
 
         #myLinks a:hover {
-          color: #4da6ff;
-          background-color: rgba(77, 166, 255, 0.15);
-          box-shadow: 0 4px 12px rgba(77, 166, 255, 0.3);
+          background-color: rgba(255, 255, 255, 0.1);
         }
 
-        #myLinks a::before {
-          background: linear-gradient(90deg, transparent, rgba(77, 166, 255, 0.2), transparent);
+        #myLinks a[aria-current="page"] {
+          color: #ffffff;
+          background-color: rgba(255, 255, 255, 0.18);
+          box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+        }
+
+        #myLinks a[aria-current="page"]:hover {
+          background-color: rgba(255, 255, 255, 0.24);
         }
 
         blockquote {

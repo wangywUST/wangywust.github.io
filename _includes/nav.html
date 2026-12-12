@@ -2,13 +2,13 @@
     <div class="topnav">
       <div class="content">
         <div id="myLinks">
-          <a href="index">主页</a>
-          <a href="/publications">论文发表</a>
-          <a href="/students">学生指导</a>
-          <a href="/teaching">教学</a>
-          <a href="/services">学术服务</a>
-          <a href="/awards">曾获荣誉</a>
-          <a href="/sponsors">主持经费</a>
+          <a href="index" {% if page.url == '/' or page.url == '/index.html' %}aria-current="page"{% endif %}>主页</a>
+          <a href="/publications" {% if page.url contains '/publications' %}aria-current="page"{% endif %}>论文发表</a>
+          <a href="/students" {% if page.url contains '/students' %}aria-current="page"{% endif %}>学生指导</a>
+          <a href="/teaching" {% if page.url contains '/teaching' %}aria-current="page"{% endif %}>教学</a>
+          <a href="/services" {% if page.url contains '/services' %}aria-current="page"{% endif %}>学术服务</a>
+          <a href="/awards" {% if page.url contains '/awards' %}aria-current="page"{% endif %}>曾获荣誉</a>
+          <a href="/sponsors" {% if page.url contains '/sponsors' %}aria-current="page"{% endif %}>主持经费</a>
         </div>
       </div>
     </div>
