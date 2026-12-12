@@ -28,7 +28,7 @@
         display: flex;
         justify-content: center;
         align-items: center;
-        max-width: 1200px;
+        max-width: 1150px;
         margin: 0 auto;
         padding: 0 20px;
       }
@@ -267,6 +267,18 @@
 
       .profile-info .position-affiliation a:hover {
         color: #1d4ed8;
+      }
+
+      .profile-info .position-affiliation .email-link {
+        font-family: 'Times New Roman', Times, serif;
+        font-size: 1.5rem;
+        font-weight: 400;
+        letter-spacing: 0.02em;
+        color: #1e40af;
+      }
+
+      .profile-info .position-affiliation .email-link:hover {
+        color: #1e3a8a;
       }
 
       /* 研究兴趣保留在右侧 */
@@ -886,6 +898,14 @@
           color: #3b82f6;
         }
 
+        .profile-info .position-affiliation .email-link {
+          color: #93c5fd;
+        }
+
+        .profile-info .position-affiliation .email-link:hover {
+          color: #dbeafe;
+        }
+
         .profile-info .research-interests {
           color: #cbd5e1;
         }
@@ -1185,7 +1205,6 @@
         margin: 0.42rem 0 0.22rem 0.12rem;
         padding: 0.16rem 0 0.16rem 1.3rem;
         border: 0;
-        border-left: 1px solid var(--md-list-guide);
         background: transparent;
       }
 
@@ -1298,7 +1317,7 @@
               <h1>王艺炜</h1>
               <div class="position-affiliation">教授</a></div>
               <div class="position-affiliation">东南大学 信息科学与工程学院 信号处理学科</a></div>
-              <div class="position-affiliation">电子邮箱: wangyw.evan@gmail.com</div>
+              <div class="position-affiliation">电子邮箱: <a href="mailto:wangyw.evan@gmail.com" class="email-link">wangyw.evan@gmail.com</a></div>
             </div>
           </div>
 
