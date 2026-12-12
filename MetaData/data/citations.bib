@@ -707,6 +707,15 @@
   year = {2026}
 }
 
+@inproceedings{tian2027headforcing,
+  author = {Tian, Jiahao and Wang, Yiwei and Cheng, Wei and Yu, Gang and Zhang, Chi},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  title = {Head Forcing: Long Autoregressive Video Generation via Head Heterogeneity},
+  abstract = {Autoregressive video diffusion models support real-time synthesis but suffer from error accumulation and context loss over long horizons. Profiling attention heads in AR video diffusion transformers reveals functionally distinct roles, local heads for detail refinement, anchor heads for structural stabilization, and memory heads for long-range context aggregation, yet existing methods treat them uniformly and allocate the KV cache suboptimally. Head Forcing is a training-free framework that assigns each head type a tailored KV cache strategy: local and anchor heads retain only essential tokens, while memory heads employ a hierarchical memory system with dynamic episodic updates for long-range consistency, and a head-wise RoPE re-encoding keeps positional encodings within the pretrained range. Without additional training, it extends generation from 5 seconds to minute-level duration, supports multi-prompt interactive synthesis, and consistently outperforms existing baselines.},
+  url = {https://arxiv.org/abs/2605.14487},
+  year = {2027}
+}
+
 @article{tong2026autagent,
   author = {Tong, Siqian and Xuan, Li and Wang, Yiwei and Bi, Baolong and Cai, Yujun and Liu, Shenghua and He, Yuchen and Chengpeng, HAO},
   journal = {International Conference on Machine Learning (ICML)},
@@ -1055,6 +1064,15 @@
   url = {https://arxiv.org/abs/2504.01048},
   volume = {34},
   year = {2025}
+}
+
+@inproceedings{xu2027contaff,
+  author = {Xu, Tianming and Wang, Ziyi and Wang, Xinshun and Gong, Jianian and Su, Yuqi and Wang, Yiwei and Cai, Yujun and Liu, Mengyuan},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  title = {ContAff: Measuring Interaction Responsiveness in Contact-Aligned 3D Affordance Grounding},
+  abstract = {Interaction images reveal not only what an object affords but where that affordance is realized through contact, yet benchmarks that score interactions independently reward models that produce nearly the same plausible heatmap for different contacts on the same object, following an object prior rather than the depicted interaction. ContAff formulates contact-aligned 3D affordance grounding to measure this interaction responsiveness, providing frame-specific 3D targets and 3.31 million unique unordered same-object pairs, with Setting 1 measuring single-interaction localization and Setting 2 evaluating responsiveness through a controlled response-recovery protocol in which each frozen predictor receives an identical capacity-controlled pair adapter. The reference model ContAff-Bind binds dense image patches to multi-scale 3D surface anchors to preserve the spatial support of local contact evidence. Experiments on seen and unseen objects show that localization scores can mask response failures, while ContAff-Bind ranks first in Setting 1 aIoU and in all four Setting 2 response metrics.},
+  url = {https://forroxy.github.io/ContAff/index.html},
+  year = {2027}
 }
 
 @inproceedings{yang2024alignedcotpromptinglargelanguage,

@@ -2,6 +2,34 @@
 
 <div class="publications">
 <ol class="bibliography">
+<h3 style="font-size: 30px; margin-top: 20px; margin-bottom: 5px;">2027</h3><hr style="margin-bottom: 5px;">
+<li style="margin-bottom: 20px;">
+<div class="pub-row" style="display: flex; align-items: center;">
+  <div class="text-container" style="flex: 1; display: flex; flex-direction: column; justify-content: center;">
+      <div class="title">Head Forcing: Long Autoregressive Video Generation via Head Heterogeneity</div>
+      <div class="author">Jiahao Tian, Yiwei Wang, Wei Cheng, Gang Yu, Chi Zhang.</div>
+      <div class="periodical"><em>Proceedings of the AAAI Conference on Artificial Intelligence, 2027.</em> <span style="color: red;">(CCF-A)</span></div>
+      <div class="links" style="margin-top: -5px;">
+        <a href="https://wangywust.github.io/pdfs/tian2027headforcing.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
+      </div>
+  </div>
+</div>
+</li>
+
+<li style="margin-bottom: 20px;">
+<div class="pub-row" style="display: flex; align-items: center;">
+  <div class="text-container" style="flex: 1; display: flex; flex-direction: column; justify-content: center;">
+      <div class="title">ContAff: Measuring Interaction Responsiveness in Contact-Aligned 3D Affordance Grounding</div>
+      <div class="author">Tianming Xu, Ziyi Wang, Xinshun Wang, Jianian Gong, Yuqi Su, Yiwei Wang, Yujun Cai, Mengyuan Liu.</div>
+      <div class="periodical"><em>Proceedings of the AAAI Conference on Artificial Intelligence, 2027.</em> <span style="color: red;">(CCF-A)</span></div>
+      <div class="links" style="margin-top: -5px;">
+        <a href="https://wangywust.github.io/pdfs/xu2027contaff.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
+      </div>
+  </div>
+</div>
+</li>
 <h3 style="font-size: 30px; margin-top: 20px; margin-bottom: 5px;">2026</h3><hr style="margin-bottom: 5px;">
 <li style="margin-bottom: 20px;">
 <div class="pub-row" style="display: flex; align-items: center;">
