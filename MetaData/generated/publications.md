@@ -1,8 +1,8 @@
-<h2 id="publications" style="margin: 2px 0px -15px;">Selected Publications <temp style="font-size:24px;">[</temp><a href="https://scholar.google.com/citations?user=Sh9QvBkAAAAJ&hl=en" target="_blank" style="font-size:24px;">Google Scholar</a><temp style="font-size:24px;">]</temp><temp style="font-size:24px;">[</temp><a href="https://dblp.org/pid/50/5889-1.html" target="_blank" style="font-size:24px;">DBLP</a><temp style="font-size:24px;">]</temp></h2>
+<h2 id="publications" style="margin: 2px 0px -15px; text-align: center;">Selected Publications <temp style="font-size:24px;">[</temp><a href="https://scholar.google.com/citations?user=Sh9QvBkAAAAJ&hl=en" target="_blank" style="font-size:24px;">Google Scholar</a><temp style="font-size:24px;">]</temp><temp style="font-size:24px;">[</temp><a href="https://dblp.org/pid/50/5889-1.html" target="_blank" style="font-size:24px;">DBLP</a><temp style="font-size:24px;">]</temp></h2>
 
 <div class="publications">
 <ol class="bibliography">
-<h3 style="font-size: 30px; margin-top: 20px; margin-bottom: 5px;">2027</h3><hr style="margin-bottom: 5px;">
+<h3 style="font-size: 30px; margin-top: 20px; margin-bottom: 5px; text-align: center;">2027</h3><hr style="border: none; height: 2px; width: 880px; max-width: 80%; margin: 8px auto 14px; background: linear-gradient(90deg, rgba(211, 47, 47, 0) 0%, #d32f2f 50%, rgba(211, 47, 47, 0) 100%);">
 <li style="margin-bottom: 20px;">
 <div class="pub-row" style="display: flex; align-items: center;">
   <div class="text-container" style="flex: 1; display: flex; flex-direction: column; justify-content: center;">
@@ -30,7 +30,7 @@
   </div>
 </div>
 </li>
-<h3 style="font-size: 30px; margin-top: 20px; margin-bottom: 5px;">2026</h3><hr style="margin-bottom: 5px;">
+<h3 style="font-size: 30px; margin-top: 20px; margin-bottom: 5px; text-align: center;">2026</h3><hr style="border: none; height: 2px; width: 880px; max-width: 80%; margin: 8px auto 14px; background: linear-gradient(90deg, rgba(211, 47, 47, 0) 0%, #d32f2f 50%, rgba(211, 47, 47, 0) 100%);">
 <li style="margin-bottom: 20px;">
 <div class="pub-row" style="display: flex; align-items: center;">
   <div class="text-container" style="flex: 1; display: flex; flex-direction: column; justify-content: center;">
@@ -724,7 +724,7 @@
   </div>
 </div>
 </li>
-<h3 style="font-size: 30px; margin-top: 20px; margin-bottom: 5px;">2025</h3><hr style="margin-bottom: 5px;">
+<h3 style="font-size: 30px; margin-top: 20px; margin-bottom: 5px; text-align: center;">2025</h3><hr style="border: none; height: 2px; width: 880px; max-width: 80%; margin: 8px auto 14px; background: linear-gradient(90deg, rgba(211, 47, 47, 0) 0%, #d32f2f 50%, rgba(211, 47, 47, 0) 100%);">
 <li style="margin-bottom: 20px;">
 <div class="pub-row" style="display: flex; align-items: center;">
   <div class="text-container" style="flex: 1; display: flex; flex-direction: column; justify-content: center;">
@@ -1148,7 +1148,7 @@
   </div>
 </div>
 </li>
-<h3 style="font-size: 30px; margin-top: 20px; margin-bottom: 5px;">2024</h3><hr style="margin-bottom: 5px;">
+<h3 style="font-size: 30px; margin-top: 20px; margin-bottom: 5px; text-align: center;">2024</h3><hr style="border: none; height: 2px; width: 880px; max-width: 80%; margin: 8px auto 14px; background: linear-gradient(90deg, rgba(211, 47, 47, 0) 0%, #d32f2f 50%, rgba(211, 47, 47, 0) 100%);">
 <li style="margin-bottom: 20px;">
 <div class="pub-row" style="display: flex; align-items: center;">
   <div class="text-container" style="flex: 1; display: flex; flex-direction: column; justify-content: center;">
@@ -1258,7 +1258,7 @@
   </div>
 </div>
 </li>
-<h3 style="font-size: 30px; margin-top: 20px; margin-bottom: 5px;">2023</h3><hr style="margin-bottom: 5px;">
+<h3 style="font-size: 30px; margin-top: 20px; margin-bottom: 5px; text-align: center;">2023</h3><hr style="border: none; height: 2px; width: 880px; max-width: 80%; margin: 8px auto 14px; background: linear-gradient(90deg, rgba(211, 47, 47, 0) 0%, #d32f2f 50%, rgba(211, 47, 47, 0) 100%);">
 <li style="margin-bottom: 20px;">
 <div class="pub-row" style="display: flex; align-items: center;">
   <div class="text-container" style="flex: 1; display: flex; flex-direction: column; justify-content: center;">
@@ -1332,7 +1332,7 @@
   </div>
 </div>
 </li>
-<h3 style="font-size: 30px; margin-top: 20px; margin-bottom: 5px;">2022</h3><hr style="margin-bottom: 5px;">
+<h3 style="font-size: 30px; margin-top: 20px; margin-bottom: 5px; text-align: center;">2022</h3><hr style="border: none; height: 2px; width: 880px; max-width: 80%; margin: 8px auto 14px; background: linear-gradient(90deg, rgba(211, 47, 47, 0) 0%, #d32f2f 50%, rgba(211, 47, 47, 0) 100%);">
 <li style="margin-bottom: 20px;">
 <div class="pub-row" style="display: flex; align-items: center;">
   <div class="text-container" style="flex: 1; display: flex; flex-direction: column; justify-content: center;">
@@ -1416,7 +1416,7 @@
   </div>
 </div>
 </li>
-<h3 style="font-size: 30px; margin-top: 20px; margin-bottom: 5px;">2021</h3><hr style="margin-bottom: 5px;">
+<h3 style="font-size: 30px; margin-top: 20px; margin-bottom: 5px; text-align: center;">2021</h3><hr style="border: none; height: 2px; width: 880px; max-width: 80%; margin: 8px auto 14px; background: linear-gradient(90deg, rgba(211, 47, 47, 0) 0%, #d32f2f 50%, rgba(211, 47, 47, 0) 100%);">
 <li style="margin-bottom: 20px;">
 <div class="pub-row" style="display: flex; align-items: center;">
   <div class="text-container" style="flex: 1; display: flex; flex-direction: column; justify-content: center;">
@@ -1556,7 +1556,7 @@
   </div>
 </div>
 </li>
-<h3 style="font-size: 30px; margin-top: 20px; margin-bottom: 5px;">2020</h3><hr style="margin-bottom: 5px;">
+<h3 style="font-size: 30px; margin-top: 20px; margin-bottom: 5px; text-align: center;">2020</h3><hr style="border: none; height: 2px; width: 880px; max-width: 80%; margin: 8px auto 14px; background: linear-gradient(90deg, rgba(211, 47, 47, 0) 0%, #d32f2f 50%, rgba(211, 47, 47, 0) 100%);">
 <li style="margin-bottom: 20px;">
 <div class="pub-row" style="display: flex; align-items: center;">
   <div class="text-container" style="flex: 1; display: flex; flex-direction: column; justify-content: center;">
@@ -1630,7 +1630,7 @@
   </div>
 </div>
 </li>
-<h3 style="font-size: 30px; margin-top: 20px; margin-bottom: 5px;">2019</h3><hr style="margin-bottom: 5px;">
+<h3 style="font-size: 30px; margin-top: 20px; margin-bottom: 5px; text-align: center;">2019</h3><hr style="border: none; height: 2px; width: 880px; max-width: 80%; margin: 8px auto 14px; background: linear-gradient(90deg, rgba(211, 47, 47, 0) 0%, #d32f2f 50%, rgba(211, 47, 47, 0) 100%);">
 <li style="margin-bottom: 20px;">
 <div class="pub-row" style="display: flex; align-items: center;">
   <div class="text-container" style="flex: 1; display: flex; flex-direction: column; justify-content: center;">
@@ -1644,7 +1644,7 @@
   </div>
 </div>
 </li>
-<h3 style="font-size: 30px; margin-top: 20px; margin-bottom: 5px;">2017</h3><hr style="margin-bottom: 5px;">
+<h3 style="font-size: 30px; margin-top: 20px; margin-bottom: 5px; text-align: center;">2017</h3><hr style="border: none; height: 2px; width: 880px; max-width: 80%; margin: 8px auto 14px; background: linear-gradient(90deg, rgba(211, 47, 47, 0) 0%, #d32f2f 50%, rgba(211, 47, 47, 0) 100%);">
 <li style="margin-bottom: 20px;">
 <div class="pub-row" style="display: flex; align-items: center;">
   <div class="text-container" style="flex: 1; display: flex; flex-direction: column; justify-content: center;">

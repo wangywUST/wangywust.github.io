@@ -241,7 +241,7 @@ def generate_bibliography_html(entries):
     # Sort entries by year from newest to oldest, grouped by venue, with Preprints/arXiv at the bottom for each year
     sorted_entries = sort_entries_by_year(entries)
 
-    html_content = '''<h2 id="publications" style="margin: 2px 0px -15px;">Selected Publications <temp style="font-size:24px;">[</temp><a href="https://scholar.google.com/citations?user=Sh9QvBkAAAAJ&hl=en" target="_blank" style="font-size:24px;">Google Scholar</a><temp style="font-size:24px;">]</temp><temp style="font-size:24px;">[</temp><a href="https://dblp.org/pid/50/5889-1.html" target="_blank" style="font-size:24px;">DBLP</a><temp style="font-size:24px;">]</temp></h2>
+    html_content = '''<h2 id="publications" style="margin: 2px 0px -15px; text-align: center;">Selected Publications <temp style="font-size:24px;">[</temp><a href="https://scholar.google.com/citations?user=Sh9QvBkAAAAJ&hl=en" target="_blank" style="font-size:24px;">Google Scholar</a><temp style="font-size:24px;">]</temp><temp style="font-size:24px;">[</temp><a href="https://dblp.org/pid/50/5889-1.html" target="_blank" style="font-size:24px;">DBLP</a><temp style="font-size:24px;">]</temp></h2>
 
 <div class="publications">
 <ol class="bibliography">
@@ -250,8 +250,14 @@ def generate_bibliography_html(entries):
     for entry in sorted_entries:
         current_year = entry.get('year', 'Unknown')
         if current_year != last_year:
-            # Add a divider for each new year
-            html_content += f'<h3 style="font-size: 30px; margin-top: 20px; margin-bottom: 5px;">{current_year}</h3><hr style="margin-bottom: 5px;">'
+            # Add a divider for each new year: centered year plus the bright-red
+            # fading rule used under the course-lecture titles (opaque at the
+            # center, transparent at both ends).
+            html_content += (
+                f'<h3 style="font-size: 30px; margin-top: 20px; margin-bottom: 5px; text-align: center;">{current_year}</h3>'
+                '<hr style="border: none; height: 2px; width: 880px; max-width: 80%; margin: 8px auto 14px; '
+                'background: linear-gradient(90deg, rgba(211, 47, 47, 0) 0%, #d32f2f 50%, rgba(211, 47, 47, 0) 100%);">'
+            )
             last_year = current_year
         html_content += generate_html(entry)
     html_content += '</ol>\n</div>'

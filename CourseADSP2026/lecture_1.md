@@ -3,6 +3,7 @@
 ## Chapter 1: Discrete-Time Signal Processing — Undergraduate DSP Review
 
 > 📖 Textbook: Manolakis, Ingle, Kogon — *Statistical and Adaptive Signal Processing*, Artech House, 2005
+>
 > Chapters covered: Ch. 1 (Introduction) + Ch. 2 (Fundamentals of Discrete-Time Signal Processing)
 
 ## Table of Contents

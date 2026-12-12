@@ -431,109 +431,76 @@
         box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
       }
 
-      /* Enhanced Table styles with rounded corners and hover effects */
+      /* ============================================================
+         Tables — three-line (booktabs) style
+         ------------------------------------------------------------
+         Structure comes from rules alone: a heavy rule above the
+         header, a hairline under it, a heavy rule closing the table.
+         No fills, no vertical rules, no shadow, no rounded card —
+         the table belongs to the page's typography instead of
+         floating as a card inside a card.
+         ============================================================ */
       table {
-        border-collapse: separate;
+        --tbl-ink: #111827;
+        --tbl-text: #26364a;
+        --tbl-muted: #52647a;
+        --tbl-rule: #111827;
+        --tbl-hover: rgba(17, 24, 39, 0.04);
+        border-collapse: collapse;
         border-spacing: 0;
         width: 100%;
-        margin: 2em 0;
-        overflow: hidden;
-        border-radius: 12px;
-        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.1);
-        font-family: 'Crimson Pro', serif;
+        margin: 1.9em 0;
+        background: transparent;
+        box-shadow: none;
+        font-family: 'Crimson Pro', Georgia, 'Times New Roman', serif;
         font-size: 18px;
-        background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
-        transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-        position: relative;
+        line-height: 1.5;
+        color: var(--tbl-text);
       }
 
-      /* Table hover effect */
-      table:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12), 0 4px 10px rgba(0, 0, 0, 0.08);
-      }
-
-      /* Add subtle gradient border */
-      table::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        height: 3px;
-        background: linear-gradient(90deg, #3b82f6, #06b6d4, #10b981, #f59e0b);
-        border-radius: 12px 12px 0 0;
-        z-index: 1;
-      }
-      
-      th, td {
-        padding: 16px 20px;
+      caption {
+        caption-side: top;
+        padding-bottom: 0.6em;
         text-align: left;
-        border: none;
-        position: relative;
-        transition: all 0.2s ease;
+        font-size: 0.86em;
+        color: var(--tbl-muted);
       }
 
-      /* Table header styling */
-      th {
-        background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
-        font-weight: 700;
-        color: #1e293b;
-        font-size: 16px;
-        letter-spacing: 0.025em;
-        text-transform: uppercase;
-        border-bottom: 2px solid #cbd5e1;
-        position: relative;
+      th, td {
+        padding: 0.66em 1em;
+        border: 0;
+        background: transparent;
+        text-align: left;
+        /* Figures line up by place value, not by glyph width. */
+        font-variant-numeric: tabular-nums;
       }
 
-      /* First header cell rounded corner */
-      th:first-child {
-        border-top-left-radius: 12px;
+      /* Header: same size and case as the body, set in semibold.
+         The rules above and below carry the hierarchy. */
+      thead th {
+        padding-top: 0.6em;
+        padding-bottom: 0.55em;
+        border-top: 2px solid var(--tbl-rule);
+        border-bottom: 1px solid var(--tbl-rule);
+        color: var(--tbl-ink);
+        font-size: 1em;
+        font-weight: 600;
+        letter-spacing: 0;
+        text-transform: none;
       }
 
-      /* Last header cell rounded corner */
-      th:last-child {
-        border-top-right-radius: 12px;
+      tbody tr:last-child td,
+      tfoot tr:last-child td {
+        border-bottom: 2px solid var(--tbl-rule);
       }
 
-      /* Table body styling */
+      /* Reading aid for wide rows: a whisper of ink and nothing else. */
       tbody tr {
-        transition: all 0.2s ease;
-        border-bottom: 1px solid rgba(226, 232, 240, 0.5);
+        transition: background-color 120ms ease-out;
       }
 
       tbody tr:hover {
-        background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
-        transform: scale(1.002);
-        box-shadow: inset 0 0 0 1px rgba(59, 130, 246, 0.1);
-      }
-
-      tbody tr:nth-child(even) {
-        background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
-      }
-
-      tbody tr:nth-child(even):hover {
-        background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
-      }
-
-      /* Last row rounded corners */
-      tbody tr:last-child td:first-child {
-        border-bottom-left-radius: 12px;
-      }
-
-      tbody tr:last-child td:last-child {
-        border-bottom-right-radius: 12px;
-      }
-
-      /* Cell hover effect */
-      td {
-        color: #374151;
-        line-height: 1.6;
-      }
-
-      td:hover {
-        background-color: rgba(59, 130, 246, 0.05);
-        color: #1e293b;
+        background-color: var(--tbl-hover);
       }
 
 /* 论文标题背景框样式 - 完全仿照itemize列表项 */
@@ -851,26 +818,38 @@
         width: 100%;
       }
 
-      /* Blockquote styling */
+      /* Blockquote styling
+         A slide card is already a surface.  A tinted box inside it competes
+         with the content it is supposed to support, so a blockquote is only
+         a quiet hairline rule: no fill, no blanket italic, no hover recolor. */
       blockquote {
-        border-left: 4px solid #ddeafc;
-        margin: 1.5em 0;
-        padding: 1em 1.5em;
-        background-color: #f8fbff;
-        font-style: italic;
-        color: #000000;
-        transition: border-left-color 0.3s ease, background-color 0.3s ease;
+        border-left: 2px solid #d6dce4;
+        margin: 1.4em 0;
+        padding: 0.05em 0 0.05em 1.1em;
+        background-color: transparent;
+        color: #364152;
       }
 
-      /* Drop the trailing margin of the last inner element so the box
+      /* Drop the trailing margin of the last inner element so the block
          hugs its text instead of leaving a blank band at the bottom. */
       blockquote > :last-child {
         margin-bottom: 0;
       }
 
-      blockquote:hover {
-        border-left-color: #4da6ff;
-        background-color: #f0f8ff;
+      /* Source note — the "📖 Textbook …" line that opens each section.
+         It is a citation, not a quotation: no rule, smaller, quieter.
+         The class is added by the script at the end of this file. */
+      blockquote.source-note {
+        margin: 1.1em 0 0.4em;
+        padding: 0;
+        border-left: 0;
+        color: #6b7684;
+        font-size: 0.88em;
+        line-height: 1.55;
+      }
+
+      blockquote.source-note > p {
+        margin: 0.3em 0;
       }
 
       @media screen and (max-width: 768px) {
@@ -954,16 +933,10 @@
         /* Mobile table adjustments */
         table {
           font-size: 16px;
-          border-radius: 8px;
-        }
-        
-        th, td {
-          padding: 10px 12px;
-          font-size: 0.9rem;
         }
 
-        th {
-          font-size: 0.85rem;
+        th, td {
+          padding: 0.5em 0.6em;
         }
 
         /* Mobile nested lists adjustments */
@@ -1199,14 +1172,13 @@
         }
 
         blockquote {
-          background-color: #2d3748;
-          border-left-color: #4a5568;
-          color: #cbd5e0;
+          background-color: transparent;
+          border-left-color: #3a424d;
+          color: #c3ccd8;
         }
 
-        blockquote:hover {
-          border-left-color: #4da6ff;
-          background-color: #1a2332;
+        blockquote.source-note {
+          color: #8d98a6;
         }
 
         /* Dark mode code blocks */
@@ -1238,50 +1210,13 @@
           background: linear-gradient(135deg, #475569 0%, #64748b 100%);
         }
         
-        /* Dark mode enhanced table styles */
+        /* Dark mode: the same three rules, drawn in light ink. */
         table {
-          background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-          box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4), 0 1px 3px rgba(0, 0, 0, 0.3);
-        }
-
-        table:hover {
-          box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5), 0 4px 10px rgba(0, 0, 0, 0.4);
-        }
-
-        table::before {
-          background: linear-gradient(90deg, #60a5fa, #34d399, #fbbf24, #f472b6);
-        }
-        
-        th {
-          background: linear-gradient(135deg, #334155 0%, #475569 100%);
-          color: #f1f5f9;
-          border-bottom-color: #64748b;
-        }
-
-        tbody tr {
-          border-bottom-color: rgba(100, 116, 139, 0.3);
-        }
-
-        tbody tr:hover {
-          background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%);
-          box-shadow: inset 0 0 0 1px rgba(96, 165, 250, 0.2);
-        }
-
-        tbody tr:nth-child(even) {
-          background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-        }
-
-        tbody tr:nth-child(even):hover {
-          background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%);
-        }
-        
-        td {
-          color: #cbd5e1;
-        }
-
-        td:hover {
-          background-color: rgba(96, 165, 250, 0.1);
-          color: #f1f5f9;
+          --tbl-ink: #f3f4f6;
+          --tbl-text: #dbe5f0;
+          --tbl-muted: #afbdcc;
+          --tbl-rule: #e5e7eb;
+          --tbl-hover: rgba(255, 255, 255, 0.05);
         }
 
         ol > li::before {
@@ -1472,9 +1407,9 @@
         margin: 14px auto 0;
         background: linear-gradient(
           90deg,
-          rgba(148, 163, 184, 0) 0%,
-          #94a3b8 50%,
-          rgba(148, 163, 184, 0) 100%
+          rgba(211, 47, 47, 0) 0%,
+          #d32f2f 50%,
+          rgba(211, 47, 47, 0) 100%
         );
       }
 
@@ -1501,9 +1436,9 @@
         margin: 14px auto 0;
         background: linear-gradient(
           90deg,
-          rgba(148, 163, 184, 0) 0%,
-          #94a3b8 50%,
-          rgba(148, 163, 184, 0) 100%
+          rgba(211, 47, 47, 0) 0%,
+          #d32f2f 50%,
+          rgba(211, 47, 47, 0) 100%
         );
       }
 
@@ -1634,6 +1569,14 @@
           break-after: page;
           page-break-after: always;
         }
+        /* Print the rules in ink, and never split a row across pages. */
+        table {
+          --tbl-ink: #111827;
+          --tbl-text: #111827;
+          --tbl-muted: #374151;
+          --tbl-hover: transparent;
+        }
+        tr { break-inside: avoid; page-break-inside: avoid; }
       }
 
       /* ============================================================
@@ -2043,6 +1986,23 @@
           /* Backward compatible: a page that contains lecture Markdown directly. */
           slideifyDirectChildren(root);
         }
+
+        /* ============================================================
+           Source notes
+           ------------------------------------------------------------
+           Every section opens with a "📖 Textbook …" blockquote.  That is a
+           citation, not a quotation, so it gets its own quiet style.
+           ============================================================ */
+        function markSourceNotes() {
+          root.querySelectorAll('blockquote').forEach((quote) => {
+            const first = quote.firstElementChild;
+            if (first && /^\u{1F4D6}/u.test(first.textContent.trim())) {
+              quote.classList.add('source-note');
+            }
+          });
+        }
+
+        markSourceNotes();
 
         /* ============================================================
            Fix Markdown TOC anchor IDs
