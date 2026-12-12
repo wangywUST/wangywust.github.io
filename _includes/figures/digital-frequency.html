@@ -1,0 +1,532 @@
+<!--
+  Interactive figure — digital angular frequency, in radians per sample.
+
+  Included inline with Jekyll's include tag, so it lives in the page's own
+  typography and scrolls with the page: no iframe, no card of its own, no
+  second scrollbar.  Everything is scoped under .df-figure, and the script
+  finds its own figure through document.currentScript, so the same fragment
+  also serves the standalone page digital_frequency_interactive.html.
+-->
+<style>
+  .df-figure {
+    --df-ink: #111827;
+    --df-text: #26364a;
+    --df-muted: #52647a;
+    --df-rule: #d6dce4;
+    --df-axis: #9aa5b4;
+    --df-accent: #2563eb;
+    --df-mark: #d32f2f;
+    --df-link: #1e40af;
+    --df-surface: #ffffff;
+    --df-plot-h: 340px;
+
+    margin: 1.8em 0 1.4em;
+    font-family: 'Crimson Pro', Georgia, 'Times New Roman', Times, serif;
+    font-size: 18px;
+    line-height: 1.5;
+    color: var(--df-text);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  .df-figure *,
+  .df-figure *::before,
+  .df-figure *::after {
+    box-sizing: border-box;
+  }
+
+  /* The control strip: a slider and three quiet actions between two
+     hairlines, the way the page's tables are ruled. */
+  .df-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5em 1.6em;
+    padding: 0.55em 0;
+    border-top: 1px solid var(--df-rule);
+    border-bottom: 1px solid var(--df-rule);
+  }
+
+  .df-slider {
+    flex: 1 1 280px;
+    max-width: 560px;
+    display: flex;
+    align-items: center;
+    gap: 0.8em;
+    min-width: 0;
+  }
+
+  .df-slider label {
+    font-style: italic;
+  }
+
+  /* A typeset line with a marker on it, not a system widget. */
+  .df-figure input[type='range'] {
+    -webkit-appearance: none;
+    appearance: none;
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 24px;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .df-figure input[type='range']::-webkit-slider-runnable-track {
+    height: 2px;
+    border-radius: 1px;
+    background: linear-gradient(
+      to right,
+      var(--df-ink) var(--df-fill, 50%),
+      var(--df-rule) var(--df-fill, 50%)
+    );
+  }
+
+  .df-figure input[type='range']::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    margin-top: -6px;
+    border: 1.5px solid var(--df-ink);
+    border-radius: 50%;
+    background: var(--df-surface);
+    box-shadow: 0 1px 2px rgba(17, 24, 39, 0.18);
+  }
+
+  .df-figure input[type='range']::-moz-range-track {
+    height: 2px;
+    border-radius: 1px;
+    background: var(--df-rule);
+  }
+
+  .df-figure input[type='range']::-moz-range-progress {
+    height: 2px;
+    border-radius: 1px;
+    background: var(--df-ink);
+  }
+
+  .df-figure input[type='range']::-moz-range-thumb {
+    width: 11px;
+    height: 11px;
+    border: 1.5px solid var(--df-ink);
+    border-radius: 50%;
+    background: var(--df-surface);
+  }
+
+  .df-figure input[type='range']:focus-visible {
+    outline: 2px solid var(--df-accent);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  .df-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  /* Actions read as links in the page's own ink; a hairline keeps them
+     apart without turning them into buttons. */
+  .df-actions button {
+    position: relative;
+    margin: 0;
+    padding: 0.2em 0.6em;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    color: var(--df-link);
+    font: inherit;
+    cursor: pointer;
+    transition: background-color 140ms ease-out;
+  }
+
+  .df-actions button + button::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 24%;
+    bottom: 24%;
+    width: 1px;
+    background: var(--df-rule);
+  }
+
+  .df-actions button:hover {
+    background-color: rgba(30, 64, 175, 0.08);
+  }
+
+  .df-actions button:active {
+    background-color: rgba(30, 64, 175, 0.15);
+  }
+
+  .df-actions button:focus-visible {
+    outline: 2px solid var(--df-accent);
+    outline-offset: 1px;
+  }
+
+  /* The live setting, stated in words under the controls. */
+  .df-state {
+    margin: 0.8em 0 0;
+    text-align: left;
+    color: var(--df-muted);
+  }
+
+  .df-figure b {
+    font-weight: 600;
+    color: var(--df-text);
+  }
+
+  .df-dot {
+    padding: 0 0.45em;
+  }
+
+  .df-panels {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0 2.4em;
+    align-items: start;
+    margin-top: 1.3em;
+  }
+
+  .df-panel {
+    margin: 0;
+    min-width: 0;
+  }
+
+  .df-panel figcaption {
+    margin-bottom: 0.45em;
+    text-align: center;
+    color: var(--df-muted);
+  }
+
+  .df-panel canvas {
+    display: block;
+    height: var(--df-plot-h);
+  }
+
+  #df-phasor {
+    width: var(--df-plot-h);
+    max-width: 100%;
+    margin: 0 auto;
+  }
+
+  #df-samples {
+    width: 100%;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .df-figure {
+      --df-ink: #f3f4f6;
+      --df-text: #dbe5f0;
+      --df-muted: #afbdcc;
+      --df-rule: #343a43;
+      --df-axis: #6b7684;
+      --df-accent: #60a5fa;
+      --df-mark: #f87171;
+      --df-link: #93c5fd;
+      --df-surface: #181c22;
+    }
+
+    .df-actions button:hover {
+      background-color: rgba(147, 197, 253, 0.12);
+    }
+
+    .df-actions button:active {
+      background-color: rgba(147, 197, 253, 0.2);
+    }
+  }
+
+  @media screen and (max-width: 780px) {
+    .df-figure {
+      --df-plot-h: 260px;
+    }
+
+    .df-panels {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.3em;
+    }
+  }
+</style>
+<figure class="df-figure">
+  <div class="df-controls">
+    <div class="df-slider">
+      <label for="df-omega">ω</label>
+      <input id="df-omega" type="range" min="0" max="1" step="0.01" value="0.5" aria-label="Phase increment ω, in units of π radians per sample">
+    </div>
+    <div class="df-actions">
+      <button type="button" id="df-play">Pause</button>
+      <button type="button" id="df-step">Step +1 sample</button>
+      <button type="button" id="df-reset">Reset</button>
+    </div>
+  </div>
+
+  <p class="df-state">
+    <i>ω</i> = <b id="df-omega-pi">0.50π</b> rad/sample = <b id="df-rad">1.571</b> rad = <b id="df-deg">90.0</b>° per sample<span class="df-dot">·</span>one cycle = <b id="df-period">4.00</b> samples
+  </p>
+
+  <div class="df-panels">
+    <figure class="df-panel">
+      <figcaption><i>n</i> = <b id="df-n">0</b>, phase = <i>ωn</i> = <b id="df-phase">0.00π</b></figcaption>
+      <canvas id="df-phasor" role="img" aria-label="Unit circle with a phasor at angle ωn"></canvas>
+    </figure>
+    <figure class="df-panel">
+      <figcaption><i>x</i>[<i>n</i>] = cos(<i>ωn</i>) = <b id="df-x">1.000</b></figcaption>
+      <canvas id="df-samples" role="img" aria-label="Stem plot of x[n] = cos(ωn) over the first 18 samples"></canvas>
+    </figure>
+  </div>
+
+  <script>
+    (() => {
+      const script = document.currentScript;
+      const root = script && script.closest('.df-figure');
+      if (!root || root.dataset.dfReady) return;
+      root.dataset.dfReady = 'true';
+
+      const $ = (id) => root.querySelector('#' + id);
+      const slider = $('df-omega');
+      const playBtn = $('df-play');
+      const stepBtn = $('df-step');
+      const resetBtn = $('df-reset');
+      const phasor = $('df-phasor');
+      const samples = $('df-samples');
+
+      const SAMPLES = 18;   /* samples drawn in the stem plot */
+      const STEP_MS = 650;  /* one sample per beat while playing */
+
+      let n = 0;
+      let playing = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let last = performance.now();
+      let onScreen = true;
+
+      const omega = () => parseFloat(slider.value) * Math.PI;
+
+      /* −0.000 reads as 0.000, and a hyphen as a minus sign. */
+      const num = (value, digits) => {
+        let text = value.toFixed(digits);
+        if (/^-0(\.0+)?$/.test(text)) text = text.slice(1);
+        return text.replace('-', '−');
+      };
+
+      /* The figure takes its colors from its own CSS, so it follows the
+         page into dark mode without a second palette in here. */
+      function palette() {
+        const style = getComputedStyle(root);
+        const read = (name) => style.getPropertyValue(name).trim();
+        return {
+          ink: read('--df-ink'),
+          text: read('--df-text'),
+          muted: read('--df-muted'),
+          axis: read('--df-axis'),
+          accent: read('--df-accent'),
+          mark: read('--df-mark'),
+          surface: read('--df-surface'),
+          font: style.fontFamily
+        };
+      }
+
+      /* Draw in CSS pixels at device resolution, so a hairline stays a
+         hairline on any display.  Returns null while the figure has no
+         layout yet (a closed lecture); the ResizeObserver below draws it
+         as soon as it does. */
+      function prepare(canvas) {
+        const w = canvas.clientWidth;
+        const h = canvas.clientHeight;
+        if (!w || !h) return null;
+        const dpr = Math.max(1, window.devicePixelRatio || 1);
+        const pw = Math.round(w * dpr);
+        const ph = Math.round(h * dpr);
+        if (canvas.width !== pw || canvas.height !== ph) {
+          canvas.width = pw;
+          canvas.height = ph;
+        }
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+        return { ctx, w, h };
+      }
+
+      function stroke(ctx, x1, y1, x2, y2, color, width) {
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.lineWidth = width;
+        ctx.strokeStyle = color;
+        ctx.stroke();
+      }
+
+      function label(ctx, pal, str, x, y, size, color, align, italic, halo) {
+        ctx.font = (italic ? 'italic ' : '') + size + 'px ' + pal.font;
+        ctx.textAlign = align;
+        ctx.textBaseline = 'alphabetic';
+        if (halo) {
+          /* A ring of the page's own surface, so a stem that passes
+             behind a number never strikes through it. */
+          ctx.lineWidth = 4;
+          ctx.lineJoin = 'round';
+          ctx.strokeStyle = halo;
+          ctx.strokeText(str, x, y);
+        }
+        ctx.fillStyle = color;
+        ctx.fillText(str, x, y);
+      }
+
+      function drawPhasor(pal, theta) {
+        const p = prepare(phasor);
+        if (!p) return;
+        const { ctx, w, h } = p;
+        const cx = w / 2;
+        const cy = h / 2;
+        const r = Math.min(w, h) / 2 - 30;
+
+        /* Axes and the unit circle: hairlines, like the page's rules. */
+        stroke(ctx, cx - r - 18, cy, cx + r + 18, cy, pal.axis, 1);
+        stroke(ctx, cx, cy - r - 18, cx, cy + r + 18, pal.axis, 1);
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, 2 * Math.PI);
+        ctx.lineWidth = 1.25;
+        ctx.strokeStyle = pal.axis;
+        ctx.stroke();
+
+        label(ctx, pal, '1', cx + r + 13, cy - 8, 15, pal.muted, 'center', false);
+        label(ctx, pal, '−1', cx - r - 15, cy - 8, 15, pal.muted, 'center', false);
+        label(ctx, pal, 'j', cx + 12, cy - r - 8, 15, pal.muted, 'center', true);
+        label(ctx, pal, '−j', cx + 15, cy + r + 22, 15, pal.muted, 'center', true);
+
+        /* The phasor, tipped with the same red as the current sample. */
+        const x = cx + r * Math.cos(theta);
+        const y = cy - r * Math.sin(theta);
+        stroke(ctx, cx, cy, x, y, pal.accent, 2);
+        ctx.beginPath();
+        ctx.arc(x, y, 5, 0, 2 * Math.PI);
+        ctx.fillStyle = pal.mark;
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(cx, cy, 2, 0, 2 * Math.PI);
+        ctx.fillStyle = pal.accent;
+        ctx.fill();
+      }
+
+      function drawSamples(pal, om) {
+        const p = prepare(samples);
+        if (!p) return;
+        const { ctx, w, h } = p;
+        const L = 46;
+        const R = 22;
+        const T = 14;
+        const B = 34;
+        const pw = w - L - R;
+        const ph = h - T - B;
+        if (pw <= 0 || ph <= 0) return;
+
+        const xAt = (i) => L + (i * pw) / (SAMPLES - 1);
+        const yAt = (v) => T + (ph * (1 - v)) / 2;
+        const active = n % SAMPLES;
+
+        stroke(ctx, L, yAt(0), L + pw, yAt(0), pal.ink, 1);
+        stroke(ctx, L, T, L, T + ph, pal.ink, 1);
+
+        for (let v = -1; v <= 1; v += 0.5) {
+          stroke(ctx, L - 5, yAt(v), L, yAt(v), pal.ink, 1);
+          label(ctx, pal, num(v, 1), L - 10, yAt(v) + 4.5, 13, pal.muted, 'right', false);
+        }
+
+        for (let i = 0; i < SAMPLES; i++) {
+          const x = xAt(i);
+          const y = yAt(Math.cos(om * i));
+          const isActive = i === active;
+          const color = isActive ? pal.mark : pal.accent;
+          stroke(ctx, x, yAt(0), x, y, color, isActive ? 2 : 1.25);
+          ctx.beginPath();
+          ctx.arc(x, y, isActive ? 4.5 : 3, 0, 2 * Math.PI);
+          ctx.fillStyle = color;
+          ctx.fill();
+        }
+
+        /* Index labels go on last, over the stems: a downward stem passes
+           right through this row.  Thin them out when the plot is narrow. */
+        const every = pw / (SAMPLES - 1) < 24 ? 2 : 1;
+        for (let i = 0; i < SAMPLES; i += every) {
+          label(ctx, pal, String(i), xAt(i), yAt(0) + 19, 13, pal.muted, 'center', false, pal.surface);
+        }
+        label(ctx, pal, 'n', L + pw + 9, yAt(0) + 5, 15, pal.text, 'left', true);
+      }
+
+      function render() {
+        const pal = palette();
+        const om = omega();
+        const theta = (om * n) % (2 * Math.PI);
+
+        slider.style.setProperty('--df-fill', (parseFloat(slider.value) * 100).toFixed(1) + '%');
+        $('df-omega-pi').textContent = num(om / Math.PI, 2) + 'π';
+        $('df-rad').textContent = num(om, 3);
+        $('df-deg').textContent = num((om * 180) / Math.PI, 1);
+        $('df-period').textContent = om === 0 ? '∞' : num((2 * Math.PI) / om, 2);
+        $('df-n').textContent = n;
+        $('df-phase').textContent = num(theta / Math.PI, 2) + 'π';
+        $('df-x').textContent = num(Math.cos(theta), 3);
+
+        drawPhasor(pal, theta);
+        drawSamples(pal, om);
+      }
+
+      function setPlaying(next) {
+        playing = next;
+        last = performance.now();
+        playBtn.textContent = playing ? 'Pause' : 'Play';
+      }
+
+      slider.addEventListener('input', () => {
+        n = 0;
+        render();
+      });
+
+      playBtn.addEventListener('click', () => setPlaying(!playing));
+
+      stepBtn.addEventListener('click', () => {
+        n += 1;
+        render();
+      });
+
+      resetBtn.addEventListener('click', () => {
+        n = 0;
+        setPlaying(false);
+        render();
+      });
+
+      function tick(now) {
+        if (playing && onScreen && now - last >= STEP_MS) {
+          n += 1;
+          last = now;
+          render();
+        }
+        requestAnimationFrame(tick);
+      }
+
+      /* Redraw whenever the figure gets its size (opening a lecture,
+         resizing the window) or the page changes theme. */
+      if ('ResizeObserver' in window) {
+        const observer = new ResizeObserver(render);
+        observer.observe(phasor);
+        observer.observe(samples);
+      } else {
+        window.addEventListener('resize', render);
+      }
+
+      const dark = window.matchMedia('(prefers-color-scheme: dark)');
+      if (dark.addEventListener) dark.addEventListener('change', render);
+
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);
+
+      /* Do not run the clock for a figure nobody is looking at. */
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver((entries) => {
+          onScreen = entries[0].isIntersecting;
+        }).observe(root);
+      }
+
+      setPlaying(playing);
+      render();
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</figure>

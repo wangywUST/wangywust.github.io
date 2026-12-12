@@ -412,23 +412,37 @@
         font-weight: 400;
       }
 
-      /* Enhanced inline code styles */
+      /* Inline code chips — quiet ink-on-paper marks, not little cards.
+         One flat tint, no border, no shadow, no hover lift. Set in the
+         page's own serif so terms like rad/sample read as prose units;
+         pre blocks keep their monospace face for real code. */
       :not(pre) > code {
-        background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
-        border-radius: 6px;
-        padding: 0.25em 0.5em;
-        font-size: 0.875em;
+        background-color: rgba(100, 116, 139, 0.10);
+        border-radius: 0.35em;
+        padding: 0.16em 0.4em;
+        font-family: inherit;
+        font-size: 0.85em;
         font-weight: 500;
-        color: #475569;
-        border: 1px solid #cbd5e1;
-        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
-        transition: all 0.2s ease;
+        letter-spacing: 0;
+        color: #334155;
+        transition: background-color 150ms ease-out;
       }
 
       :not(pre) > code:hover {
-        background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%);
-        transform: translateY(-1px);
-        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        background-color: rgba(100, 116, 139, 0.17);
+      }
+
+      /* A chip riding inside a link inherits the link's ink instead of
+         fighting it with its own box and color (e.g. TOC entries like
+         "How to Interpret rad/sample"). */
+      a > code,
+      a code {
+        color: inherit;
+        background-color: rgba(37, 99, 235, 0.08);
+      }
+
+      a:hover code {
+        background-color: rgba(37, 99, 235, 0.15);
       }
 
       /* ============================================================
@@ -1201,13 +1215,21 @@
         }
 
         :not(pre) > code {
-          background: linear-gradient(135deg, #334155 0%, #475569 100%);
+          background-color: rgba(148, 163, 184, 0.14);
           color: #cbd5e1;
-          border-color: #475569;
         }
 
         :not(pre) > code:hover {
-          background: linear-gradient(135deg, #475569 0%, #64748b 100%);
+          background-color: rgba(148, 163, 184, 0.22);
+        }
+
+        a > code,
+        a code {
+          background-color: rgba(96, 165, 250, 0.14);
+        }
+
+        a:hover code {
+          background-color: rgba(96, 165, 250, 0.22);
         }
         
         /* Dark mode: the same three rules, drawn in light ink. */
@@ -1580,6 +1602,288 @@
       }
 
       /* ============================================================
+         Lecture card pager
+         ------------------------------------------------------------
+         A quiet wayfinding control fixed to the right edge: the
+         previous card, the head of the card being read, and the next
+         card — plus a small "where am I" number.  It is a translucent
+         material (content stays readable through it), it answers the
+         press the instant the pointer lands, and it materializes only
+         once there is something to page through.
+
+         Proportion is the design: the capsule is exactly one button
+         wide plus a hair of padding, so it reads as a margin note
+         beside the cards instead of a second panel on top of them.
+         ============================================================ */
+      .lecture-pager {
+        position: fixed;
+        /* Rest in the gutter beside the 1320px wrapper when there is
+           room — 14px clear of the card's edge, which is where a 44px
+           capsule first fits — and hug the right edge otherwise. */
+        right: clamp(14px, calc((100vw - 1320px) / 2 - 65px), 48px);
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 60;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0;
+        padding: 5px;
+        border: 1px solid rgba(255, 255, 255, 0.55);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.62);
+        -webkit-backdrop-filter: blur(20px) saturate(180%);
+        backdrop-filter: blur(20px) saturate(180%);
+        /* The white rim catches the light; the hairline outside it keeps
+           the edge legible when the capsule floats over a white card. */
+        box-shadow:
+          0 0 0 1px rgba(15, 23, 42, 0.06),
+          0 10px 28px rgba(15, 23, 42, 0.12),
+          0 2px 6px rgba(15, 23, 42, 0.06);
+
+        /* Materialize as a surface — opacity and a small rise — instead
+           of blinking into existence. */
+        opacity: 0;
+        visibility: hidden;
+        translate: 0 10px;
+        pointer-events: none;
+        transition:
+          opacity 280ms ease,
+          translate 280ms ease,
+          visibility 0s linear 280ms;
+      }
+
+      .lecture-pager.is-visible {
+        opacity: 1;
+        visibility: visible;
+        translate: 0 0;
+        pointer-events: auto;
+        transition:
+          opacity 280ms ease,
+          translate 280ms ease,
+          visibility 0s;
+      }
+
+      .lecture-pager button {
+        -webkit-appearance: none;
+        appearance: none;
+        position: relative;
+        width: 32px;
+        height: 32px;
+        display: grid;
+        place-items: center;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: transparent;
+        color: #334155;
+        cursor: pointer;
+        transition:
+          background-color 140ms ease-out,
+          color 140ms ease-out,
+          opacity 160ms ease-out,
+          transform 100ms ease-out;
+      }
+
+      /* Press feedback fires on pointer-down, not on release. */
+      .lecture-pager button:active:not(:disabled) {
+        transform: scale(0.88);
+      }
+
+      /* The glyph is smaller, but the pointer target is not: widen the
+         hit area sideways only, so it never steals a neighbor's row. */
+      .lecture-pager button::after {
+        content: '';
+        position: absolute;
+        inset: 0 -6px;
+      }
+
+      .lecture-pager button:hover:not(:disabled) {
+        background: rgba(15, 23, 42, 0.07);
+        color: #0f172a;
+      }
+
+      .lecture-pager button:focus-visible {
+        outline: 2px solid rgba(37, 99, 235, 0.65);
+        outline-offset: 1px;
+      }
+
+      /* Boundaries resist: the button dims instead of failing silently. */
+      .lecture-pager button:disabled {
+        opacity: 0.3;
+        cursor: default;
+      }
+
+      .lecture-pager svg {
+        width: 16px;
+        height: 16px;
+        display: block;
+        /* Keep the stroke at the optical weight it had at 18px. */
+        stroke-width: 2.4;
+      }
+
+      /* The number doubles as a jump field: click it, type a card
+         number, press Enter.  It shows the live position as its
+         placeholder, and only the position — the total would widen the
+         capsule for every three-digit lecture and is one hover away in
+         the tooltip instead. */
+      .pager-count {
+        box-sizing: border-box;
+        /* One button wide, so the capsule stays a single column. */
+        width: 32px;
+        height: 24px;
+        margin: 0 0 2px;
+        padding: 0;
+        border: 1px solid transparent;
+        border-radius: 8px;
+        background: transparent;
+        font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+        font-size: 0.69rem;
+        font-weight: 600;
+        line-height: 22px;
+        letter-spacing: 0.02em;
+        font-variant-numeric: tabular-nums;
+        text-align: center;
+        color: #64748b;
+        caret-color: #2563eb;
+        cursor: text;
+        transition:
+          background-color 140ms ease-out,
+          border-color 140ms ease-out,
+          box-shadow 140ms ease-out,
+          color 140ms ease-out;
+      }
+
+      .pager-count::placeholder {
+        color: inherit;
+        opacity: 1;
+      }
+
+      /* While typing, the live position steps aside.  A placeholder is
+         drawn in the same centered box as the caret, so leaving it
+         there put the caret inside the number ("55 /| 112"). */
+      .pager-count:focus::placeholder {
+        color: transparent;
+      }
+
+      .pager-count:hover {
+        background: rgba(15, 23, 42, 0.06);
+      }
+
+      .pager-count:focus {
+        outline: none;
+        background: #ffffff;
+        border-color: rgba(37, 99, 235, 0.5);
+        box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.16);
+        color: #1e293b;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        .lecture-pager {
+          border-color: rgba(255, 255, 255, 0.09);
+          background: rgba(24, 28, 34, 0.72);
+          box-shadow:
+            0 0 0 1px rgba(0, 0, 0, 0.3),
+            0 10px 28px rgba(0, 0, 0, 0.4),
+            0 2px 6px rgba(0, 0, 0, 0.25);
+        }
+
+        .lecture-pager button {
+          color: #cbd5e1;
+        }
+
+        .lecture-pager button:hover:not(:disabled) {
+          background: rgba(255, 255, 255, 0.1);
+          color: #f1f5f9;
+        }
+
+        .pager-count {
+          color: #8d98a6;
+        }
+
+        .pager-count:hover {
+          background: rgba(255, 255, 255, 0.09);
+        }
+
+        .pager-count:focus {
+          background: #181c22;
+          border-color: rgba(96, 165, 250, 0.55);
+          box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.2);
+          color: #e2e8f0;
+        }
+      }
+
+      /* Frostier surfaces when the user asks for less transparency. */
+      @media (prefers-reduced-transparency: reduce) {
+        .lecture-pager {
+          background: #ffffff;
+          -webkit-backdrop-filter: none;
+          backdrop-filter: none;
+        }
+      }
+
+      @media (prefers-color-scheme: dark) and (prefers-reduced-transparency: reduce) {
+        .lecture-pager {
+          background: #181c22;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .lecture-pager {
+          translate: none;
+          transition: opacity 200ms ease, visibility 0s linear 200ms;
+        }
+
+        .lecture-pager.is-visible {
+          transition: opacity 200ms ease, visibility 0s;
+        }
+
+        .lecture-pager button {
+          transition:
+            background-color 140ms ease-out,
+            color 140ms ease-out,
+            opacity 160ms ease-out;
+        }
+
+        .lecture-pager button:active:not(:disabled) {
+          transform: none;
+        }
+      }
+
+      /* Touch wants a larger target than the slim desktop capsule
+         gives, so the whole control grows by a few pixels. */
+      @media screen and (max-width: 768px) {
+        .lecture-pager {
+          right: 6px;
+          padding: 5px;
+        }
+
+        .lecture-pager button {
+          width: 36px;
+          height: 36px;
+        }
+
+        .lecture-pager svg {
+          width: 17px;
+          height: 17px;
+        }
+
+        .pager-count {
+          width: 36px;
+          height: 26px;
+          line-height: 24px;
+          font-size: 0.66rem;
+        }
+      }
+
+      @media print {
+        .lecture-pager {
+          display: none !important;
+        }
+      }
+
+      /* ============================================================
          Markdown lists
          ------------------------------------------------------------
          Keep the first level readable and use quiet guide rails and
@@ -1854,7 +2158,10 @@
     <!--
       The course index Markdown wraps each lecture in <details class="lecture-toggle">
       and then includes lecture_N.md inside it.  These overrides intentionally live
-      AFTER {{ content }} so they beat the inline <style> from that intermediate file.
+      AFTER the page content so they beat the inline <style> from that intermediate
+      file.  (Keep Liquid out of this comment: anything rendered here is a second,
+      invisible copy of the whole page, and a closing comment marker inside that
+      copy would leak it into the document.)
     -->
     <style id="nested-lecture-slide-overrides">
       /* Keep the compact card when a lecture is closed, but remove the giant outer
@@ -2104,6 +2411,293 @@
         }
 
         root.dataset.slideified = 'true';
+      })();
+    </script>
+
+    <!--
+      Lecture card pager — a quiet wayfinding control for the slide cards.
+      Previous card / head of the card being read / next card.  The state
+      (current card, counter, disabled boundaries) is recomputed from the
+      live scroll position, so it stays truthful while the user scrolls
+      freely, and the control materializes only when there is something
+      to page through.
+    -->
+    <script>
+      (function () {
+        if (document.querySelector('.lecture-pager')) return;
+
+        const reduceMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+        /* --- build the control ------------------------------------------- */
+        const SVG_NS = 'http://www.w3.org/2000/svg';
+
+        function makeIcon(paths) {
+          const svg = document.createElementNS(SVG_NS, 'svg');
+          svg.setAttribute('viewBox', '0 0 24 24');
+          svg.setAttribute('fill', 'none');
+          svg.setAttribute('stroke', 'currentColor');
+          svg.setAttribute('stroke-width', '2');
+          svg.setAttribute('stroke-linecap', 'round');
+          svg.setAttribute('stroke-linejoin', 'round');
+          svg.setAttribute('aria-hidden', 'true');
+          paths.forEach((d) => {
+            const path = document.createElementNS(SVG_NS, 'path');
+            path.setAttribute('d', d);
+            svg.appendChild(path);
+          });
+          return svg;
+        }
+
+        function makeButton(className, label, paths) {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = className;
+          button.setAttribute('aria-label', label);
+          button.title = label;
+          button.appendChild(makeIcon(paths));
+          return button;
+        }
+
+        const pager = document.createElement('nav');
+        pager.className = 'lecture-pager';
+        pager.setAttribute('aria-label', 'Lecture card pager');
+
+        /* The number is also the jump field: click it, type a card
+           number, press Enter.  The live position stays visible as the
+           placeholder, so a stale number can never sit in the pill. */
+        const countEl = document.createElement('input');
+        countEl.type = 'text';
+        countEl.className = 'pager-count';
+        countEl.inputMode = 'numeric';
+        countEl.autocomplete = 'off';
+        countEl.setAttribute('aria-label', 'Jump to card number');
+
+        function renderCount(current, total) {
+          /* Only the position is permanent: it answers "where am I",
+             and it matches the number printed in the card's corner.
+             The total answers "how much is left", which is wanted now
+             and then, not constantly — so it waits in the tooltip. */
+          countEl.placeholder = String(current + 1).padStart(2, '0');
+          countEl.title =
+            'Card ' + (current + 1) + ' of ' + total + ' — type a number, press Enter';
+          countEl.setAttribute('aria-label', 'Jump to card number, 1 to ' + total);
+        }
+
+        countEl.addEventListener('focus', () => {
+          countEl.value = '';
+        });
+
+        countEl.addEventListener('blur', () => {
+          countEl.value = '';
+        });
+
+        countEl.addEventListener('input', () => {
+          const cleaned = countEl.value.replace(/[^0-9]/g, '').slice(0, 4);
+          if (cleaned !== countEl.value) countEl.value = cleaned;
+        });
+
+        countEl.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            commitJump();
+          } else if (e.key === 'Escape') {
+            countEl.blur();
+          }
+        });
+
+        function commitJump() {
+          const digits = countEl.value.replace(/[^0-9]/g, '');
+          countEl.value = '';
+          const slides = visibleSlides();
+          if (!digits.length || !slides.length) return;
+          /* Out-of-range numbers clamp to the real boundaries instead of
+             failing silently. */
+          const target = Math.min(
+            Math.max(parseInt(digits, 10), 1),
+            slides.length
+          );
+          travelTo(target - 1);
+          countEl.blur();
+        }
+
+        const prevButton = makeButton('pager-prev', 'Previous card', ['M6 15l6-6 6 6']);
+        const topButton = makeButton('pager-top', 'Top of current card', [
+          'M5 4h14',            /* the card's head, drawn as a top rule   */
+          'M12 20V9',           /* shaft                                  */
+          'M6.5 14.5 12 9l5.5 5.5', /* arrowhead rising toward it         */
+        ]);
+        const nextButton = makeButton('pager-next', 'Next card', ['M6 9l6 6 6-6']);
+
+        pager.appendChild(countEl);
+        pager.appendChild(prevButton);
+        pager.appendChild(topButton);
+        pager.appendChild(nextButton);
+        document.body.appendChild(pager);
+
+        /* --- state -------------------------------------------------------- */
+
+        /* A card counts only when it is actually rendered: every ancestor
+           <details> open and nothing hidden.  Closed lectures contribute
+           nothing, which is exactly what the counter should show. */
+        function slideIsVisible(slide) {
+          for (let node = slide; node && node !== document.body; node = node.parentElement) {
+            if (node.hidden) return false;
+            if (node.tagName === 'DETAILS' && !node.open) return false;
+          }
+          return true;
+        }
+
+        /* Only a lecture's cards can be paged through.  The shared layout
+           also wraps ordinary page sections (Teaching, Services…) in
+           .lecture-slide cards, and those are not a lecture to step
+           through — so the pager stays out of pages that have no
+           .lecture-toggle, and out of a course index until a lecture is
+           opened. */
+        function visibleSlides() {
+          return Array.from(
+            document.querySelectorAll('.lecture-toggle .lecture-slide')
+          ).filter(slideIsVisible);
+        }
+
+        /* The card being read: the last one whose top has passed the
+           viewport top.  Deep inside a long card this is still that card;
+           above the first card it settles on the first card. */
+        const EDGE_PX = 48;
+        /* Hysteresis band around "the head sits at the viewport top":
+           within this many pixels above it, rising back would be a
+           pointless nudge of a few pixels. */
+        const HEAD_REACH_PX = 32;
+
+        function currentSlideIndex(slides) {
+          /* Pinned at the document's end, short trailing cards and the
+             footer keep the last heads from ever reaching the viewport
+             top, so the probe below would name an earlier card while the
+             reader is looking at the last one.  At the end, the last card
+             is the card being read. */
+          if (
+            slides.length &&
+            document.documentElement.scrollHeight > window.innerHeight + 4 &&
+            window.scrollY + window.innerHeight >=
+              document.documentElement.scrollHeight - 4
+          ) {
+            return slides.length - 1;
+          }
+          let index = 0;
+          for (let i = 0; i < slides.length; i += 1) {
+            if (slides[i].getBoundingClientRect().top <= EDGE_PX) index = i;
+            else break;
+          }
+          return index;
+        }
+
+        let shown = false;
+
+        function update() {
+          const slides = visibleSlides();
+
+          if (slides.length < 2) {
+            if (shown) {
+              shown = false;
+              pager.classList.remove('is-visible');
+            }
+            return;
+          }
+
+          if (!shown) {
+            shown = true;
+            pager.classList.add('is-visible');
+          }
+
+          const current = currentSlideIndex(slides);
+          prevButton.disabled = current <= 0;
+          nextButton.disabled = current >= slides.length - 1;
+          const cardTop = slides[current].getBoundingClientRect().top;
+          /* Dim while the head sits at the viewport top (rising back is a
+             pointless nudge), and also when the page cannot physically
+             bring the head up — not enough content below it — where the
+             button would be a dead click. */
+          const headAtTop = cardTop > -HEAD_REACH_PX && cardTop <= EDGE_PX;
+          const headScroll =
+            Math.min(
+              cardTop + window.scrollY - 24, /* .lecture-slide scroll-margin */
+              document.documentElement.scrollHeight - window.innerHeight
+            ) - window.scrollY;
+          topButton.disabled = headAtTop || Math.abs(headScroll) <= 4;
+          renderCount(current, slides.length);
+        }
+
+        /* Native smooth scrolling is interruptible: a fresh user scroll
+           cancels it, and reduced motion gets an instant jump. */
+        function scrollToSlide(slide) {
+          slide.scrollIntoView({
+            behavior: reduceMotionQuery.matches ? 'auto' : 'smooth',
+            block: 'start',
+          });
+        }
+
+        /* While a programmatic scroll is in flight the live position still
+           lags behind, so a second quick click must build on the logical
+           target — not re-target the same card.  The target expires once
+           the flight has had time to land. */
+        let navTarget = null;
+        let navTargetTimer = 0;
+
+        function baseIndex(slides) {
+          return navTarget !== null ? navTarget : currentSlideIndex(slides);
+        }
+
+        function travelTo(index) {
+          const slides = visibleSlides();
+          if (index < 0 || index >= slides.length) return;
+          navTarget = index;
+          clearTimeout(navTargetTimer);
+          navTargetTimer = setTimeout(() => {
+            navTarget = null;
+          }, 800);
+          scrollToSlide(slides[index]);
+        }
+
+        prevButton.addEventListener('click', () => {
+          travelTo(baseIndex(visibleSlides()) - 1);
+        });
+
+        nextButton.addEventListener('click', () => {
+          travelTo(baseIndex(visibleSlides()) + 1);
+        });
+
+        topButton.addEventListener('click', () => {
+          travelTo(baseIndex(visibleSlides()));
+        });
+
+        /* --- keep the control truthful while the page moves --------------- */
+        let ticking = false;
+
+        function scheduleUpdate() {
+          if (ticking) return;
+          ticking = true;
+          requestAnimationFrame(() => {
+            update();
+            ticking = false;
+          });
+        }
+
+        window.addEventListener('scroll', scheduleUpdate, { passive: true });
+        window.addEventListener('resize', scheduleUpdate, { passive: true });
+
+        /* Opening or closing a lecture changes which cards exist, so any
+           in-flight target is void.  Defer one frame so the course-index
+           script's show/hide pass (which also listens to this event) has
+           finished before we measure. */
+        document.querySelectorAll('details').forEach((details) => {
+          details.addEventListener('toggle', () => {
+            navTarget = null;
+            clearTimeout(navTargetTimer);
+            scheduleUpdate();
+          });
+        });
+
+        update();
+        window.addEventListener('load', scheduleUpdate, { once: true });
       })();
     </script>
 

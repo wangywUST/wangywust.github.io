@@ -196,7 +196,7 @@ so $\omega/(2\pi)$ is the fraction of a full cycle completed per sample.
 
 **Interactive demonstration.** Move the $\omega$ slider and use Play, Step, or Reset to see the rotating phasor and the discrete samples change together.
 
-<iframe src="./CourseADSP2026/Fig/Chapter_1/digital_frequency_interactive.html" width="100%" height="720" style="border:0; border-radius:12px;" title="Interactive digital angular frequency demonstration"></iframe>
+{% include figures/digital-frequency.html %}
 
 > If the Markdown viewer blocks embedded HTML or JavaScript, open the [interactive rad/sample demonstration](./CourseADSP2026/Fig/Chapter_1/digital_frequency_interactive.html) directly. The animated GIF below is a non-interactive fallback.
 
