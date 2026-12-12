@@ -10,9 +10,6 @@ keywords: yiwei wang, wang yiwei, nus, ucla, uc merced, amazon, natural language
 canonical: https://wangywust.github.io/
 description: Yiwei Wang is an Assistant Professor at UC Merced. His research lies in natural language processing.
 
-# The option is used to enable the Johns Hopkins template.
-enable_hopkins_logo: true
-
 # The option is used to show the last update time.
 enable_last_update: true
 
@@ -44,7 +41,3 @@ exclude:
   - LOCAL_PREVIEW.md
   # Local bundler gem directory (created by serve.ps1 / bundle install)
   - vendor
-
-research_interests: "Natural Language Processing, Machine Learning, AI Safety"
-bio: "简短的个人介绍..."
-keywords_list: ["NLP", "Machine Learning", "PyTorch", "Transformers", "AI Ethics"]
