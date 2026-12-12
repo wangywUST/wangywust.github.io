@@ -1,55 +1,5 @@
-<!DOCTYPE html>
-<html lang="{{ site.lang | default: "en-US" }}">
-  <head>
-    <title>{{ site.title }}'s Homepage</title>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
-    <meta name="description" content="{{ site.title }}">
-    <meta name="keywords" content="{{ site.keywords }}">
-
-    <!-- Meta tags remain the same -->
-    <meta property="og:type" content="website">
-    <meta property="og:title" content="{{ site.title }} | {{ site.affiliation }}">
-    <meta property="og:url" content="{{ site.canonical }}">
-    <meta property="og:site_name" content="{{ site.title }} | {{ site.affiliation }}">
-    <meta property="og:description" content="{{ site.description }}">
-    <meta property="og:locale" content="default">
-    <meta property="og:image" content="{{ site.avatar }}">
-    <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="{{ site.title }} | {{ site.affiliation }}">
-    <meta property="twitter:description" content="{{ site.description }}">
-    <meta name="twitter:image" content="{{ site.avatar }}">
-
-    <link rel="canonical" href="{{site.canonical}}"/>
-    <link rel="icon" media="(prefers-color-scheme:dark)" href="{{ site.favicon_dark }}" type="image/png" />
-    <link rel="icon" media="(prefers-color-scheme:light)" href="{{ site.favicon }}" type="image/png" />
-    
-    <!-- External resources -->
-    <link rel=stylesheet href=https://cdnjs.cloudflare.com/ajax/libs/academicons/1.8.6/css/academicons.min.css integrity="sha256-uFVgMKfistnJAfoCUQigIl+JfUaP47GrRKjf6CTPVmw=" crossorigin=anonymous>
-    <link rel=stylesheet href=https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.11.2/css/all.min.css integrity="sha256-+N4/V/SbAFiW1MPBCXnfnP9QSN3+Keu+NlB+0ev/YKQ=" crossorigin=anonymous>
-    
-    <!-- Google Fonts - Crimson Pro -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
-
-    <!-- MathJax Configuration -->
-    <script type="text/x-mathjax-config">
-      MathJax.Hub.Config({
-        tex2jax: {
-          inlineMath: [['$','$'], ['\\(','\\)']],
-          processEscapes: true
-        },
-        TeX: {
-          equationNumbers: {
-            autoNumber: "AMS"
-          }
-        }
-      });
-    </script>
-    <script type="text/javascript" async
-      src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-AMS-MML_HTMLorMML">
-    </script>
+{% include head-open.html %}
+    {% include mathjax.html %}
     
     <!-- Custom styles -->
     <style>
@@ -1329,20 +1279,7 @@
     </style>
   </head>
   <body>
-    <!-- Navigation -->
-    <div class="topnav">
-      <div class="content">
-        <div id="myLinks">
-          <a href="index">主页</a>
-          <a href="/publications">论文发表</a>
-          <a href="/students">学生指导</a>
-          <a href="/teaching">教学</a>
-          <a href="/services">学术服务</a>
-          <a href="/awards">曾获荣誉</a>
-          <a href="/sponsors">主持经费</a>
-        </div>
-      </div>
-    </div>
+    {% include nav.html %}
 
     <!-- Profile Section -->
     <div class="profile-section">
@@ -1373,35 +1310,8 @@
       </div>
     </div>
 
-    <!-- Main Content -->
-    <div class="wrapper">
-      <div class="main-content">
-        {{ content }}
-      </div>
-    </div>
+    {% include content-wrap.html %}
 
-    <!-- Footer -->
-    <footer>
-      {% if site.enable_last_update %}
-      <small>Last Update:
-        <script>
-          const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-          var modiDate = new Date(document.lastModified);
-          var showAs = modiDate.getDate() + ". " + monthNames[modiDate.getMonth()] + " " + modiDate.getFullYear();
-          document.write(showAs);
-        </script>
-      </small>
-      {% endif %}
-      
-      <!-- Footer links -->
-      <div style="font: 12px/1.2 'Crimson Pro', serif">
-        {% if site.imprint %}
-        <a href="{{ site.imprint }}" rel="noopener">Imprint / Impressum</a><br>
-        {% endif %}
-        {% if site.data_protection %}
-        <a href="{{ site.data_protection }}" rel="noopener">Data Protection / Datenschutzhinweis</a>
-        {% endif %}
-      </div>
-    </footer>
+    {% include footer.html %}
   </body>
 </html>

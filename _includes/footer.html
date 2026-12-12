@@ -1,0 +1,23 @@
+<!-- Footer -->
+    <footer>
+      {% if site.enable_last_update %}
+      <small>Last Update:
+        <script>
+          const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+          var modiDate = new Date(document.lastModified);
+          var showAs = modiDate.getDate() + ". " + monthNames[modiDate.getMonth()] + " " + modiDate.getFullYear();
+          document.write(showAs);
+        </script>
+      </small>
+      {% endif %}
+      
+      <!-- Footer links -->
+      <div style="font: 12px/1.2 'Crimson Pro', serif">
+        {% if site.imprint %}
+        <a href="{{ site.imprint }}" rel="noopener">Imprint / Impressum</a><br>
+        {% endif %}
+        {% if site.data_protection %}
+        <a href="{{ site.data_protection }}" rel="noopener">Data Protection / Datenschutzhinweis</a>
+        {% endif %}
+      </div>
+    </footer>
