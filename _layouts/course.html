@@ -1448,22 +1448,28 @@
 
       .slide-level-1 > h1:first-child {
         max-width: 1160px;
-        margin: 0;
+        margin: 0 auto;
         font-size: clamp(2rem, 2.55vw, 2.8rem);
         line-height: 1.12;
         letter-spacing: -0.015em;
         color: #111827;
+        text-align: center;
       }
 
-      /* Keep only a very quiet section marker. */
+      /* Keep only a very quiet section marker: a soft rule that fades at both ends. */
       .slide-level-1 > h1:first-child::after {
         content: '';
         display: block;
-        width: 300px;
+        width: 880px;
+        max-width: 80%;
         height: 2px;
-        margin-top: 14px;
-        border-radius: 2px;
-        background: #cbd5e1;
+        margin: 14px auto 0;
+        background: linear-gradient(
+          90deg,
+          rgba(148, 163, 184, 0) 0%,
+          #94a3b8 50%,
+          rgba(148, 163, 184, 0) 100%
+        );
       }
 
       /* H2 = compact section divider. */
@@ -1474,21 +1480,59 @@
 
       .slide-level-2 > h2:first-child {
         margin-top: 0;
-        padding-bottom: 0.42em;
-        border-bottom: 1px solid #e5e7eb;
+        text-align: center;
         font-size: clamp(1.7rem, 2.25vw, 2.2rem);
         color: #1f2937;
       }
 
-      /* H3 = normal content slide. Long topics grow instead of clipping. */
+      /* Same soft fading rule as the H1 divider. */
+      .slide-level-2 > h2:first-child::after {
+        content: '';
+        display: block;
+        width: 880px;
+        max-width: 80%;
+        height: 2px;
+        margin: 14px auto 0;
+        background: linear-gradient(
+          90deg,
+          rgba(148, 163, 184, 0) 0%,
+          #94a3b8 50%,
+          rgba(148, 163, 184, 0) 100%
+        );
+      }
+
+      /* First H3 subsection merged into its H2 section card: quieter and centered.
+         No underline of its own — it pairs directly with the table/content below,
+         whose own top accent already provides the decoration. */
+      .slide-level-2 > h3 {
+        margin-top: 1em;
+        margin-bottom: 0.35em;
+        text-align: center;
+        font-size: clamp(1.25rem, 1.6vw, 1.55rem);
+        color: #1f2937;
+      }
+
+      .slide-level-2 > h3 + table,
+      .slide-level-2 > h3 + pre {
+        margin-top: 0.5em;
+      }
+
+      /* H3 = normal content slide. Long topics grow instead of clipping.
+         Same centered treatment as the merged subsection titles: no underline,
+         title pairs tightly with the content below. */
       .slide-level-3 { min-height: 0; }
 
       .slide-level-3 > h3:first-child {
         margin-top: 0;
-        padding-bottom: 0.42em;
-        border-bottom: 1px solid #e5e7eb;
-        font-size: clamp(1.55rem, 2.1vw, 2rem);
-        color: #111827;
+        margin-bottom: 0.35em;
+        text-align: center;
+        font-size: clamp(1.25rem, 1.6vw, 1.55rem);
+        color: #1f2937;
+      }
+
+      .slide-level-3 > h3:first-child + table,
+      .slide-level-3 > h3:first-child + pre {
+        margin-top: 0.5em;
       }
 
       .lecture-slide > :last-child { margin-bottom: 0; }
@@ -1525,7 +1569,7 @@
         }
         .slide-level-1 > h1:first-child::after {
           width: 54px;
-          margin-top: 12px;
+          margin: 12px auto 0;
         }
         .slide-level-2 { min-height: 120px; }
         .slide-level-3 { min-height: 0; }
@@ -1548,7 +1592,25 @@
           color: #f3f4f6;
           border-color: #343a43;
         }
-        .slide-level-1 > h1:first-child::after { background: #4b5563; }
+        .slide-level-1 > h1:first-child::after {
+          background: linear-gradient(
+            90deg,
+            rgba(107, 114, 128, 0) 0%,
+            #6b7280 50%,
+            rgba(107, 114, 128, 0) 100%
+          );
+        }
+        .slide-level-2 > h2:first-child::after {
+          background: linear-gradient(
+            90deg,
+            rgba(107, 114, 128, 0) 0%,
+            #6b7280 50%,
+            rgba(107, 114, 128, 0) 100%
+          );
+        }
+        .slide-level-2 > h3 {
+          color: #e5e7eb;
+        }
         .lecture-slide h4 { border-top-color: #343a43; }
         .lecture-slide::after { color: #6b7280; }
       }
@@ -1901,6 +1963,15 @@
             fragment.appendChild(currentSlide);
           }
 
+          /* True once the card holds real content (tables, lists, figures…).
+             Intro paragraphs and whitespace do not count. */
+          function slideHasBodyContent(slide) {
+            return Array.from(slide.children).some((child, index) => {
+              if (index === 0) return false;
+              return child.tagName !== 'P';
+            });
+          }
+
           nodes.forEach((node) => {
             const isHeading =
               node.nodeType === Node.ELEMENT_NODE && /^(H1|H2|H3)$/.test(node.tagName);
@@ -1909,6 +1980,21 @@
 
             if (isHeading) {
               const level = Number(node.tagName.substring(1));
+
+              /* A section header whose only content is a short intro (heading +
+                 paragraphs) would render as an almost-empty card when the next
+                 node is an H3 subsection.  Keep that first H3 inside the same
+                 card instead of starting a new slide. */
+              if (
+                level === 3 &&
+                currentSlide &&
+                currentSlide.classList.contains('slide-level-2') &&
+                !slideHasBodyContent(currentSlide)
+              ) {
+                currentSlide.appendChild(node);
+                return;
+              }
+
               startSlide(level);
               if (node.id) currentSlide.setAttribute('aria-labelledby', node.id);
               currentSlide.appendChild(node);
