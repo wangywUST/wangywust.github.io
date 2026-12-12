@@ -862,6 +862,12 @@
         transition: border-left-color 0.3s ease, background-color 0.3s ease;
       }
 
+      /* Drop the trailing margin of the last inner element so the box
+         hugs its text instead of leaving a blank band at the bottom. */
+      blockquote > :last-child {
+        margin-bottom: 0;
+      }
+
       blockquote:hover {
         border-left-color: #4da6ff;
         background-color: #f0f8ff;

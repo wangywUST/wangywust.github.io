@@ -104,9 +104,11 @@ def generate_image_filename(entry):
 
 # Function to generate PDF URL based on the bib entry ID
 def generate_pdf_url(entry):
-    # Get the entry ID and create the PDF URL
+    # Get the entry ID and create the PDF URL.
+    # Root-relative so the link resolves on the live site AND stays local
+    # in preview (an absolute URL would jump from localhost to production).
     entry_id = entry.get('ID', 'default')
-    return f"https://wangywust.github.io/pdfs/{entry_id}.pdf"
+    return f"/pdfs/{entry_id}.pdf"
 
 # Function to check if a paper is a Preprint or ArXiv
 def is_preprint(entry):

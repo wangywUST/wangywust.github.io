@@ -7,7 +7,7 @@ layout: homepage
 **Recruiting Ph.D. students and Research Interns. Either onsite or remotely is fine.**<br>
 
 ## Teaching
-- Instructor, [Modern Digital Signal Processing](https://wangywust.github.io/adsp-course-2026) at Southeast University, 2027
+- Instructor, [Modern Digital Signal Processing](/adsp-course-2026) at Southeast University, 2027
 - Instructor, Large Language Models at University of California, Merced, 2025
 - Teaching Assistant, [Knowledge Discovery and Data Mining](https://nusmods.com/modules/CS5228/knowledge-discovery-and-data-mining) at National University of Singapore, 2020 and 2021
 - Teaching Assistant, [Big Data Systems for Data Science](https://nusmods.com/modules/CS5228/knowledge-discovery-and-data-mining) at National University of Singapore, 2021

@@ -10,7 +10,7 @@
       <div class="author">Jiahao Tian, Yiwei Wang, Wei Cheng, Gang Yu, Chi Zhang.</div>
       <div class="periodical"><em>Proceedings of the AAAI Conference on Artificial Intelligence, 2027.</em> <span style="color: red;">(CCF-A)</span></div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/tian2027headforcing.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/tian2027headforcing.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -24,7 +24,7 @@
       <div class="author">Tianming Xu, Ziyi Wang, Xinshun Wang, Jianian Gong, Yuqi Su, Yiwei Wang, Yujun Cai, Mengyuan Liu.</div>
       <div class="periodical"><em>Proceedings of the AAAI Conference on Artificial Intelligence, 2027.</em> <span style="color: red;">(CCF-A)</span></div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/xu2027contaff.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/xu2027contaff.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -38,7 +38,7 @@
       <div class="author">Baolong Bi, Yuyao Ge, Shenghua Liu, Yuchen He, Siqian Tong, Lizhe Chen, Lingrui Mei, Zehao Li, Yiwei Wang, Yujun Cai, Ming-Hsuan Yang, Xueqi Cheng.</div>
       <div class="periodical"><em>IEEE Transactions on Pattern Analysis and Machine Intelligence (TPAMI), 2026.</em> <span style="color: red;">(CCF-A)</span> <span style="color: red;">(JCR Q1)</span></div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/bi2026promptcd.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/bi2026promptcd.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -52,7 +52,7 @@
       <div class="author">Honghao Fu, Jiacheng Chen, Manxi Lin, Junjun Zheng, Xiangheng Kong, Yiwei Wang, Xin Yu, Miao Xu, Yuning Jiang, Yujun Cai.</div>
       <div class="periodical"><em>Advances in Neural Information Processing Systems (NeurIPS), 2026.</em> <span style="color: red;">(CCF-A)</span></div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/fu2026adamrec.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/fu2026adamrec.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -66,7 +66,7 @@
       <div class="author">Yuyao Ge, Yiwei Wang, Yuchen He, Baolong Bi, Lingrui Mei, Jiayu Yao, Lizhe Chen, Shenghua Liu.</div>
       <div class="periodical"><em>Advances in Neural Information Processing Systems (NeurIPS), 2026.</em> <span style="color: red;">(CCF-A)</span></div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/ge2026skillforge.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/ge2026skillforge.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -80,7 +80,7 @@
       <div class="author">Haonan Ge, Yiwei Wang, Hang Wu, Yujun Cai.</div>
       <div class="periodical"><em>Advances in Neural Information Processing Systems (NeurIPS), 2026.</em> <span style="color: red;">(CCF-A)</span></div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/ge2026streaming.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/ge2026streaming.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -94,7 +94,7 @@
       <div class="author">Zhixiong Nan, Haoyu Lu, Tao Xiang, Yiwei Wang.</div>
       <div class="periodical"><em>Advances in Neural Information Processing Systems (NeurIPS), 2026.</em> <span style="color: red;">(CCF-A)</span></div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/nan2026scti.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/nan2026scti.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -108,7 +108,7 @@
       <div class="author">Lexin Wang, Shenghua Liu, Yiwei Wang, Jiafeng Guo, Xueqi Cheng.</div>
       <div class="periodical"><em>Findings of the 2026 Conference on Empirical Methods in Natural Language Processing (EMNLP), 2026.</em> </div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/wang2026readable.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/wang2026readable.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -122,7 +122,7 @@
       <div class="author">Jiayu Yao, Yiwei Wang, Anmeng Zhang, Zhe Sun, Songsong Wang, Lingrui Mei, Yuyao Ge, Shenghua Liu.</div>
       <div class="periodical"><em>Findings of the 2026 Conference on Empirical Methods in Natural Language Processing (EMNLP), 2026.</em> </div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/yao2026multimodal.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/yao2026multimodal.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -136,7 +136,7 @@
       <div class="author">Rongzhi Zhu, Yi Liu, Jiancheng Wang, Xiangyu Liu, Zequn Sun, Yiwei Wang, Yu Deng, Zijian Zhou, Wei Hu.</div>
       <div class="periodical"><em>Findings of the 2026 Conference on Empirical Methods in Natural Language Processing (EMNLP), 2026.</em> </div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/zhu2026save.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/zhu2026save.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -150,7 +150,7 @@
       <div class="author">Zehao Li, Hao Jiang, Yujun Cai, Jianing Chen, Baolong Bi, Shuqin Gao, Honglong Zhao, Yiwei Wang, Tianlu Mao, Zhaoqi Wang.</div>
       <div class="periodical"><em>Proceedings of the 34th ACM International Conference on Multimedia (ACM MM), 2026.</em> <span style="color: red;">(CCF-A)</span></div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/li2026stdr.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/li2026stdr.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -164,7 +164,7 @@
       <div class="author">Yuyao Ge, Shenghua Liu, Yiwei Wang, Baolong Bi, Lingrui Mei, Jiayu Yao, Tianyu Liu, Jiafeng Guo, Xueqi Cheng.</div>
       <div class="periodical"><em>Conference on Language Modeling (COLM), 2026.</em> </div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/ge2026prism.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/ge2026prism.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -178,7 +178,7 @@
       <div class="author">Zhetong Zhang, Honghao Fu, Miao Xu, Yiwei Wang, Yujun Cai.</div>
       <div class="periodical"><em>Conference on Language Modeling (COLM), 2026.</em> </div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/zhang2026vdeal.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/zhang2026vdeal.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -192,7 +192,7 @@
       <div class="author">Yuyao Ge, Shenghua Liu, Yiwei Wang, Lingrui Mei, Baolong Bi, Xuanshan Zhou, Jiayu Yao, Jiafeng Guo, Xueqi Cheng.</div>
       <div class="periodical"><em>Computer Vision--ECCV 2026: 19th European Conference, 2026.</em> </div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/ge2026focusing.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/ge2026focusing.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -206,7 +206,7 @@
       <div class="author">Xingjian Tao, Yiwei Wang, Yujun Cai, Yifan Song, Jing Tang.</div>
       <div class="periodical"><em>Computer Vision--ECCV 2026: 19th European Conference, 2026.</em> </div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/tao2026viewfusion.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/tao2026viewfusion.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -220,7 +220,7 @@
       <div class="author">Lexin Wang, Shenghua Liu, Yiwei Wang, Yujun Cai, Yuyao Ge, Jiayu Yao, Jiafeng Guo, Xueqi Cheng.</div>
       <div class="periodical"><em>Computer Vision--ECCV 2026: 19th European Conference, 2026.</em> </div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/wang2026highlightbench.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/wang2026highlightbench.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -234,7 +234,7 @@
       <div class="author">Honghao Fu, Miao Xu, Yiwei Wang, Dailing Zhang, Jun Liu, Yujun Cai.</div>
       <div class="periodical"><em>Association for Computational Linguistics ACL, 2026.</em> <span style="color: red;">(CCF-A)</span></div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/fu2026videostir.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/fu2026videostir.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -248,7 +248,7 @@
       <div class="author">Boyan Han, Yiwei Wang, Yi Song, Yujun Cai, Chi Zhang.</div>
       <div class="periodical"><em>Association for Computational Linguistics ACL, 2026.</em> <span style="color: red;">(CCF-A)</span></div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/han2026dynamic.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/han2026dynamic.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -262,7 +262,7 @@
       <div class="author">Zheng He, Yiwei Wang, Hongxing Wang, Yujun Cai.</div>
       <div class="periodical"><em>Association for Computational Linguistics ACL, 2026.</em> <span style="color: red;">(CCF-A)</span></div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/he2026recon.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/he2026recon.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -276,7 +276,7 @@
       <div class="author">Wenjia Jiang, Yiwei Wang, Boyan Han, Joey Tianyi Zhou, Chi Zhang.</div>
       <div class="periodical"><em>Association for Computational Linguistics ACL, 2026.</em> <span style="color: red;">(CCF-A)</span></div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/jiang2026sqlagent.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/jiang2026sqlagent.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -290,7 +290,7 @@
       <div class="author">Lingrui Mei, Shenghua Liu, Yiwei Wang, Yuyao Ge, Baolong Bi, Jiayu Yao, Jun Wan, Ziling Yin, Jiafeng Guo, Xueqi Cheng.</div>
       <div class="periodical"><em>Association for Computational Linguistics ACL, 2026.</em> <span style="color: red;">(CCF-A)</span></div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/mei2026gated.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/mei2026gated.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -304,7 +304,7 @@
       <div class="author">Lingrui Mei, Shenghua Liu, Yiwei Wang, Baolong Bi, Ruibin Yuan, Xueqi Cheng.</div>
       <div class="periodical"><em>Association for Computational Linguistics ACL, 2026.</em> <span style="color: red;">(CCF-A)</span></div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/mei2026hiddenguard.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/mei2026hiddenguard.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -318,7 +318,7 @@
       <div class="author">Lingrui Mei, Shenghua Liu, Yiwei Wang, Baolong Bi, Yuyao Ge, Jun Wan, Yurong Wu, Xueqi Cheng.</div>
       <div class="periodical"><em>Association for Computational Linguistics ACL, 2026.</em> <span style="color: red;">(CCF-A)</span></div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/mei2026steep.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/mei2026steep.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -332,7 +332,7 @@
       <div class="author">Zhixue Song, Boyan Han, Yiwei Wang, Chi Zhang.</div>
       <div class="periodical"><em>Association for Computational Linguistics ACL, 2026.</em> <span style="color: red;">(CCF-A)</span></div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/song2026hard.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/song2026hard.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -346,7 +346,7 @@
       <div class="author">Xingjian Tao, Yiwei Wang, Yujun Cai, Yihong Luo, Kai Han, Jing Tang.</div>
       <div class="periodical"><em>Association for Computational Linguistics ACL, 2026.</em> <span style="color: red;">(CCF-A)</span></div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/tao2026mitigating.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/tao2026mitigating.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -360,7 +360,7 @@
       <div class="author">Xingjian Tao, Yiwei Wang, Yujun Cai, Yihong Luo, Jing Tang.</div>
       <div class="periodical"><em>Association for Computational Linguistics ACL, 2026.</em> <span style="color: red;">(CCF-A)</span></div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/tao2026rectifying.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/tao2026rectifying.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -374,7 +374,7 @@
       <div class="author">Baolong Bi, Shenghua Liu, Yiwei Wang, Siqian Tong, Lingrui Mei, Yuyao Ge, Yilong Xu, Jiafeng Guo, Xueqi Cheng.</div>
       <div class="periodical"><em>International Conference on Machine Learning (ICML), 2026.</em> <span style="color: red;">(CCF-A)</span></div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/bi2026reward.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/bi2026reward.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -388,7 +388,7 @@
       <div class="author">Yixin Song, Guangchi Liu, Xiangyu Xu, Shaofeng Li, Zhen Ling, Yiwei Wang, Yujun Cai.</div>
       <div class="periodical"><em>International Conference on Machine Learning (ICML), 2026.</em> <span style="color: red;">(CCF-A)</span></div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/song2026mimolp.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/song2026mimolp.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -402,7 +402,7 @@
       <div class="author">Siqian Tong, Li Xuan, Yiwei Wang, Baolong Bi, Yujun Cai, Shenghua Liu, Yuchen He, HAO Chengpeng.</div>
       <div class="periodical"><em>International Conference on Machine Learning (ICML), 2026.</em> <span style="color: red;">(CCF-A)</span></div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/tong2026autagent.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/tong2026autagent.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -416,7 +416,7 @@
       <div class="author">Zhicheng Yang, Zhijiang Guo, Yinya Huang, Yongxin Wang, Wenlei Shi, Yiwei Wang, Xiaodan Liang, Jing Tang.</div>
       <div class="periodical"><em>International Conference on Machine Learning (ICML), 2026.</em> <span style="color: red;">(CCF-A)</span></div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/yang2026accordion.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/yang2026accordion.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -430,7 +430,7 @@
       <div class="author">Zhicheng Yang, Zhijiang Guo, Yinya Huang, Yongxin Wang, Dongchun Xie, Hanhui Li, Yiwei Wang, Xiaodan Liang, Jing Tang.</div>
       <div class="periodical"><em>International Conference on Machine Learning (ICML), 2026.</em> <span style="color: red;">(CCF-A)</span></div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/yang2026depthbreadth.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/yang2026depthbreadth.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -444,7 +444,7 @@
       <div class="author">Bingxuan Li, Yiming Cui, Yicheng He, Yiwei Wang, Shu Zhang, Longyin Wen, Yulei Niu.</div>
       <div class="periodical"><em>Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR), 2026.</em> <span style="color: red;">(CCF-A)</span></div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/li2026echofoley.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/li2026echofoley.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -458,7 +458,7 @@
       <div class="author">Samyak Rawlekar, Amitabh Swain, Yujun Cai, Yiwei Wang, Ming-Hsuan Yang, Narendra Ahuja.</div>
       <div class="periodical"><em>Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR), 2026.</em> <span style="color: red;">(CCF-A)</span></div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/rawlekar2026finding.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/rawlekar2026finding.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -472,7 +472,7 @@
       <div class="author">Bowen Sun, Yujun Cai, Ming-Hsuan Yang, Hang Wu, Yiwei Wang.</div>
       <div class="periodical"><em>Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR), 2026.</em> <span style="color: red;">(CCF-A)</span></div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/sun2026pas.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/sun2026pas.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -486,7 +486,7 @@
       <div class="author">Liangyu Yuan, Yufei splinter Huang, Mingkun Lei, Tong Zhao, Ruoyu Wang, Changxi Chi, Yiwei Wang, Chi Zhang.</div>
       <div class="periodical"><em>Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR), 2026.</em> <span style="color: red;">(CCF-A)</span></div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/yuan2026improving.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/yuan2026improving.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -504,7 +504,7 @@
       <div class="author">Baolong Bi, Shenghua Liu, Yiwei Wang, Yilong Xu, Junfeng Fang, Lingrui Mei, Xueqi Cheng.</div>
       <div class="periodical"><em>The Fourteenth International Conference on Learning Representations (ICLR), 2026.</em> <span style="color: red;">(CCF-A)</span></div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/bi2026parametersvscontext.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/bi2026parametersvscontext.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -522,7 +522,7 @@
       <div class="author">Honghao Fu, Yuan Ouyang, Kai-Wei Chang, Yiwei Wang, Zi Huang, Yujun Cai.</div>
       <div class="periodical"><em>The Fourteenth International Conference on Learning Representations (ICLR), 2026.</em> <span style="color: red;">(CCF-A)</span></div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/fu2026contextnav.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/fu2026contextnav.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -540,7 +540,7 @@
       <div class="author">Xuan Shen, Weize Ma, Yufa Zhou, Enhao Tang, Yanyue Xie, Zhengang Li, Yifan Gong, Quanyi Wang, Henghui Ding, Yiwei Wang, Pu Zhao, Jun Lin, Jiuxiang Gu.</div>
       <div class="periodical"><em>The Fourteenth International Conference on Learning Representations (ICLR), 2026.</em> <span style="color: red;">(CCF-A)</span></div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/shen2026fastcar.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/shen2026fastcar.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -558,7 +558,7 @@
       <div class="author">Xingjian Tao, Yiwei Wang, Yujun Cai, Zhicheng Yang, Jing Tang.</div>
       <div class="periodical"><em>The Fourteenth International Conference on Learning Representations (ICLR), 2026.</em> <span style="color: red;">(CCF-A)</span></div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/tao2026arellmsknowledgeable.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/tao2026arellmsknowledgeable.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -576,7 +576,7 @@
       <div class="author">Yike Wu, Yiwei Wang, Yujun Cai.</div>
       <div class="periodical"><em>The Fourteenth International Conference on Learning Representations (ICLR), 2026.</em> <span style="color: red;">(CCF-A)</span></div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/wu2026chainmpq.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/wu2026chainmpq.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -594,7 +594,7 @@
       <div class="author">Zhen Xiong, Yujun Cai, Zhecheng Li, Yiwei Wang.</div>
       <div class="periodical"><em>The Fourteenth International Conference on Learning Representations (ICLR), 2026.</em> <span style="color: red;">(CCF-A)</span></div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/xiong2026diffusionllm.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/xiong2026diffusionllm.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -612,7 +612,7 @@
       <div class="author">Haojin Yang, Rui Hu, Zequn Sun, Rui Zhou, Yujun Cai, Yiwei Wang.</div>
       <div class="periodical"><em>The Fourteenth International Conference on Learning Representations (ICLR), 2026.</em> <span style="color: red;">(CCF-A)</span></div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/yang2026wavefrontdiffusion.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/yang2026wavefrontdiffusion.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -630,7 +630,7 @@
       <div class="author">Zhenlong Yuan, Xiangyan Qu, Chengxuan Qian, Rui Chen, Jing Tang, Lei Sun, Xiangxiang Chu, Dapeng Zhang, Yiwei Wang, Yujun Cai, Shuo Li.</div>
       <div class="periodical"><em>The Fourteenth International Conference on Learning Representations (ICLR), 2026.</em> <span style="color: red;">(CCF-A)</span></div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/yuan2026videostar.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/yuan2026videostar.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -648,7 +648,7 @@
       <div class="author">Xuan Shen, Brian Wingenroth, Zichao Wang, Jason Kuen, Wanrong Zhu, Ruiyi Zhang, Yiwei Wang, Lichun Ma, Anqi Liu, Hongfu Liu, Tong Sun, Kevin S. Hawkins, Kate Tasker, G. Caleb Alexander, Jiuxiang Gu.</div>
       <div class="periodical"><em>Proceedings of the AAAI Conference on Artificial Intelligence, 2026.</em> <span style="color: red;">(CCF-A)</span></div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/shen2025oida.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/shen2025oida.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -662,7 +662,7 @@
       <div class="author">Haodong Xie, Yujun Cai, Rahul Singh Maharjan, Yiwei Wang, Federico Tavella, Angelo Cangelosi.</div>
       <div class="periodical"><em>British Machine Vision Conference (BMVC), 2026.</em> </div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/xie2026hierarchical.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/xie2026hierarchical.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -676,7 +676,7 @@
       <div class="author">Jiayu Yao, Shenghua Liu, Yiwei Wang, Rundong Cheng, Lingrui Mei, Baolong Bi, Zhen Xiong, Xueqi Cheng.</div>
       <div class="periodical"><em>China Conference on Artificial Intelligence (CICAI), 2026.</em> </div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/yao2026notsync.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/yao2026notsync.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -690,7 +690,7 @@
       <div class="author">Hui Chen, James Xu Zhao, Dongfu Jiang, Qianyun Guo, Jiefeng Chen, Yiwei Wang, Muhao Chen, See-Kiong Ng, Pang Wei Koh, Bryan Hooi.</div>
       <div class="periodical"><em>ICML 2026 Workshop on AI for Science, 2026.</em> </div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/chen2026fabscore.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/chen2026fabscore.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -704,7 +704,7 @@
       <div class="author">Yao Gao, Junlei Hu, Feng Li, Xijin Du, Yiwei Wang, Jeroen Van Dessel, Robin Willaert, Yi Sun.</div>
       <div class="periodical"><em>Medical Image Computing and Computer Assisted Intervention (MICCAI), 2026.</em> </div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/gao2026orbitpsibench.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/gao2026orbitpsibench.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -718,7 +718,7 @@
       <div class="author">Yifan Lu, Pengfei Jiao, Xuan Guo, Ziyun Zou, Yiwei Wang, Mengzhou Gao, Huaming Wu, Imran Razzak.</div>
       <div class="periodical"><em>Proceedings of the Web Conference 2026 (WWW), 2026.</em> <span style="color: red;">(CCF-A)</span></div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/lu2026towards.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/lu2026towards.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -732,7 +732,7 @@
       <div class="author">Juncheng Liu, Chenghao Liu, Gerald Woo, Yiwei Wang, Bryan Hooi, Caiming Xiong, Doyen Sahoo.</div>
       <div class="periodical"><em>Transactions on Machine Learning Research (TMLR), 2025.</em> </div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/liu2025unitst.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/liu2025unitst.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -746,7 +746,7 @@
       <div class="author">Haonan Ge, Yiwei Wang, Ming-Hsuan Yang, Yujun Cai.</div>
       <div class="periodical"><em>Proceedings of the 2025 Conference on Empirical Methods in Natural Language Processing (EMNLP), 2025.</em> </div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/ge2025mrfd.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/ge2025mrfd.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -760,7 +760,7 @@
       <div class="author">Shuyang Hao, Yiwei Wang, Bryan Hooi, Jun Liu, Muhao Chen, Zi Huang, Yujun Cai.</div>
       <div class="periodical"><em>Proceedings of the 2025 Conference on Empirical Methods in Natural Language Processing (EMNLP), 2025.</em> </div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/hao2025making.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/hao2025making.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -774,7 +774,7 @@
       <div class="author">Sifan Li, Yujun Cai, Yiwei Wang.</div>
       <div class="periodical"><em>Proceedings of the 2025 Conference on Empirical Methods in Natural Language Processing (EMNLP), 2025.</em> </div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/li2025semvink.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/li2025semvink.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -788,7 +788,7 @@
       <div class="author">Wen Tao, Yiwei Wang.</div>
       <div class="periodical"><em>Proceedings of the 2025 Conference on Empirical Methods in Natural Language Processing (EMNLP), 2025.</em> </div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/tao2025how.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/tao2025how.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -802,7 +802,7 @@
       <div class="author">Xingjian Tao, Yiwei Wang, Yujun Cai, Zhicheng Yang, Jing Tang.</div>
       <div class="periodical"><em>Proceedings of the 2025 Conference on Empirical Methods in Natural Language Processing (EMNLP), 2025.</em> </div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/tao2025understanding.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/tao2025understanding.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -816,7 +816,7 @@
       <div class="author">Hang Wu, Hongkai Chen, Yujun Cai, Chang Liu, Qingwen Ye, Ming-Hsuan Yang, Yiwei Wang.</div>
       <div class="periodical"><em>Proceedings of the 2025 Conference on Empirical Methods in Natural Language Processing (EMNLP), 2025.</em> </div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/wu2025dimo.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/wu2025dimo.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -830,7 +830,7 @@
       <div class="author">Zhen Xiong, Yujun Cai, Zhecheng Li, Yiwei Wang.</div>
       <div class="periodical"><em>Proceedings of the 2025 Conference on Empirical Methods in Natural Language Processing (EMNLP), 2025.</em> </div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/xiong2025map.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/xiong2025map.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -844,7 +844,7 @@
       <div class="author">Jiayu Yao, Shenghua Liu, Yiwei Wang, Lingrui Mei, Baolong Bi, Yuyao Ge, Zhecheng Li, Xueqi Cheng.</div>
       <div class="periodical"><em>Proceedings of the 2025 Conference on Empirical Methods in Natural Language Processing (EMNLP), 2025.</em> </div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/yao2025who.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/yao2025who.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -858,7 +858,7 @@
       <div class="author">Zhecheng Li, Guoxian Song, Yujun Cai, Zhen Xiong, Junsong Yuan, Yiwei Wang.</div>
       <div class="periodical"><em>Second Conference on Language Modeling (COLM), 2025.</em> </div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/li2025text.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/li2025text.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -872,7 +872,7 @@
       <div class="author">Zhaochen Wang, Bryan Hooi, Yiwei Wang, Ming-Hsuan Yang, Zi Huang, Yujun Cai.</div>
       <div class="periodical"><em>Second Conference on Language Modeling (COLM), 2025.</em> </div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/wang2025text.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/wang2025text.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -886,7 +886,7 @@
       <div class="author">Chunxue Xu, Yiwei Wang, Bryan Hooi, Yujun Cai, Songze Li.</div>
       <div class="periodical"><em>Second Conference on Language Modeling (COLM), 2025.</em> </div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/xu2025how.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/xu2025how.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -904,7 +904,7 @@
       <div class="author">Baolong Bi, Shaohan Huang, Yiwei Wang, Tianchi Yang, Zihan Zhang, Haizhen Huang, Lingrui Mei, Junfeng Fang, Zehao Li, Furu Wei, Weiwei Deng, Feng Sun, Qi Zhang, Shenghua Liu.</div>
       <div class="periodical"><em>Association for Computational Linguistics ACL, 2025.</em> <span style="color: red;">(CCF-A)</span></div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/bi2025context.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/bi2025context.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -918,7 +918,7 @@
       <div class="author">Baolong Bi, Shenghua Liu, Lingrui Mei, Yiwei Wang, Junfeng Fang, Pengliang Ji, Xueqi Cheng.</div>
       <div class="periodical"><em>Association for Computational Linguistics ACL, 2025.</em> <span style="color: red;">(CCF-A)</span></div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/bi2025decoding.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/bi2025decoding.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -932,7 +932,7 @@
       <div class="author">Yuyao Ge, Shenghua Liu, Baolong Bi, Yiwei Wang, Lingrui Mei, Wenjie Feng, Lizhe Chen, Xueqi Cheng.</div>
       <div class="periodical"><em>Association for Computational Linguistics ACL, 2025.</em> <span style="color: red;">(CCF-A)</span></div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/ge2025acl.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/ge2025acl.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -946,7 +946,7 @@
       <div class="author">Zhecheng Li, Yiwei Wang, Bryan Hooi, Yujun Cai, Nanyun Peng, Kai-Wei Chang.</div>
       <div class="periodical"><em>Association for Computational Linguistics ACL, 2025.</em> <span style="color: red;">(CCF-A)</span></div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/li2025drs.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/li2025drs.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -960,7 +960,7 @@
       <div class="author">Bingxuan Li, Yiwei Wang, Jiuxiang Gu, Kai-Wei Chang, Nanyun Peng.</div>
       <div class="periodical"><em>Association for Computational Linguistics ACL, 2025.</em> <span style="color: red;">(CCF-A)</span></div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/li2025metal.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/li2025metal.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -974,7 +974,7 @@
       <div class="author">Zhecheng Li, Yiwei Wang, Bryan Hooi, Yujun Cai, Zhen Xiong, Nanyun Peng, Kai-Wei Chang.</div>
       <div class="periodical"><em>Association for Computational Linguistics ACL, 2025.</em> <span style="color: red;">(CCF-A)</span></div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/li2025vertical.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/li2025vertical.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -988,7 +988,7 @@
       <div class="author">Yurong Wu, Fangwen Mu, Qiuhong Zhang, Jinjing Zhao, Xinrun Xu, Lingrui Mei, Yang Wu, Lin Shi, Junjie Wang, Zhiming Ding, Yiwei Wang.</div>
       <div class="periodical"><em>Association for Computational Linguistics ACL, 2025.</em> <span style="color: red;">(CCF-A)</span></div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/wu2025evostealer.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/wu2025evostealer.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -1002,7 +1002,7 @@
       <div class="author">Rongzhi Zhu, Xiangyu Liu, Zequn Sun, Yiwei Wang, Wei Hu.</div>
       <div class="periodical"><em>Association for Computational Linguistics ACL, 2025.</em> <span style="color: red;">(CCF-A)</span></div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/zhu2025mitigating.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/zhu2025mitigating.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -1016,7 +1016,7 @@
       <div class="author">Songlin Zhai, Yuan Meng, Yongrui Chen, Yiwei Wang, Guilin Qi.</div>
       <div class="periodical"><em>International Conference on Machine Learning (ICML), 2025.</em> <span style="color: red;">(CCF-A)</span></div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/zhai2025peripheral.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/zhai2025peripheral.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -1034,7 +1034,7 @@
       <div class="author">Baolong Bi, Shenghua Liu, Yiwei Wang, Lingrui Mei, Xueqi Cheng.</div>
       <div class="periodical"><em>The Thirteenth International Conference on Learning Representations (ICLR), 2025.</em> <span style="color: red;">(CCF-A)</span></div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/bi2025is.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/bi2025is.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -1052,7 +1052,7 @@
       <div class="author">Zhicheng Yang, Yiwei Wang, Yinya Huang, Zhijiang Guo, Wei Shi, Xiongwei Han, Liang Feng, Linqi Song, Xiaodan Liang, Jing Tang.</div>
       <div class="periodical"><em>The Thirteenth International Conference on Learning Representations (ICLR), 2025.</em> <span style="color: red;">(CCF-A)</span></div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/yang2025optibench.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/yang2025optibench.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -1070,7 +1070,7 @@
       <div class="author">Shaochen Zhong, others.</div>
       <div class="periodical"><em>The Thirteenth International Conference on Learning Representations (ICLR), 2025.</em> <span style="color: red;">(CCF-A)</span></div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/zhong2025mquake.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/zhong2025mquake.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -1088,7 +1088,7 @@
       <div class="author">Cheng Wang, Yiwei Wang, Yujun Cai, Bryan Hooi.</div>
       <div class="periodical"><em>Proceedings of the 2025 Conference of the North American Chapter of the Association for Computational Linguistics (NAACL), 2025.</em> </div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/wang2025tricking.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/wang2025tricking.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -1106,7 +1106,7 @@
       <div class="author">Yiwei Wang, Muhao Chen, Nanyun Peng, Kai-Wei Chang.</div>
       <div class="periodical"><em>Proceedings of the 2025 Conference of the North American Chapter of the Association for Computational Linguistics (NAACL), 2025.</em> </div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/wang2025vulnerability.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/wang2025vulnerability.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -1124,7 +1124,7 @@
       <div class="author">Lingrui Mei, Shenghua Liu, Yiwei Wang, Baolong Bi, Jiayi Mao, Xueqi Cheng.</div>
       <div class="periodical"><em>International Conference on Computational Linguistics (COLING), 2025.</em> </div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/mei2025not.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/mei2025not.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -1142,7 +1142,7 @@
       <div class="author">Cheng Wang, Yiwei Wang, Bryan Hooi, Yujun Cai, Nanyun Peng, Kai-Wei Chang.</div>
       <div class="periodical"><em>International Conference on Computational Linguistics (COLING), 2025.</em> </div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/wang2025recall.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/wang2025recall.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -1156,7 +1156,7 @@
       <div class="author">Yihong Luo, Yuhan Chen, Siya Qiu, Yiwei Wang, Chen Zhang, Yan Zhou, Xiaochun Cao, Jing Tang.</div>
       <div class="periodical"><em>Advances in Neural Information Processing Systems (NeurIPS), 2024.</em> <span style="color: red;">(CCF-A)</span></div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/luo2024fast.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/luo2024fast.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -1174,7 +1174,7 @@
       <div class="author">Bingxuan Li, Yiwei Wang, Tao Meng, Nanyun Peng, Kai-Wei Chang.</div>
       <div class="periodical"><em>Proceedings of the 2024 Conference on Empirical Methods in Natural Language Processing (EMNLP), 2024.</em> </div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/li2024control.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/li2024control.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -1188,7 +1188,7 @@
       <div class="author">Lingrui Mei, Shenghua Liu, Yiwei Wang, Baolong Bi, Xueqi Chen.</div>
       <div class="periodical"><em>Proceedings of the 2024 Conference on Empirical Methods in Natural Language Processing (EMNLP), 2024.</em> </div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/mei2024slang.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/mei2024slang.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -1206,7 +1206,7 @@
       <div class="author">Silin Meng, Yiwei Wang, Cheng-Fu Yang, Nanyun Peng, Kai-Wei Chang.</div>
       <div class="periodical"><em>Proceedings of the 2024 Conference on Empirical Methods in Natural Language Processing (EMNLP), 2024.</em> </div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/meng2024llm.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/meng2024llm.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -1220,7 +1220,7 @@
       <div class="author">Zhicheng Yang, Yinya Huang, Jing Xiong, Liang Feng, Xiaodan Liang, Yiwei Wang, Jing Tang.</div>
       <div class="periodical"><em>Proceedings of the 2024 Conference on Empirical Methods in Natural Language Processing (EMNLP), 2024.</em> </div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/yang2024alignedcotpromptinglargelanguage.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/yang2024alignedcotpromptinglargelanguage.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -1238,7 +1238,7 @@
       <div class="author">Baolong Bi, Shenghua Liu, Yiwei Wang, Lingrui Mei, Xueqi Cheng.</div>
       <div class="periodical"><em>Association for Computational Linguistics ACL 2024, 2024.</em> <span style="color: red;">(CCF-A)</span></div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/bi2024lpnl.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/bi2024lpnl.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -1252,7 +1252,7 @@
       <div class="author">Juncheng Liu, Bryan Hooi, Kenji Kawaguchi, Yiwei Wang, Chaosheng Dong, Xiaokui Xiao.</div>
       <div class="periodical"><em>The Twelfth International Conference on Learning Representations (ICLR), 2024.</em> <span style="color: red;">(CCF-A)</span></div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/liu2024scalable.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/liu2024scalable.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -1266,7 +1266,7 @@
       <div class="author">Fei Wang, Wenjie Mo, Yiwei Wang, Wenxuan Zhou, Muhao Chen.</div>
       <div class="periodical"><em>Proceedings of the 2023 Conference on Empirical Methods in Natural Language Processing (EMNLP), 2023.</em> </div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/wang2023causal.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/wang2023causal.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -1284,7 +1284,7 @@
       <div class="author">Yiwei Wang, Yujun Cai, Muhao Chen, Yuxuan Liang, Bryan Hooi.</div>
       <div class="periodical"><em>Proceedings of the 2023 Conference on Empirical Methods in Natural Language Processing (EMNLP), 2023.</em> </div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/wang2023primacy.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/wang2023primacy.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -1298,7 +1298,7 @@
       <div class="author">Yuxuan Liang, Yutong Xia, Songyu Ke, Yiwei Wang, Qingsong Wen, Junbo Zhang, Yu Zheng, Roger Zimmermann.</div>
       <div class="periodical"><em>Proceedings of the AAAI Conference on Artificial Intelligence, 2023.</em> <span style="color: red;">(CCF-A)</span></div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/liang2023airformer.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/liang2023airformer.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -1312,7 +1312,7 @@
       <div class="author">Yiwei Wang, Bryan Hooi, Fei Wang, Yujun Cai, Yuxuan Liang, Wenxuan Zhou, Jing Tang, Manjuan Duan, Muhao Chen.</div>
       <div class="periodical"><em>CONLL 2023, 2023.</em> </div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/wang2023fragile.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/wang2023fragile.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -1326,7 +1326,7 @@
       <div class="author">Yiwei Wang, Bryan Hooi, Yozen Liu, Neil Shah.</div>
       <div class="periodical"><em>Proceedings of the Sixteenth ACM International Conference on Web Search and Data Mining (WSDM), 2023.</em> </div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/wang2023graph.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/wang2023graph.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -1340,7 +1340,7 @@
       <div class="author">Yuxuan Liang, Kun Ouyang, Yiwei Wang, Zheyi Pan, Yifang Yin, Hongyang Chen, Junbo Zhang, Yu Zheng, David S Rosenblum, Roger Zimmermann.</div>
       <div class="periodical"><em>IEEE Transactions on Knowledge and Data Engineering (TKDE), 2022.</em> <span style="color: red;">(CCF-A)</span> <span style="color: red;">(JCR Q1)</span></div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/liang2022mixed.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/liang2022mixed.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -1354,7 +1354,7 @@
       <div class="author">Juncheng Liu, Zequn Sun, Bryan Hooi, Yiwei Wang, Dayiheng Liu, Baosong Yang, Xiaokui Xiao, Muhao Chen.</div>
       <div class="periodical"><em>Proceedings of the 2022 Conference of the North American Chapter of the Association for Computational Linguistics (NAACL), 2022.</em> </div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/liu2022dangling.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/liu2022dangling.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -1368,7 +1368,7 @@
       <div class="author">Yiwei Wang, Muhao Chen, Wenxuan Zhou, Yujun Cai, Yuxuan Liang, Bryan Hooi.</div>
       <div class="periodical"><em>Proceedings of the 2022 Conference of the North American Chapter of the Association for Computational Linguistics (NAACL), 2022.</em> </div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/wang2022graphcache.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/wang2022graphcache.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -1382,7 +1382,7 @@
       <div class="author">Yiwei Wang, Muhao Chen, Wenxuan Zhou, Yujun Cai, Yuxuan Liang, Dayiheng Liu, Baosong Yang, Juncheng Liu, Bryan Hooi.</div>
       <div class="periodical"><em>Proceedings of the 2022 Conference of the North American Chapter of the Association for Computational Linguistics (NAACL), 2022.</em> </div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/wang2022should.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/wang2022should.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -1396,7 +1396,7 @@
       <div class="author">Juncheng Liu, Yiwei Wang, Bryan Hooi, Renchi Yang, Xiaokui Xiao.</div>
       <div class="periodical"><em>Joint European Conference on Machine Learning and Knowledge Discovery in Databases (ECML-PKDD), 2022.</em> </div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/liu2022lscale.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/liu2022lscale.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -1410,7 +1410,7 @@
       <div class="author">Yiwei Wang, Bryan Hooi, Yozen Liu, Tong Zhao, Zhichun Guo, Neil Shah.</div>
       <div class="periodical"><em>Learning on Graphs Conference (LOG), 2022.</em> </div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/wang2022flashlight.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/wang2022flashlight.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -1424,7 +1424,7 @@
       <div class="author">Juncheng Liu, Kenji Kawaguchi, Bryan Hooi, Yiwei Wang, Xiaokui Xiao.</div>
       <div class="periodical"><em>Advances in Neural Information Processing Systems (NeurIPS), 2021.</em> <span style="color: red;">(CCF-A)</span></div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/liu2021eignn.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/liu2021eignn.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -1438,7 +1438,7 @@
       <div class="author">Yiwei Wang, Yujun Cai, Yuxuan Liang, Henghui Ding, Changhu Wang, Siddharth Bhatia, Bryan Hooi.</div>
       <div class="periodical"><em>Advances in Neural Information Processing Systems (NeurIPS), 2021.</em> <span style="color: red;">(CCF-A)</span></div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/wang2021adaptive.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/wang2021adaptive.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -1452,7 +1452,7 @@
       <div class="author">Yujun Cai, Yiwei Wang, Yiheng Zhu, Tat-Jen Cham, Jianfei Cai, Junsong Yuan, Jun Liu, Chuanxia Zheng, Sijie Yan, Henghui Ding, others.</div>
       <div class="periodical"><em>Proceedings of the IEEE/CVF International Conference on Computer Vision, 2021.</em> <span style="color: red;">(CCF-A)</span></div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/cai2021unified.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/cai2021unified.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -1466,7 +1466,7 @@
       <div class="author">Yiwei Wang, Yujun Cai, Yuxuan Liang, Henghui Ding, Changhu Wang, Bryan Hooi.</div>
       <div class="periodical"><em>2022 International Joint Conference on Neural Networks (IJCNN), 2021.</em> </div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/wang2021time.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/wang2021time.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -1480,7 +1480,7 @@
       <div class="author">Yuxuan Liang, Kun Ouyang, Yiwei Wang, Ye Liu, Junbo Zhang, Yu Zheng, David S Rosenblum.</div>
       <div class="periodical"><em>Machine Learning and Knowledge Discovery in Databases: European Conference, (ECML-PKDD), 2021.</em> </div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/liang2021revisiting.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/liang2021revisiting.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -1494,7 +1494,7 @@
       <div class="author">Yiwei Wang, Wei Wang, Yuxuan Liang, Yujun Cai, Bryan Hooi.</div>
       <div class="periodical"><em>Machine Learning and Knowledge Discovery in Databases: European Conference, (ECML-PKDD), 2021.</em> </div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/wang2021progressive.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/wang2021progressive.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -1508,7 +1508,7 @@
       <div class="author">Yuxuan Liang, Kun Ouyang, Hanshu Yan, Yiwei Wang, Zekun Tong, Roger Zimmermann.</div>
       <div class="periodical"><em>IJCAI, 2021.</em> <span style="color: red;">(CCF-A)</span></div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/liang2021modeling.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/liang2021modeling.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -1522,7 +1522,7 @@
       <div class="author">Yuxuan Liang, Kun Ouyang, Junkai Sun, Yiwei Wang, Junbo Zhang, Yu Zheng, David Rosenblum, Roger Zimmermann.</div>
       <div class="periodical"><em>Proceedings of the Web Conference 2021, 2021.</em> <span style="color: red;">(CCF-A)</span></div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/liang2021fine.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/liang2021fine.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -1536,7 +1536,7 @@
       <div class="author">Yiwei Wang, Wei Wang, Yuxuan Liang, Yujun Cai, Bryan Hooi.</div>
       <div class="periodical"><em>Proceedings of the Web Conference 2021 (WWW), 2021.</em> <span style="color: red;">(CCF-A)</span></div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/wang2021curgraph.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/wang2021curgraph.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -1550,7 +1550,7 @@
       <div class="author">Yiwei Wang, Wei Wang, Yuxuan Liang, Yujun Cai, Bryan Hooi.</div>
       <div class="periodical"><em>Proceedings of the Web Conference 2021 (WWW), 2021.</em> <span style="color: red;">(CCF-A)</span></div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/wang2021mixup.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/wang2021mixup.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -1564,7 +1564,7 @@
       <div class="author">Yujun Cai, Lin Huang, Yiwei Wang, Tat-Jen Cham, Jianfei Cai, Junsong Yuan, Jun Liu, Xu Yang, Yiheng Zhu, Xiaohui Shen, others.</div>
       <div class="periodical"><em>Computer Vision--ECCV 2020: 16th European Conference, 2020.</em> </div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/cai2020learning.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/cai2020learning.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -1578,7 +1578,7 @@
       <div class="author">Yuxuan Liang, Kun Ouyang, Yiwei Wang, David Samuel Rosenblum.</div>
       <div class="periodical"><em>Preprint, 2020.</em> </div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/liang2020revisiting.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/liang2020revisiting.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -1592,7 +1592,7 @@
       <div class="author">Yiwei Wang, Shenghua Liu, Minji Yoon, Hemank Lamba, Wei Wang, Christos Faloutsos, Bryan Hooi.</div>
       <div class="periodical"><em>2020 IEEE International Conference on Data Mining (ICDM), 2020.</em> </div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/wang2020provably.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/wang2020provably.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -1606,7 +1606,7 @@
       <div class="author">Yiwei Wang, Wei Wang, Yujun Ca, Bryan Hooi, Beng Chin Ooi.</div>
       <div class="periodical"><em>2020 IEEE 31st International Symposium on Software Reliability Engineering (ISSRE), 2020.</em> </div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/wang2020detecting.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/wang2020detecting.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -1624,7 +1624,7 @@
       <div class="author">Yiwei Wang, Wei Wang, Yuxuan Liang, Yujun Cai, Juncheng Liu, Bryan Hooi.</div>
       <div class="periodical"><em>Proceedings of the 26th ACM SIGKDD International Conference on Knowledge Discovery and Data Mining, 2020.</em> <span style="color: red;">(CCF-A)</span></div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/wang2020nodeaug.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/wang2020nodeaug.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -1638,7 +1638,7 @@
       <div class="author">Licheng Zhao, Yiwei Wang, Sandeep Kumar, Daniel P Palomar.</div>
       <div class="periodical"><em>IEEE Transactions on Signal Processing, 2019.</em> <span style="color: red;">(JCR Q1)</span></div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/zhao2019optimization.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/zhao2019optimization.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
@@ -1652,7 +1652,7 @@
       <div class="author">Yiwei Wang, Mark James Carman, Yuan-Fang Li.</div>
       <div class="periodical"><em>Proceedings of the 2017 ACM on Conference on Information and Knowledge Management, 2017.</em> </div>
       <div class="links" style="margin-top: -5px;">
-        <a href="https://wangywust.github.io/pdfs/wang2017using.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
+        <a href="/pdfs/wang2017using.pdf" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">PDF</a>
         <a href="#" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:17px;">Code</a>
       </div>
   </div>
