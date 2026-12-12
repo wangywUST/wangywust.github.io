@@ -1618,10 +1618,13 @@
         transition: background-color 160ms ease, color 160ms ease;
       }
 
+      /* Hover answers on the item under the pointer only.  Every ancestor
+         li is :hover as well, so tinting a plain li:hover stacked down the
+         whole branch and turned one deep item's hover into a dark column. */
       .main-content :is(ul, ol) > li:hover {
         transform: none;
         border: 0;
-        background: var(--md-list-hover);
+        background: transparent;
         box-shadow: none;
         color: var(--md-list-text) !important;
       }
@@ -1657,9 +1660,25 @@
       .main-content :is(ul, ol) :is(ul, ol) > li:hover {
         transform: none;
         border: 0;
-        background: var(--md-list-hover);
+        background: transparent;
         box-shadow: none;
+        color: var(--md-list-muted) !important;
+      }
+
+      /* The innermost hovered item — the one the pointer is actually on —
+         is the only one that takes the tint. */
+      .main-content :is(ul, ol) > li:hover:not(:has(li:hover)),
+      .main-content :is(ul, ol) :is(ul, ol) > li:hover:not(:has(li:hover)) {
+        background: var(--md-list-hover);
         color: var(--md-list-text) !important;
+      }
+
+      /* The row already answers the hover, so the link adds its underline
+         and nothing else: no fill, no glow, no one-pixel lift. */
+      .main-content :is(ul, ol) li a:hover {
+        background-color: transparent !important;
+        box-shadow: none !important;
+        transform: none !important;
       }
 
       .main-content :is(ul, ol) :is(ul, ol) > li::marker {
