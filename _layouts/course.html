@@ -2157,31 +2157,18 @@
 
     <!--
       The course index Markdown wraps each lecture in <details class="lecture-toggle">
-      and then includes lecture_N.md inside it.  These overrides intentionally live
-      AFTER the page content so they beat the inline <style> from that intermediate
-      file.  (Keep Liquid out of this comment: anything rendered here is a second,
-      invisible copy of the whole page, and a closing comment marker inside that
-      copy would leak it into the document.)
+      and then includes lecture_N.md inside it.  The look of that index (rows, header
+      of an opened lecture) belongs to the page's own inline <style>; only the layout
+      of the nested slide cards is settled here.  These rules intentionally live
+      AFTER the page content so they win over that inline <style>.  (Keep Liquid out
+      of this comment: anything rendered here is a second, invisible copy of the
+      whole page, and a closing comment marker inside that copy would leak it into
+      the document.)
     -->
     <style id="nested-lecture-slide-overrides">
-      /* Keep the compact card when a lecture is closed, but remove the giant outer
-         card once it is opened.  The real visual boundaries are the slide cards. */
+      /* Card numbering restarts with every lecture. */
       .main-content .lecture-toggle[open] {
-        margin: 1.4rem 0 3rem !important;
-        padding: 0 !important;
-        border: 0 !important;
-        border-radius: 0 !important;
-        background: transparent !important;
-        box-shadow: none !important;
         counter-reset: lecture-slide;
-      }
-
-      .main-content .lecture-toggle[open] > summary {
-        margin: 0 0 18px !important;
-        padding: 14px 20px !important;
-        border: 1px solid #d9dee5 !important;
-        border-radius: 12px !important;
-        box-shadow: none !important;
       }
 
       .main-content .lecture-toggle[open] > .lecture-slide {
@@ -2194,16 +2181,6 @@
       .main-content .lecture-toggle[open] > div,
       .main-content .lecture-toggle[open] > section:not(.lecture-slide) {
         max-width: none;
-      }
-
-      @media (prefers-color-scheme: dark) {
-        .main-content .lecture-toggle[open] {
-          background: transparent !important;
-        }
-        .main-content .lecture-toggle[open] > summary {
-          border-color: #3b4149 !important;
-          box-shadow: none !important;
-        }
       }
     </style>
 

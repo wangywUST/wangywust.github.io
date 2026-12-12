@@ -1,4 +1,3 @@
-# Modern Digital Signal Processing
 ## Chapter 2: Analysis of Discrete Random Signals
 
 > 📖 Textbook: Manolakis, Ingle, Kogon — *Statistical and Adaptive Signal Processing*, Artech House, 2005

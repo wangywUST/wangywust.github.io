@@ -1,4 +1,3 @@
-# Modern Digital Signal Processing
 ## Chapter 6: Optimum Linear Filtering — Wiener Filters and Kalman Filters
 
 > 📖 Textbook: Manolakis, Ingle, Kogon — *Statistical and Adaptive Signal Processing*, Artech House, 2005

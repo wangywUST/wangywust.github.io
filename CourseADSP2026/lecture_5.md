@@ -1,4 +1,3 @@
-# Modern Digital Signal Processing
 ## Chapter 5: Power Spectrum Estimation
 
 > 📖 Textbook: Manolakis, Ingle, Kogon — *Statistical and Adaptive Signal Processing*, Artech House, 2005

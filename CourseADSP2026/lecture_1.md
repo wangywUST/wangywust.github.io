@@ -1,5 +1,3 @@
-# Modern Digital Signal Processing
-
 ## Chapter 1: Discrete-Time Signal Processing — Undergraduate DSP Review
 
 > 📖 Textbook: Manolakis, Ingle, Kogon — *Statistical and Adaptive Signal Processing*, Artech House, 2005

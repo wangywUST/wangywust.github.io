@@ -1,4 +1,3 @@
-# Modern Digital Signal Processing
 ## Chapter 4: Linear Signal Modeling and Parametric Spectral Estimation
 
 > 📖 Textbook: Manolakis, Ingle, Kogon — *Statistical and Adaptive Signal Processing*, Artech House, 2005

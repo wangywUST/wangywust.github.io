@@ -1,4 +1,3 @@
-# Modern Digital Signal Processing
 ## Chapter 7: Adaptive Filters — LMS, RLS, and Tracking
 
 > 📖 Textbook: Manolakis, Ingle, Kogon — *Statistical and Adaptive Signal Processing*, Artech House, 2005

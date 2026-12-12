@@ -1,4 +1,3 @@
-# Modern Digital Signal Processing
 ## Chapter 3: Linear Prediction and Lattice Filters
 
 > 📖 Textbook: Manolakis, Ingle, Kogon — *Statistical and Adaptive Signal Processing*, Artech House, 2005
