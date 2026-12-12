@@ -1,0 +1,18 @@
+# ---- Jekyll 构建产物 ----
+_site/
+.jekyll-cache/
+.jekyll-metadata
+
+# ---- 本地 Bundler 环境（仅本机预览用，不提交） ----
+vendor/
+.bundle/
+
+# ---- Python 缓存 ----
+__pycache__/
+*.pyc
+
+# ---- LaTeX 编译产物 ----
+*.aux
+*.log
+*.out
+*.synctex.gz

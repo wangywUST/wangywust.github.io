@@ -1,0 +1,2130 @@
+<!DOCTYPE html>
+<html lang="{{ site.lang | default: "en-US" }}">
+  <head>
+    <title>{{ site.title }}'s Homepage</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+    <meta name="description" content="{{ site.title }}">
+    <meta name="keywords" content="{{ site.keywords }}">
+
+    <!-- Meta tags remain the same -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="{{ site.title }} | {{ site.affiliation }}">
+    <meta property="og:url" content="{{ site.canonical }}">
+    <meta property="og:site_name" content="{{ site.title }} | {{ site.affiliation }}">
+    <meta property="og:description" content="{{ site.description }}">
+    <meta property="og:locale" content="default">
+    <meta property="og:image" content="{{ site.avatar }}">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="{{ site.title }} | {{ site.affiliation }}">
+    <meta property="twitter:description" content="{{ site.description }}">
+    <meta name="twitter:image" content="{{ site.avatar }}">
+
+    <link rel="canonical" href="{{site.canonical}}"/>
+    <link rel="icon" media="(prefers-color-scheme:dark)" href="{{ site.favicon_dark }}" type="image/png" />
+    <link rel="icon" media="(prefers-color-scheme:light)" href="{{ site.favicon }}" type="image/png" />
+    
+    <!-- External resources -->
+    <link rel=stylesheet href=https://cdnjs.cloudflare.com/ajax/libs/academicons/1.8.6/css/academicons.min.css integrity="sha256-uFVgMKfistnJAfoCUQigIl+JfUaP47GrRKjf6CTPVmw=" crossorigin=anonymous>
+    <link rel=stylesheet href=https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.11.2/css/all.min.css integrity="sha256-+N4/V/SbAFiW1MPBCXnfnP9QSN3+Keu+NlB+0ev/YKQ=" crossorigin=anonymous>
+    
+    <!-- Google Fonts - Crimson Pro -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+
+    <!-- MathJax Configuration -->
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+        /* Kramdown can mistake |...| inside $...$ for table separators.
+           Wait until the rendered HTML has been repaired before typesetting. */
+        skipStartupTypeset: true,
+        tex2jax: {
+          inlineMath: [['$','$'], ['\\(','\\)']],
+          processEscapes: true
+        },
+        TeX: {
+          equationNumbers: {
+            autoNumber: "AMS"
+          }
+        }
+      });
+    </script>
+    <script type="text/javascript" async
+      src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-AMS-MML_HTMLorMML">
+    </script>
+    
+    <!-- Custom styles -->
+    <style>
+      body {
+        font-family: 'Crimson Pro', Georgia, 'Times New Roman', Times, serif;
+        line-height: 1.7;
+        padding: 0;
+        margin: 0;
+        font-size: 22px;
+        color: #000000;
+      }
+      
+      .wrapper {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 20px;
+      }
+
+      .topnav {
+        background-color: #ddeafc;
+        padding: 10px 0;
+        transition: background-color 0.3s ease;
+      }
+
+      .topnav .content {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 20px;
+      }
+
+      .logo img {
+        max-height: 50px;
+        transition: transform 0.3s ease;
+      }
+
+      .logo a:hover img {
+        transform: scale(1.05);
+      }
+
+      #myLinks {
+        display: flex;
+        gap: 35px;
+      }
+
+      #myLinks a {
+        color: #000000;
+        text-decoration: none;
+        font-size: 1.4rem;
+        font-weight: 500;
+        font-family: 'Crimson Pro', serif;
+        position: relative;
+        padding: 8px 12px;
+        border-radius: 6px;
+        transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        overflow: hidden;
+      }
+
+      /* Enhanced navigation link hover effects */
+      #myLinks a::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+        transition: left 0.5s ease;
+        z-index: -1;
+      }
+
+      #myLinks a:hover {
+        color: #2c5aa0;
+        background-color: rgba(44, 90, 160, 0.1);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(44, 90, 160, 0.2);
+      }
+
+      #myLinks a:hover::before {
+        left: 100%;
+      }
+
+      #myLinks a:active {
+        transform: translateY(0);
+        transition: transform 0.1s ease;
+      }
+
+      /* Modified profile section with background image */
+      .profile-section {
+        background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+        padding: 3px 0;
+        border-bottom: 1px solid #e2e8f0;
+        margin-bottom: 30px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        position: relative;
+        overflow: hidden;
+      }
+
+      /* Add background image on the right side */
+      .profile-section::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: 50%;
+        background-image: url('./assets/img/uc_yellow.svg');
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        opacity: 0.15;
+        z-index: 0;
+        pointer-events: none;
+      }
+
+      .profile-container {
+        position: relative;
+        z-index: 1;
+        max-width: 1500px;
+        margin: 0 auto;
+        padding: 0 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 60px;
+      }
+
+      .profile-left {
+        flex-shrink: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 25px;
+      }
+
+      /* 修改照片样式为椭圆形，减小尺寸 */
+      .profile-image img {
+        width: 140px;
+        height: 175px;
+        border-radius: 50%;
+        object-fit: cover;
+        object-position: center;
+        transition: all 0.3s ease;
+        display: block;
+      }
+
+      .profile-image img:hover {
+        transform: scale(1.05);
+      }
+
+
+
+      .keyword-tag {
+        background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+        color: #1e40af;
+        padding: 8px 12px;
+        border-radius: 20px;
+        font-size: 1.2rem;
+        font-weight: 500;
+        border: 1px solid #93c5fd;
+        transition: all 0.3s ease;
+        text-align: center;
+        white-space: nowrap;
+      }
+
+      .keyword-tag:hover {
+        background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+        color: white;
+        transform: translateY(-2px);
+      }
+
+      /* 将社交链接移到左侧 */
+      .social-links {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        flex-wrap: wrap;
+        justify-content: center;
+        max-width: 210px;
+      }
+
+      .social-links a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 45px;
+        height: 45px;
+        background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+        border-radius: 50%;
+        color: #475569;
+        font-size: 1.6rem;
+        text-decoration: none;
+        transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        border: 2px solid #e2e8f0;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      }
+
+      .social-links a:hover {
+        transform: translateY(-3px) scale(1.1);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        border-color: #3b82f6;
+        background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+        color: #ffffff;
+      }
+
+      .social-links a.google-scholar:hover {
+        background: linear-gradient(135deg, #4285f4 0%, #1a73e8 100%);
+      }
+
+      .social-links a.cv:hover {
+        background: linear-gradient(135deg, #059669 0%, #047857 100%);
+      }
+
+      .social-links a.linkedin:hover {
+        background: linear-gradient(135deg, #0077b5 0%, #005582 100%);
+      }
+
+      .social-links a.twitter:hover {
+        background: linear-gradient(135deg, #1da1f2 0%, #0d8bd9 100%);
+      }
+
+      .social-links a.xiaohongshu:hover {
+        background: linear-gradient(135deg, #ff2442 0%, #d91a36 100%);
+      }
+
+      .social-links a.xiaohongshu:hover .xiaohongshu-text {
+        color: white !important;
+      }
+
+      .profile-info {
+        flex: 1;
+        max-width: 900px;
+        padding: 20px 0;
+      }
+
+      .profile-info h1 {
+        font-size: 2.3rem;
+        font-weight: 700;
+        margin: 0 0 15px 0;
+        color: #1e293b;
+        font-family: 'Crimson Pro', serif;
+        line-height: 1.2;
+      }
+
+      .profile-info .position-affiliation {
+        font-size: 1.3rem;
+        color: #475569;
+        margin-bottom: 15px;
+        font-weight: 500;
+        line-height: 1.4;
+      }
+
+      .profile-info .position-affiliation a {
+        color: #2563eb;
+        text-decoration: none;
+        font-weight: 500;
+        transition: color 0.3s ease;
+      }
+
+      .profile-info .position-affiliation a:hover {
+        color: #1d4ed8;
+      }
+
+      .profile-info .email {
+        font-size: 1.2rem;
+        color: #0f172a;
+        margin-bottom: 25px;
+        font-family: 'SF Mono', monospace;
+      }
+
+      /* 研究兴趣保留在右侧 */
+      .profile-info .research-interests {
+        margin-bottom: 25px;
+        font-size: 1.1rem;
+        line-height: 1.6;
+        color: #374151;
+      }
+
+      .profile-info .research-interests h3 {
+        font-size: 1.3rem;
+        margin-bottom: 15px;
+        color: #1e293b;
+        font-weight: 600;
+      }
+
+      /* 关键词标签样式 */
+      .profile-info .keywords {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 15px;
+      }
+
+      .main-content {
+        padding: 15px 0;
+      }
+
+      /* Typography enhancements */
+      h1, h2, h3, h4, h5, h6 {
+        font-family: 'Crimson Pro', serif;
+        font-weight: 600;
+        line-height: 1.3;
+        margin-top: 0.5em;
+        margin-bottom: 0.5em;
+        color: #000000;
+      }
+
+      h1:first-child, h2:first-child, h3:first-child, h4:first-child, h5:first-child, h6:first-child {
+        margin-top: 0;
+      }
+
+      h1 {
+        font-size: 2.2rem;
+        font-weight: 700;
+      }
+
+      h2 {
+        font-size: 1.8rem;
+        font-weight: 600;
+      }
+
+      h3 {
+        font-size: 1.4rem;
+        font-weight: 600;
+      }
+
+      p {
+        margin-top: 0;
+        margin-bottom: 1.2em;
+        text-align: justify;
+      }
+
+      p:first-child {
+        margin-top: 0;
+      }
+
+      /* Image centering support */
+      p[align="center"] {
+        text-align: center !important;
+      }
+
+      p[align="left"] {
+        text-align: left !important;
+      }
+
+      p[align="right"] {
+        text-align: right !important;
+      }
+
+      /* General image centering */
+      img {
+        max-width: 100%;
+        height: auto;
+      }
+
+      /* 在现有CSS的 img 规则后添加以下代码 */
+
+      /* Center images in paragraphs with center alignment */
+      p[align="center"] img {
+        display: block;
+        margin: 0 auto;
+      }
+
+      /* Enhanced Code block styles with elegant design */
+      pre {
+        background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+        border-radius: 12px;
+        padding: 24px;
+        overflow-x: auto;
+        margin: 1.5em 0;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        position: relative;
+        transition: all 0.3s ease;
+      }
+
+      pre:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+      }
+
+      /* Add a subtle top border accent */
+      pre::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, #3b82f6, #06b6d4, #10b981);
+        border-radius: 12px 12px 0 0;
+      }
+
+      code {
+        font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Roboto Mono', 'Source Code Pro', Consolas, 'Liberation Mono', Menlo, Courier, monospace;
+        font-size: 15px;
+        line-height: 1.6;
+        color: #1e293b;
+        font-weight: 400;
+      }
+
+      /* Enhanced inline code styles */
+      :not(pre) > code {
+        background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+        border-radius: 6px;
+        padding: 0.25em 0.5em;
+        font-size: 0.875em;
+        font-weight: 500;
+        color: #475569;
+        border: 1px solid #cbd5e1;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        transition: all 0.2s ease;
+      }
+
+      :not(pre) > code:hover {
+        background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%);
+        transform: translateY(-1px);
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      }
+
+      /* Enhanced Table styles with rounded corners and hover effects */
+      table {
+        border-collapse: separate;
+        border-spacing: 0;
+        width: 100%;
+        margin: 2em 0;
+        overflow: hidden;
+        border-radius: 12px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.1);
+        font-family: 'Crimson Pro', serif;
+        font-size: 18px;
+        background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+        transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        position: relative;
+      }
+
+      /* Table hover effect */
+      table:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12), 0 4px 10px rgba(0, 0, 0, 0.08);
+      }
+
+      /* Add subtle gradient border */
+      table::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, #3b82f6, #06b6d4, #10b981, #f59e0b);
+        border-radius: 12px 12px 0 0;
+        z-index: 1;
+      }
+      
+      th, td {
+        padding: 16px 20px;
+        text-align: left;
+        border: none;
+        position: relative;
+        transition: all 0.2s ease;
+      }
+
+      /* Table header styling */
+      th {
+        background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+        font-weight: 700;
+        color: #1e293b;
+        font-size: 16px;
+        letter-spacing: 0.025em;
+        text-transform: uppercase;
+        border-bottom: 2px solid #cbd5e1;
+        position: relative;
+      }
+
+      /* First header cell rounded corner */
+      th:first-child {
+        border-top-left-radius: 12px;
+      }
+
+      /* Last header cell rounded corner */
+      th:last-child {
+        border-top-right-radius: 12px;
+      }
+
+      /* Table body styling */
+      tbody tr {
+        transition: all 0.2s ease;
+        border-bottom: 1px solid rgba(226, 232, 240, 0.5);
+      }
+
+      tbody tr:hover {
+        background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+        transform: scale(1.002);
+        box-shadow: inset 0 0 0 1px rgba(59, 130, 246, 0.1);
+      }
+
+      tbody tr:nth-child(even) {
+        background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+      }
+
+      tbody tr:nth-child(even):hover {
+        background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+      }
+
+      /* Last row rounded corners */
+      tbody tr:last-child td:first-child {
+        border-bottom-left-radius: 12px;
+      }
+
+      tbody tr:last-child td:last-child {
+        border-bottom-right-radius: 12px;
+      }
+
+      /* Cell hover effect */
+      td {
+        color: #374151;
+        line-height: 1.6;
+      }
+
+      td:hover {
+        background-color: rgba(59, 130, 246, 0.05);
+        color: #1e293b;
+      }
+
+/* 论文标题背景框样式 - 完全仿照itemize列表项 */
+      .title {
+        position: relative;
+        margin-bottom: 0.3em;
+        padding: 2px 3px;
+        background: linear-gradient(135deg, #f0f9ff 0%, #bae6fd 100%);
+        border-radius: 3px;
+        border-left: 4px solid #3b82f6;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        line-height: 1.6;
+        color: #000000 !important;
+      }
+
+      .title:hover {
+        transform: translateX(8px);
+        background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+        border-left-color: #2563eb;
+        box-shadow: 0 4px 16px rgba(59, 130, 246, 0.15);
+        color: #1e3a8a !important;
+      }
+
+      /* 确保标题内的链接样式正确 */
+      .title a {
+        color: #1e40af !important;
+        font-weight: 600;
+        text-decoration: none;
+        display: block;
+        border-radius: 4px;
+        padding: 2px 4px;
+        margin: -2px -4px;
+        transition: all 0.2s ease;
+      }
+
+      .title a:hover {
+        background-color: rgba(30, 64, 175, 0.1);
+        color: #1e3a8a !important;
+      }
+
+/* ========== 多级列表优化样式 ========== */
+
+/* Enhanced Lists styling */
+      ul, ol {
+        margin-bottom: 1.5em;
+        padding-left: 0;
+        list-style: none;
+      }
+
+      /* 一级无序列表样式 - 统一蓝色系 */
+      ul > li {
+        position: relative;
+        margin-bottom: 0.8em;
+        padding: 8px 15px;
+        border-radius: 8px;
+        background-color: #f0f9ff;
+        border-left: 4px solid #3b82f6;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        line-height: 1.6;
+        color: #1e293b !important;
+        font-weight: 500;
+      }
+
+      /* 一级列表悬停效果 */
+      ul > li:hover {
+        transform: translateX(8px) translateY(-1px);
+        background-color: #e0f2fe;
+        border-left-color: #2563eb;
+        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);
+        color: #0f172a !important;
+      }
+      
+      /* 二级无序列表容器 */
+      ul ul {
+        margin-top: 0.6em;
+        margin-bottom: 0.6em;
+        padding-left: 30px;
+        border-left: 2px dashed rgba(59, 130, 246, 0.3);
+        margin-left: 10px;
+        list-style: none;
+      }
+
+      /* 二级列表项 - 更小更轻的设计 */
+      ul ul > li {
+        padding: 6px 12px;
+        margin-bottom: 0.5em;
+        font-size: 0.95em;
+        font-weight: 450;
+        background-color: #f8fafc;
+        border-left: 3px solid #60a5fa;
+        color: #334155 !important;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+      }
+
+      ul ul > li:hover {
+        transform: translateX(6px);
+        background-color: #f1f5f9;
+        border-left-color: #3b82f6;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        color: #1e293b !important;
+      }
+
+      /* 三级无序列表容器 */
+      ul ul ul {
+        padding-left: 25px;
+        border-left: 2px dotted rgba(59, 130, 246, 0.2);
+      }
+
+      /* 三级列表项 - 更小更简约 */
+      ul ul ul > li {
+        padding: 4px 10px;
+        margin-bottom: 0.4em;
+        font-size: 0.9em;
+        font-weight: 400;
+        background-color: #fafafa;
+        border-left: 2px solid #93c5fd;
+        color: #475569 !important;
+        box-shadow: none;
+        border-radius: 6px;
+      }
+
+      ul ul ul > li:hover {
+        transform: translateX(4px);
+        background-color: #f5f5f5;
+        border-left-color: #60a5fa;
+        color: #334155 !important;
+      }
+
+      /* 有序列表的基本样式 */
+      ol {
+        counter-reset: item;
+      }
+
+      ol > li {
+        margin-bottom: 0.6em;
+        padding: 8px 15px 8px 0.5em;
+        position: relative;
+        background-color: #f0f9ff;
+        border-radius: 8px;
+        color: #1e293b !important;
+        font-weight: 500;
+        transition: all 0.3s ease;
+      }
+
+      ol > li:hover {
+        background-color: #e0f2fe;
+        color: #0f172a !important;
+      }
+
+      ol > li::before {
+        content: counter(item) ". ";
+        counter-increment: item;
+        font-weight: 600;
+        color: #3b82f6;
+        margin-right: 0.5em;
+      }
+
+      /* 嵌套的有序列表 */
+      ol ol {
+        margin-top: 0.6em;
+        margin-bottom: 0.6em;
+        padding-left: 35px;
+        counter-reset: subitem;
+      }
+
+      ol ol > li {
+        background-color: #f8fafc;
+        font-size: 0.95em;
+        font-weight: 450;
+        color: #334155 !important;
+      }
+
+      ol ol > li:hover {
+        background-color: #f1f5f9;
+        color: #1e293b !important;
+      }
+
+      ol ol > li::before {
+        content: counter(item) "." counter(subitem) " ";
+        counter-increment: subitem;
+        color: #60a5fa;
+      }
+
+      ol ol ol {
+        padding-left: 30px;
+        counter-reset: subsubitem;
+      }
+
+      ol ol ol > li {
+        background-color: #fafafa;
+        font-size: 0.9em;
+        font-weight: 400;
+        color: #475569 !important;
+      }
+
+      ol ol ol > li:hover {
+        background-color: #f5f5f5;
+        color: #334155 !important;
+      }
+
+      ol ol ol > li::before {
+        content: counter(item) "." counter(subitem) "." counter(subsubitem) " ";
+        counter-increment: subsubitem;
+        color: #93c5fd;
+      }
+
+      /* 混合嵌套：ul 中的 ol */
+      ul ol {
+        margin-top: 0.6em;
+        margin-bottom: 0.6em;
+        padding-left: 35px;
+        border-left: 2px dashed rgba(59, 130, 246, 0.3);
+        margin-left: 10px;
+        counter-reset: item;
+      }
+
+      ul ol > li {
+        padding: 5px 10px 5px 0;
+        margin-bottom: 0.4em;
+        font-size: 0.95em;
+        background: #f8fafc;
+        border: none;
+        box-shadow: none;
+        font-weight: 450;
+        color: #334155 !important;
+      }
+
+      ul ol > li:hover {
+        background: #f1f5f9;
+        border-radius: 4px;
+        color: #1e293b !important;
+      }
+
+      ul ol > li::before {
+        content: counter(item) ". ";
+        counter-increment: item;
+        font-weight: 600;
+        color: #3b82f6;
+        margin-right: 0.5em;
+      }
+
+      /* 混合嵌套：ol 中的 ul */
+      ol ul {
+        margin-top: 0.6em;
+        margin-bottom: 0.6em;
+        padding-left: 30px;
+        border-left: 2px dashed rgba(59, 130, 246, 0.3);
+        margin-left: 10px;
+      }
+
+      ol ul > li {
+        padding: 6px 12px;
+        margin-bottom: 0.5em;
+        font-size: 0.95em;
+        background-color: #f8fafc;
+        border-left: 3px solid #60a5fa;
+        color: #334155 !important;
+      }
+
+      ol ul > li:hover {
+        background-color: #f1f5f9;
+        border-left-color: #3b82f6;
+        color: #1e293b !important;
+      }
+
+      /* 列表内链接样式 */
+      ul li a, ol li a {
+        color: #1e40af;
+        font-weight: 500;
+        text-decoration: none;
+        border-radius: 4px;
+        padding: 2px 4px;
+        transition: all 0.2s ease;
+      }
+
+      ul li a:hover, ol li a:hover {
+        background-color: rgba(30, 64, 175, 0.1);
+        color: #1e3a8a;
+      }
+
+      /* Enhanced Links styling with multiple hover effects */
+      a {
+        color: #000080;
+        text-decoration: none;
+        position: relative;
+        transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        border-radius: 3px;
+        padding: 2px 4px;
+        margin: -2px -4px;
+      }
+
+      /* Subtle underline animation for content links */
+      a:not(.logo a):not(#myLinks a):not(.social-links a)::after {
+        content: '';
+        position: absolute;
+        width: 0;
+        height: 2px;
+        bottom: -2px;
+        left: 50%;
+        background: linear-gradient(90deg, #000080, #4da6ff);
+        transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        transform: translateX(-50%);
+      }
+
+      a:not(.logo a):not(#myLinks a):not(.social-links a):hover {
+        color: #000050;
+        background-color: rgba(0, 0, 128, 0.05);
+        transform: translateY(-1px);
+        box-shadow: 0 2px 8px rgba(0, 0, 128, 0.15);
+      }
+
+      a:not(.logo a):not(#myLinks a):not(.social-links a):hover::after {
+        width: 100%;
+      }
+
+      /* Blockquote styling */
+      blockquote {
+        border-left: 4px solid #ddeafc;
+        margin: 1.5em 0;
+        padding: 1em 1.5em;
+        background-color: #f8fbff;
+        font-style: italic;
+        color: #000000;
+        transition: border-left-color 0.3s ease, background-color 0.3s ease;
+      }
+
+      blockquote:hover {
+        border-left-color: #4da6ff;
+        background-color: #f0f8ff;
+      }
+
+      @media screen and (max-width: 768px) {
+        body {
+          font-size: 20px;
+        }
+
+        .profile-container {
+          flex-direction: column;
+          text-align: center;
+          gap: 25px;
+          justify-content: center;
+        }
+
+        .profile-left {
+          order: 1;
+        }
+
+        .profile-info {
+          order: 2;
+          margin-left: 0;
+          max-width: none;
+        }
+
+        /* 移动端照片调整 */
+        .profile-image img {
+          width: 120px;
+          height: 160px;
+          border-radius: 50%;
+        }
+
+        .profile-info h1 {
+          font-size: 1.8rem;
+        }
+
+        .profile-info .position {
+          font-size: 1.1rem;
+        }
+
+        .social-links {
+          justify-content: center;
+        }
+
+        .profile-info .keywords {
+          justify-content: flex-start;
+        }
+
+        h1 {
+          font-size: 1.9rem;
+        }
+
+        h2 {
+          font-size: 1.6rem;
+        }
+
+        h3 {
+          font-size: 1.3rem;
+        }
+
+        #myLinks {
+          display: flex;
+          flex-direction: column;
+          gap: 15px;
+        }
+
+        #myLinks a {
+          font-size: 1.2rem;
+          padding: 10px 15px;
+        }
+
+        pre {
+          padding: 16px;
+          font-size: 14px;
+          border-radius: 8px;
+        }
+
+        code {
+          font-size: 14px;
+        }
+        
+        /* Mobile table adjustments */
+        table {
+          font-size: 16px;
+          border-radius: 8px;
+        }
+        
+        th, td {
+          padding: 10px 12px;
+          font-size: 0.9rem;
+        }
+
+        th {
+          font-size: 0.85rem;
+        }
+
+        /* Mobile background image adjustment */
+        .profile-section::after {
+          width: 100%;
+          opacity: 0.08;
+        }
+
+        /* Mobile nested lists adjustments */
+        ul ul {
+          padding-left: 20px;
+        }
+
+        ul ul ul {
+          padding-left: 15px;
+        }
+      }
+
+      /* Dark mode support */
+      @media (prefers-color-scheme: dark) {
+
+  /* 在这里添加标题的暗色模式样式 */
+        .title {
+          background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+          border-left-color: #60a5fa;
+          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+          color: #cbd5e1 !important;
+        }
+
+        .title:hover {
+          background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+          border-left-color: #93c5fd;
+          box-shadow: 0 4px 16px rgba(96, 165, 250, 0.25);
+          color: #cbd5e1 !important;
+        }
+
+        .title a {
+          color: #93c5fd !important;
+        }
+
+        .title a:hover {
+          background-color: rgba(147, 197, 253, 0.15);
+          color: #dbeafe !important;
+        }
+
+/* Dark mode list adjustments */
+        ul > li {
+          background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+          border-left-color: #60a5fa;
+          color: #e2e8f0 !important;
+          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        ul > li:hover {
+          background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+          border-left-color: #93c5fd;
+          box-shadow: 0 4px 16px rgba(96, 165, 250, 0.25);
+          color: #f1f5f9 !important;
+        }
+
+        ul ul > li {
+          background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+          border-left-color: #3b82f6;
+          color: #cbd5e1 !important;
+        }
+
+        ul ul > li:hover {
+          background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%);
+          border-left-color: #60a5fa;
+          color: #e2e8f0 !important;
+        }
+
+        ul ul ul > li {
+          background: rgba(15, 23, 42, 0.5);
+          border-left-color: #475569;
+          color: #94a3b8 !important;
+        }
+
+        ul ul ul > li:hover {
+          background: rgba(30, 58, 138, 0.3);
+          color: #cbd5e1 !important;
+        }
+
+        ol > li {
+          background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+          color: #e2e8f0 !important;
+        }
+
+        ol > li:hover {
+          background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+          color: #f1f5f9 !important;
+        }
+
+        ol ol > li {
+          background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+          color: #cbd5e1 !important;
+        }
+
+        ol ol > li:hover {
+          background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%);
+          color: #e2e8f0 !important;
+        }
+
+        ol ol ol > li {
+          background: rgba(15, 23, 42, 0.5);
+          color: #94a3b8 !important;
+        }
+
+        ol ol ol > li:hover {
+          background: rgba(30, 58, 138, 0.3);
+          color: #cbd5e1 !important;
+        }
+
+        ul ol > li {
+          background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+          color: #cbd5e1 !important;
+        }
+
+        ul ol > li:hover {
+          background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%);
+          color: #e2e8f0 !important;
+        }
+
+        ol ul > li {
+          background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+          border-left-color: #3b82f6;
+          color: #cbd5e1 !important;
+        }
+
+        ol ul > li:hover {
+          background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%);
+          border-left-color: #60a5fa;
+          color: #e2e8f0 !important;
+        }
+
+        ul li a, ol li a {
+          color: #93c5fd;
+        }
+
+        ul li a:hover, ol li a:hover {
+          background-color: rgba(147, 197, 253, 0.15);
+          color: #dbeafe;
+        }
+
+        body {
+          background-color: #1a202c;
+          color: #e2e8f0;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+          color: #f7fafc;
+        }
+
+        .profile-section {
+          background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+          border-bottom-color: #334155;
+        }
+
+        .profile-section::after {
+          opacity: 0.08;
+        }
+
+        .profile-info h1 {
+          color: #f1f5f9;
+        }
+
+        .profile-info .position-affiliation {
+          color: #cbd5e1;
+        }
+
+        .profile-info .position-affiliation a {
+          color: #60a5fa;
+        }
+
+        .profile-info .position-affiliation a:hover {
+          color: #3b82f6;
+        }
+
+        .profile-info .email {
+          color: #94a3b8;
+        }
+
+        .profile-info .research-interests {
+          color: #cbd5e1;
+        }
+
+        .profile-info .research-interests h3 {
+          color: #f1f5f9;
+        }
+
+        .keyword-tag {
+          background: linear-gradient(135deg, #1e40af 0%, #1d4ed8 100%);
+          color: #dbeafe;
+          border-color: #3b82f6;
+        }
+
+        .keyword-tag:hover {
+          background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
+          color: #1e293b;
+        }
+
+        .social-links a {
+          background: linear-gradient(135deg, #334155 0%, #475569 100%);
+          color: #cbd5e1;
+          border-color: #475569;
+        }
+
+        a {
+          color: #4da6ff;
+        }
+
+        a:not(.logo a):not(#myLinks a):not(.social-links a)::after {
+          background: linear-gradient(90deg, #4da6ff, #1a75ff);
+        }
+
+        a:not(.logo a):not(#myLinks a):not(.social-links a):hover {
+          color: #1a75ff;
+          background-color: rgba(77, 166, 255, 0.1);
+          box-shadow: 0 2px 8px rgba(77, 166, 255, 0.2);
+        }
+
+        .topnav {
+          background-color: #2d3748;
+        }
+
+        #myLinks a {
+          color: #e2e8f0;
+        }
+
+        #myLinks a:hover {
+          color: #4da6ff;
+          background-color: rgba(77, 166, 255, 0.15);
+          box-shadow: 0 4px 12px rgba(77, 166, 255, 0.3);
+        }
+
+        #myLinks a::before {
+          background: linear-gradient(90deg, transparent, rgba(77, 166, 255, 0.2), transparent);
+        }
+
+        blockquote {
+          background-color: #2d3748;
+          border-left-color: #4a5568;
+          color: #cbd5e0;
+        }
+
+        blockquote:hover {
+          border-left-color: #4da6ff;
+          background-color: #1a2332;
+        }
+
+        /* Dark mode code blocks */
+        pre {
+          background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+          border-color: #334155;
+          box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.2);
+        }
+
+        pre:hover {
+          box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.4), 0 4px 6px -2px rgba(0, 0, 0, 0.3);
+        }
+
+        pre::before {
+          background: linear-gradient(90deg, #60a5fa, #34d399, #fbbf24);
+        }
+
+        code {
+          color: #e2e8f0;
+        }
+
+        :not(pre) > code {
+          background: linear-gradient(135deg, #334155 0%, #475569 100%);
+          color: #cbd5e1;
+          border-color: #475569;
+        }
+
+        :not(pre) > code:hover {
+          background: linear-gradient(135deg, #475569 0%, #64748b 100%);
+        }
+        
+        /* Dark mode enhanced table styles */
+        table {
+          background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+          box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4), 0 1px 3px rgba(0, 0, 0, 0.3);
+        }
+
+        table:hover {
+          box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5), 0 4px 10px rgba(0, 0, 0, 0.4);
+        }
+
+        table::before {
+          background: linear-gradient(90deg, #60a5fa, #34d399, #fbbf24, #f472b6);
+        }
+        
+        th {
+          background: linear-gradient(135deg, #334155 0%, #475569 100%);
+          color: #f1f5f9;
+          border-bottom-color: #64748b;
+        }
+
+        tbody tr {
+          border-bottom-color: rgba(100, 116, 139, 0.3);
+        }
+
+        tbody tr:hover {
+          background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%);
+          box-shadow: inset 0 0 0 1px rgba(96, 165, 250, 0.2);
+        }
+
+        tbody tr:nth-child(even) {
+          background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        }
+
+        tbody tr:nth-child(even):hover {
+          background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%);
+        }
+        
+        td {
+          color: #cbd5e1;
+        }
+
+        td:hover {
+          background-color: rgba(96, 165, 250, 0.1);
+          color: #f1f5f9;
+        }
+
+        ol > li::before {
+          color: #60a5fa;
+        }
+
+        ol ol > li::before {
+          color: #818cf8;
+        }
+
+        ol ol ol > li::before {
+          color: #a78bfa;
+        }
+
+        ul ol > li::before {
+          color: #60a5fa;
+        }
+      }
+
+      /* Focus states for accessibility */
+      a:focus-visible {
+        outline: 2px solid #4da6ff;
+        outline-offset: 2px;
+      }
+
+      .social-links a:focus-visible {
+        outline: 2px solid #4da6ff;
+        outline-offset: 4px;
+      }
+
+      /* 隐藏论文列表的数字标号 */
+      .publications ol,
+      .bibliography {
+        list-style: none;
+        padding-left: 0;
+      }
+
+      /* 美化venue标注 */
+      .badge {
+        position: absolute;
+        top: 0px;
+        left: 0px;
+        background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+        color: white;
+        padding: 6px 12px;
+        font-size: 16px;
+        font-weight: 600;
+        border-radius: 0 0 12px 0;
+        box-shadow: 0 2px 8px rgba(0, 123, 255, 0.3);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        transition: all 0.3s ease;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+      }
+
+      .badge:hover {
+        transform: scale(1.05);
+        box-shadow: 0 4px 16px rgba(0, 123, 255, 0.4);
+      }
+
+
+      /* 美化PDF和Code按钮 */
+      .btn {
+        display: inline-block;
+        padding: 2px 6px;
+        margin-right: 6px;
+        background: linear-gradient(135deg, #f0f8ff 0%, #e6f3ff 100%);
+        color: #4a90e2;
+        text-decoration: none;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 400;
+        transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        box-shadow: 0 1px 4px rgba(74, 144, 226, 0.15);
+        border: 1px solid rgba(74, 144, 226, 0.2);
+        backdrop-filter: blur(10px);
+      }
+
+      .btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 2px 8px rgba(74, 144, 226, 0.25);
+        background: linear-gradient(135deg, #e6f3ff 0%, #d6eaff 100%);
+        color: #3a7bc8;
+        border-color: rgba(74, 144, 226, 0.3);
+      }
+
+      .btn:active {
+        transform: translateY(0);
+        transition: transform 0.1s ease;
+      }
+
+      /* Dark mode adjustments for buttons */
+      @media (prefers-color-scheme: dark) {
+        .btn {
+          background: linear-gradient(135deg, rgba(30, 58, 138, 0.6) 0%, rgba(59, 130, 246, 0.6) 100%);
+          color: #93c5fd;
+          border-color: rgba(147, 197, 253, 0.3);
+          box-shadow: 0 1px 4px rgba(59, 130, 246, 0.2);
+        }
+
+        .btn:hover {
+          background: linear-gradient(135deg, rgba(59, 130, 246, 0.7) 0%, rgba(96, 165, 250, 0.7) 100%);
+          color: #dbeafe;
+          box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
+          border-color: rgba(147, 197, 253, 0.4);
+        }
+      }
+
+
+
+      /* ============================================================
+         Lecture slide layout
+         ------------------------------------------------------------
+         Markdown stays untouched. JavaScript below automatically turns
+         top-level H1/H2/H3 sections into slide-like cards.
+         ============================================================ */
+      /* Minimal lecture-card system: quieter borders, tighter spacing, no decorative gradients. */
+      body { background: #f4f6f8; }
+
+      .wrapper {
+        max-width: 1320px;
+        padding: 0 24px;
+      }
+
+      .main-content {
+        padding: 26px 0 52px;
+        counter-reset: lecture-slide;
+      }
+
+      .lecture-slide {
+        counter-increment: lecture-slide;
+        position: relative;
+        overflow: hidden;
+        box-sizing: border-box;
+        width: 100%;
+        margin: 20px 0;
+        padding: clamp(22px, 2.2vw, 30px) clamp(28px, 3.5vw, 46px);
+        background: #ffffff;
+        border: 1px solid #e1e6ec;
+        border-radius: 14px;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.045);
+        scroll-margin-top: 24px;
+      }
+
+      /* No colored top stripe. The card boundary itself is enough. */
+      .lecture-slide::before {
+        content: none;
+      }
+
+      .lecture-slide::after {
+        content: counter(lecture-slide, decimal-leading-zero);
+        position: absolute;
+        right: 20px;
+        bottom: 12px;
+        font-size: 0.68rem;
+        font-weight: 500;
+        letter-spacing: 0.06em;
+        color: #a7b0bd;
+      }
+
+      /* H1 = compact chapter divider, not a presentation cover. */
+      .slide-level-1 {
+        min-height: 165px;
+        padding: 26px 44px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        background: #ffffff;
+      }
+
+      .slide-level-1 > h1:first-child {
+        max-width: 1160px;
+        margin: 0;
+        font-size: clamp(2rem, 2.55vw, 2.8rem);
+        line-height: 1.12;
+        letter-spacing: -0.015em;
+        color: #111827;
+      }
+
+      /* Keep only a very quiet section marker. */
+      .slide-level-1 > h1:first-child::after {
+        content: '';
+        display: block;
+        width: 300px;
+        height: 2px;
+        margin-top: 14px;
+        border-radius: 2px;
+        background: #cbd5e1;
+      }
+
+      /* H2 = compact section divider. */
+      .slide-level-2 {
+        min-height: 150px;
+        background: #ffffff;
+      }
+
+      .slide-level-2 > h2:first-child {
+        margin-top: 0;
+        padding-bottom: 0.42em;
+        border-bottom: 1px solid #e5e7eb;
+        font-size: clamp(1.7rem, 2.25vw, 2.2rem);
+        color: #1f2937;
+      }
+
+      /* H3 = normal content slide. Long topics grow instead of clipping. */
+      .slide-level-3 { min-height: 0; }
+
+      .slide-level-3 > h3:first-child {
+        margin-top: 0;
+        padding-bottom: 0.42em;
+        border-bottom: 1px solid #e5e7eb;
+        font-size: clamp(1.55rem, 2.1vw, 2rem);
+        color: #111827;
+      }
+
+      .lecture-slide > :last-child { margin-bottom: 0; }
+
+      .lecture-slide iframe {
+        display: block;
+        max-width: 100%;
+        margin: 1.5em auto 0;
+        background: #ffffff;
+        border-radius: 14px !important;
+      }
+
+      .lecture-slide h4 {
+        margin-top: 1.8em;
+        padding-top: 0.35em;
+        border-top: 1px dashed #cbd5e1;
+      }
+
+      @media screen and (max-width: 768px) {
+        body { background: #f5f6f8; }
+        .wrapper { padding: 0 12px; }
+        .main-content { padding: 14px 0 34px; }
+        .lecture-slide {
+          margin: 14px 0;
+          padding: 20px 18px 30px;
+          border-radius: 12px;
+        }
+        .slide-level-1 {
+          min-height: 125px;
+          padding: 22px 20px 26px;
+        }
+        .slide-level-1 > h1:first-child {
+          font-size: clamp(1.75rem, 8vw, 2.35rem);
+        }
+        .slide-level-1 > h1:first-child::after {
+          width: 54px;
+          margin-top: 12px;
+        }
+        .slide-level-2 { min-height: 120px; }
+        .slide-level-3 { min-height: 0; }
+        .lecture-slide::after { right: 14px; bottom: 9px; }
+      }
+
+      @media (prefers-color-scheme: dark) {
+        body { background: #111418; }
+        .lecture-slide,
+        .slide-level-1,
+        .slide-level-2,
+        .slide-level-3 {
+          background: #181c22;
+          border-color: #2d333b;
+          box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+        }
+        .slide-level-1 > h1:first-child,
+        .slide-level-2 > h2:first-child,
+        .slide-level-3 > h3:first-child {
+          color: #f3f4f6;
+          border-color: #343a43;
+        }
+        .slide-level-1 > h1:first-child::after { background: #4b5563; }
+        .lecture-slide h4 { border-top-color: #343a43; }
+        .lecture-slide::after { color: #6b7280; }
+      }
+
+      @media print {
+        body { background: #ffffff !important; }
+        .topnav, footer { display: none !important; }
+        .wrapper { max-width: none; padding: 0; }
+        .lecture-slide {
+          min-height: 180mm;
+          margin: 0;
+          border: 0;
+          border-radius: 0;
+          box-shadow: none;
+          break-after: page;
+          page-break-after: always;
+        }
+      }
+
+      /* ============================================================
+         Markdown lists
+         ------------------------------------------------------------
+         Keep the first level readable and use quiet guide rails and
+         marker changes for nesting instead of stacking colored cards.
+         ============================================================ */
+      .main-content {
+        --md-list-text: #26364a;
+        --md-list-muted: #52647a;
+        --md-list-marker: #2563eb;
+        --md-list-marker-muted: #7590ae;
+        --md-list-guide: #d8e3ef;
+        --md-list-hover: rgba(37, 99, 235, 0.055);
+      }
+
+      .main-content :is(ul, ol) {
+        margin: 0.9em 0 1.25em;
+        padding-left: 1.65rem;
+        list-style-position: outside;
+      }
+
+      .main-content ul { list-style-type: disc; }
+      .main-content ol { list-style-type: decimal; }
+
+      .main-content :is(ul, ol) > li {
+        position: relative;
+        margin: 0.28rem 0;
+        padding: 0.3rem 0.48rem;
+        border: 0;
+        border-radius: 6px;
+        background: transparent;
+        box-shadow: none;
+        color: var(--md-list-text) !important;
+        font-size: 1em;
+        font-weight: 400;
+        line-height: 1.65;
+        transition: background-color 160ms ease, color 160ms ease;
+      }
+
+      .main-content :is(ul, ol) > li:hover {
+        transform: none;
+        border: 0;
+        background: var(--md-list-hover);
+        box-shadow: none;
+        color: var(--md-list-text) !important;
+      }
+
+      .main-content :is(ul, ol) > li::marker {
+        color: var(--md-list-marker);
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Use the browser's native ordered-list marker, not duplicated counters. */
+      .main-content ol > li::before { content: none; }
+
+      .main-content :is(ul, ol) :is(ul, ol) {
+        margin: 0.42rem 0 0.22rem 0.12rem;
+        padding: 0.16rem 0 0.16rem 1.3rem;
+        border: 0;
+        border-left: 1px solid var(--md-list-guide);
+        background: transparent;
+      }
+
+      .main-content :is(ul, ol) :is(ul, ol) > li {
+        margin: 0.16rem 0;
+        padding: 0.22rem 0.42rem;
+        border: 0;
+        border-radius: 5px;
+        background: transparent;
+        box-shadow: none;
+        color: var(--md-list-muted) !important;
+        font-size: 0.97em;
+        font-weight: 400;
+      }
+
+      .main-content :is(ul, ol) :is(ul, ol) > li:hover {
+        transform: none;
+        border: 0;
+        background: var(--md-list-hover);
+        box-shadow: none;
+        color: var(--md-list-text) !important;
+      }
+
+      .main-content :is(ul, ol) :is(ul, ol) > li::marker {
+        color: var(--md-list-marker-muted);
+      }
+
+      .main-content :is(ul, ol) ul { list-style-type: circle; }
+      .main-content :is(ul, ol) ol { list-style-type: lower-alpha; }
+      .main-content :is(ul, ol) :is(ul, ol) ul { list-style-type: square; }
+      .main-content :is(ul, ol) :is(ul, ol) ol { list-style-type: lower-roman; }
+
+      .main-content :is(ul, ol) li > p { margin: 0.18em 0 0.45em; }
+      .main-content :is(ul, ol) li > p:last-child { margin-bottom: 0.18em; }
+
+      .main-content :is(ul, ol) li a {
+        margin: 0 -0.05em;
+        padding: 0.08em 0.18em;
+        border-radius: 4px;
+      }
+
+      .main-content .task-list-item { list-style: none; }
+      .main-content .task-list-item > input[type="checkbox"] {
+        width: 1em;
+        height: 1em;
+        margin: 0 0.5em 0 -1.35em;
+        accent-color: var(--md-list-marker);
+        vertical-align: -0.08em;
+      }
+
+      /* Publication entries have their own card treatment and no markers. */
+      .main-content :is(.publications ol, ol.bibliography, .bibliography) {
+        padding-left: 0;
+        border-left: 0;
+        list-style: none;
+      }
+
+      @media screen and (max-width: 768px) {
+        .main-content :is(ul, ol) { padding-left: 1.35rem; }
+        .main-content :is(ul, ol) > li { padding: 0.28rem 0.36rem; }
+        .main-content :is(ul, ol) :is(ul, ol) {
+          margin-left: 0;
+          padding-left: 1.05rem;
+        }
+      }
+
+      @media (prefers-color-scheme: dark) {
+        .main-content {
+          --md-list-text: #dbe5f0;
+          --md-list-muted: #afbdcc;
+          --md-list-marker: #60a5fa;
+          --md-list-marker-muted: #7f9bb9;
+          --md-list-guide: #34465b;
+          --md-list-hover: rgba(96, 165, 250, 0.09);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .main-content :is(ul, ol) > li { transition: none; }
+      }
+
+      @media print {
+        .main-content {
+          --md-list-text: #111827;
+          --md-list-muted: #374151;
+          --md-list-marker: #1d4ed8;
+          --md-list-marker-muted: #64748b;
+          --md-list-guide: #d1d5db;
+          --md-list-hover: transparent;
+        }
+      }
+
+      /* ============================================================
+         Keep site table styles out of MathJax 2's layout tables
+         ------------------------------------------------------------
+         MathJax may use nested tables to typeset TeX (notably formulas
+         containing alignment, fractions, matrices, or repeated |...|
+         delimiters).  The generic table/th/td rules above must not turn
+         those private layout tables into full-width Markdown tables.
+         ============================================================ */
+      :is(.MathJax, .MathJax_Display, .MathJax_PHTML, .MathJax_SVG)
+        :is(table, thead, tbody, tfoot, tr, th, td) {
+        width: auto !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        color: inherit !important;
+        font: inherit !important;
+        letter-spacing: normal !important;
+        text-transform: none !important;
+        transform: none !important;
+        transition: none !important;
+        overflow: visible !important;
+      }
+
+      :is(.MathJax, .MathJax_Display, .MathJax_PHTML, .MathJax_SVG)
+        :is(table, thead, tbody, tfoot, tr, th, td)::before {
+        content: none !important;
+      }
+
+    </style>
+  </head>
+  <body>
+    <!-- Navigation -->
+    <div class="topnav">
+      <div class="content">
+        <div id="myLinks">
+          <a href="index">主页</a>
+          <a href="/publications">论文发表</a>
+          <a href="/students">学生指导</a>
+          <a href="/teaching">教学</a>
+          <a href="/services">学术服务</a>
+          <a href="/awards">曾获荣誉</a>
+          <a href="/sponsors">主持经费</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Profile Section -->
+
+
+    <!-- Main Content -->
+    <div class="wrapper">
+      <div class="main-content">
+        {{ content }}
+      </div>
+    </div>
+
+    <script>
+      /*
+       * Kramdown's pipe-table extension runs before this layout and therefore
+       * before MathJax.  A paragraph containing $|a|=|b|$ may arrive here as a
+       * one-row table whose cells contain unmatched dollar delimiters.  Join
+       * only that distinctive shape back into a paragraph.  Real Markdown
+       * tables (including tables with complete $...$ formulas in cells) are
+       * deliberately left untouched.
+       */
+      (function repairMathPipeTables() {
+        const root = document.querySelector('.main-content');
+        if (!root) return;
+
+        function unescapedDollarCount(text) {
+          let count = 0;
+          for (let i = 0; i < text.length; i += 1) {
+            if (text[i] !== '$') continue;
+            let backslashes = 0;
+            for (let j = i - 1; j >= 0 && text[j] === '\\'; j -= 1) {
+              backslashes += 1;
+            }
+            if (backslashes % 2 === 0) count += 1;
+          }
+          return count;
+        }
+
+        Array.from(root.querySelectorAll('table')).forEach((table) => {
+          const rows = Array.from(table.rows);
+          if (rows.length !== 1) return;
+
+          const cells = Array.from(rows[0].cells);
+          if (cells.length < 2) return;
+
+          const dollarCounts = cells.map((cell) =>
+            unescapedDollarCount(cell.textContent || '')
+          );
+          const totalDollars = dollarCounts.reduce((sum, count) => sum + count, 0);
+
+          if (totalDollars < 2 || totalDollars % 2 !== 0) return;
+          if (!dollarCounts.some((count) => count % 2 === 1)) return;
+
+          const paragraph = document.createElement('p');
+          paragraph.className = 'repaired-math-pipe-paragraph';
+          paragraph.innerHTML = cells.map((cell) => cell.innerHTML.trim()).join('|');
+          table.replaceWith(paragraph);
+        });
+
+        /* MathJax is loaded asynchronously; window.load guarantees it is ready. */
+        window.addEventListener('load', function typesetRepairedContent() {
+          if (window.MathJax && MathJax.Hub) {
+            MathJax.Hub.Queue(['Typeset', MathJax.Hub, root]);
+          }
+        }, { once: true });
+      })();
+    </script>
+
+    <!-- Footer -->
+    <footer>
+      {% if site.enable_last_update %}
+      <small>Last Update:
+        <script>
+          const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+          var modiDate = new Date(document.lastModified);
+          var showAs = modiDate.getDate() + ". " + monthNames[modiDate.getMonth()] + " " + modiDate.getFullYear();
+          document.write(showAs);
+        </script>
+      </small>
+      {% endif %}
+      
+      <!-- Footer links -->
+      <div style="font: 12px/1.2 'Crimson Pro', serif">
+        {% if site.imprint %}
+        <a href="{{ site.imprint }}" rel="noopener">Imprint / Impressum</a><br>
+        {% endif %}
+        {% if site.data_protection %}
+        <a href="{{ site.data_protection }}" rel="noopener">Data Protection / Datenschutzhinweis</a>
+        {% endif %}
+      </div>
+    </footer>
+
+
+    <!--
+      The course index Markdown wraps each lecture in <details class="lecture-toggle">
+      and then includes lecture_N.md inside it.  These overrides intentionally live
+      AFTER {{ content }} so they beat the inline <style> from that intermediate file.
+    -->
+    <style id="nested-lecture-slide-overrides">
+      /* Keep the compact card when a lecture is closed, but remove the giant outer
+         card once it is opened.  The real visual boundaries are the slide cards. */
+      .main-content .lecture-toggle[open] {
+        margin: 1.4rem 0 3rem !important;
+        padding: 0 !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        counter-reset: lecture-slide;
+      }
+
+      .main-content .lecture-toggle[open] > summary {
+        margin: 0 0 18px !important;
+        padding: 14px 20px !important;
+        border: 1px solid #d9dee5 !important;
+        border-radius: 12px !important;
+        box-shadow: none !important;
+      }
+
+      .main-content .lecture-toggle[open] > .lecture-slide {
+        margin-left: 0;
+        margin-right: 0;
+      }
+
+      /* Some Markdown/Jekyll combinations insert one extra wrapper around the
+         included lecture.  Do not let that wrapper constrain the slide width. */
+      .main-content .lecture-toggle[open] > div,
+      .main-content .lecture-toggle[open] > section:not(.lecture-slide) {
+        max-width: none;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        .main-content .lecture-toggle[open] {
+          background: transparent !important;
+        }
+        .main-content .lecture-toggle[open] > summary {
+          border-color: #3b4149 !important;
+          box-shadow: none !important;
+        }
+      }
+    </style>
+
+    <!-- Automatically group Markdown sections into PPT-like pages, even when
+         lecture Markdown is nested inside the intermediate course-index file. -->
+    <script>
+      (function () {
+        const root = document.querySelector('.main-content');
+        if (!root || root.dataset.slideified === 'true') return;
+
+        function slideifyDirectChildren(host) {
+          if (!host || host.dataset.slideHostProcessed === 'true') return;
+
+          const nodes = Array.from(host.childNodes);
+          const hasDirectDivider = nodes.some((node) =>
+            node.nodeType === Node.ELEMENT_NODE && node.tagName === 'HR'
+          );
+          const hasDirectBoundary = nodes.some((node) =>
+            node.nodeType === Node.ELEMENT_NODE &&
+            (/^(H1|H2|H3)$/.test(node.tagName) || node.tagName === 'HR')
+          );
+          if (!hasDirectBoundary) return;
+
+          const fragment = document.createDocumentFragment();
+          let currentSlide = null;
+
+          function startSlide(level) {
+            currentSlide = document.createElement('section');
+            currentSlide.className = level
+              ? `lecture-slide slide-level-${level}`
+              : 'lecture-slide slide-level-3 slide-from-divider';
+            fragment.appendChild(currentSlide);
+          }
+
+          nodes.forEach((node) => {
+            const isHeading =
+              node.nodeType === Node.ELEMENT_NODE && /^(H1|H2|H3)$/.test(node.tagName);
+            const isDivider =
+              node.nodeType === Node.ELEMENT_NODE && node.tagName === 'HR';
+
+            if (isHeading) {
+              const level = Number(node.tagName.substring(1));
+              startSlide(level);
+              if (node.id) currentSlide.setAttribute('aria-labelledby', node.id);
+              currentSlide.appendChild(node);
+            } else if (isDivider) {
+              /* Markdown thematic breaks (`---`) delimit cards and are not shown. */
+              currentSlide = null;
+            } else if (currentSlide) {
+              currentSlide.appendChild(node);
+            } else if (
+              hasDirectDivider &&
+              node.nodeType === Node.ELEMENT_NODE &&
+              !/^(SUMMARY|STYLE|SCRIPT)$/.test(node.tagName)
+            ) {
+              /* Content after `---` forms a normal, untitled card. */
+              startSlide(null);
+              currentSlide.appendChild(node);
+            } else {
+              /* summary/style/script and any preface stay outside the first slide. */
+              fragment.appendChild(node);
+            }
+          });
+
+          host.replaceChildren(fragment);
+          host.dataset.slideHostProcessed = 'true';
+        }
+
+        const lectureToggles = Array.from(root.querySelectorAll('.lecture-toggle'));
+
+        if (lectureToggles.length) {
+          lectureToggles.forEach((lecture) => {
+            /* Usually the rendered headings are direct children of <details>.
+               If Jekyll adds another wrapper, process the actual parent(s) of
+               H1/H2/H3 instead, so one extra nesting level cannot block styling. */
+            const boundaries = Array.from(lecture.querySelectorAll('h1, h2, h3, hr'))
+              .filter((boundary) => !boundary.closest('summary'));
+            const hosts = Array.from(new Set(boundaries.map((boundary) => boundary.parentElement)));
+            hosts.forEach(slideifyDirectChildren);
+          });
+        } else {
+          /* Backward compatible: a page that contains lecture Markdown directly. */
+          slideifyDirectChildren(root);
+        }
+
+        /* ============================================================
+           Fix Markdown TOC anchor IDs
+           ------------------------------------------------------------
+           The Markdown TOC may contain GitHub-style links such as:
+             #14-review-of-undergraduate-dsp-course-structure
+
+           while kramdown may generate:
+             #review-of-undergraduate-dsp-course-structure
+
+           Keep the original heading id, but add a compatible alias.
+           ============================================================ */
+        function addTocAnchorAliases() {
+          const links = Array.from(root.querySelectorAll('a[href^="#"]'));
+
+          links.forEach((link) => {
+            const href = link.getAttribute('href');
+            if (!href || href === '#') return;
+
+            const wantedId = decodeURIComponent(href.slice(1));
+
+            /* The desired ID already exists — nothing to fix. */
+            if (document.getElementById(wantedId)) return;
+
+            /*
+             * Examples:
+             * 14-review-...   -> review-...
+             * 111-speech-... -> speech-...
+             * 231-from-...   -> from-...
+             */
+            const kramdownId = wantedId.replace(/^\d+-?/, '');
+            if (!kramdownId || kramdownId === wantedId) return;
+
+            /* Prefer searching inside the current lecture. */
+            const scope = link.closest('.lecture-toggle') || root;
+            const target = scope.querySelector(`#${CSS.escape(kramdownId)}`);
+            if (!target) return;
+
+            /*
+             * H1/H2/H3 have already been wrapped in .lecture-slide.
+             * Put the compatibility ID on that slide, while preserving
+             * kramdown's original heading ID.
+             */
+            const slide = target.closest('.lecture-slide');
+
+            if (slide && !slide.id) {
+              slide.id = wantedId;
+            } else {
+              /* Fallback for H4/H5/H6 or other non-slide headings. */
+              const alias = document.createElement('span');
+              alias.id = wantedId;
+              alias.setAttribute('aria-hidden', 'true');
+              alias.style.display = 'block';
+              alias.style.height = '0';
+              alias.style.position = 'relative';
+              alias.style.top = '-24px';
+              target.before(alias);
+            }
+          });
+        }
+
+        addTocAnchorAliases();
+
+        /* Support opening the page directly with a hash URL. */
+        if (location.hash) {
+          const hashId = decodeURIComponent(location.hash.slice(1));
+          const hashTarget = document.getElementById(hashId);
+
+          if (hashTarget) {
+            const details = hashTarget.closest('details');
+            if (details) details.open = true;
+
+            requestAnimationFrame(() => {
+              hashTarget.scrollIntoView({
+                behavior: 'auto',
+                block: 'start'
+              });
+            });
+          }
+        }
+
+        root.dataset.slideified = 'true';
+      })();
+    </script>
+
+  </body>
+</html>

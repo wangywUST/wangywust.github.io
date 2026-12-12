@@ -1,0 +1,12 @@
+{
+  "title_zh": "主持经费",
+  "title_en": "Research Grants",
+  "bold_zh": false,
+  "bold_en": false,
+  "items": [
+    {"primary_zh": "U.S. Bank 学术基金", "primary_en": "U.S. Bank Academic Grants Program", "date": "2026"},
+    {"primary_zh": "美国国家科学基金会 NSF CISE Research Initiation Initiative（NSF CRII）", "primary_en": "NSF Computer and Information Science and Engineering Research Initiation Initiative (CRII)", "date": "2025"},
+    {"primary_zh": "NVIDIA 学术基金", "primary_en": "NVIDIA Academic Grants Program", "date": "2025"},
+    {"primary_zh": "加州大学默塞德分校 Faculty Research Award", "primary_en": "University of California at Merced Faculty Research Award", "date": "2025"}
+  ]
+}
