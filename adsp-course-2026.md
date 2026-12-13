@@ -25,8 +25,8 @@ layout: course
     --lecture-muted: #5f6b7a;
     --lecture-rule: #e1e6ec;
     --lecture-surface: #ffffff;
-    --lecture-hover: rgba(15, 23, 42, 0.035);
-    --lecture-press: rgba(15, 23, 42, 0.07);
+    --lecture-hover: rgba(15, 23, 42, 0.02);
+    --lecture-press: rgba(15, 23, 42, 0.045);
     --lecture-accent: #1e3a8a;
   }
 
@@ -343,7 +343,7 @@ layout: course
       --lecture-rule: #2d333b;
       --lecture-surface: #181c22;
       --lecture-hover: rgba(255, 255, 255, 0.04);
-      --lecture-press: rgba(255, 255, 255, 0.08);
+      --lecture-press: rgba(255, 255, 255, 0.07);
       --lecture-accent: #93c5fd;
     }
   }
