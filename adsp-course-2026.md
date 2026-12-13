@@ -12,8 +12,7 @@ layout: course
      carried by type alone:
 
        LECTURE 1   Title — semibold, ink                     ›
-                   Abstract — smaller, quieter
-
+         It is a citation, not a quotation: no rule, smaller, quieter.
      The sheet is assembled from the sibling <details> elements
      themselves: the first and last rows carry the rounded
      corners and the closing rule.  Colour is reserved for state
@@ -69,7 +68,7 @@ layout: course
     cursor: pointer;
     list-style: none;
     -webkit-tap-highlight-color: transparent;
-    transition: background-color 140ms ease-out;
+    transition: background-color 120ms ease-out;
   }
 
   .lecture-toggle > summary::-webkit-details-marker {
@@ -142,7 +141,6 @@ layout: course
   }
 
   /* Disclosure mark: a chevron that points where the row leads —
-     right while closed, down once open. */
   .lecture-toggle > summary::after {
     content: "";
     box-sizing: border-box;

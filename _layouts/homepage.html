@@ -60,7 +60,7 @@
         padding: 8px 14px;
         border-radius: 10px;
         background-color: transparent;
-        transition: background-color 150ms ease-out;
+        transition: background-color 120ms ease-out;
       }
 
       /* Hover: soft light wash — feedback lives on the interaction, not the rest state */
@@ -167,7 +167,7 @@
         gap: 25px;
       }
 
-      /* 照片与右侧个人信息顶部对齐 */
+      /* Photo aligns with the top of the info column. */
       .profile-image img {
         width: 145px;
         height: 185px;
@@ -228,18 +228,18 @@
         letter-spacing: 0.02em;
         text-decoration: none;
         white-space: nowrap;
-        transition: background-color 140ms ease-out, border-color 140ms ease-out, color 140ms ease-out;
+        transition: background-color 120ms ease-out, border-color 120ms ease-out, color 120ms ease-out;
       }
 
       .profile-actions a:hover {
         color: #172554;
         border-color: #aebccc;
-        background: #f2f5f9;
+        background: rgba(15, 23, 42, 0.035);
       }
 
       /* Press feedback fires on pointer-down, as a deeper wash. */
       .profile-actions a:active {
-        background: #e9eef4;
+        background: rgba(15, 23, 42, 0.07);
         transition-duration: 60ms;
       }
 
@@ -289,7 +289,7 @@
         color: #1e3a8a;
       }
 
-      /* 研究兴趣保留在右侧 */
+      /* Research interests stay in the right column. */
       .profile-info .research-interests {
         margin-bottom: 25px;
         font-size: 1.1rem;
@@ -304,7 +304,7 @@
         font-weight: 600;
       }
 
-      /* 关键词标签样式 */
+      /* Keyword tags under the bio. */
       .profile-info .keywords {
         display: flex;
         flex-wrap: wrap;
@@ -374,7 +374,7 @@
         height: auto;
       }
 
-      /* 在现有CSS的 img 规则后添加以下代码 */
+      /* Added after the existing img rules above. */
 
       /* Center images in paragraphs with center alignment */
       p[align="center"] img {
@@ -411,7 +411,7 @@
          page's own serif so terms read as prose units; pre blocks keep
          their monospace face for real code. */
       :not(pre) > code {
-        background-color: rgba(100, 116, 139, 0.10);
+        background-color: rgba(15, 23, 42, 0.05);
         border-radius: 0.35em;
         padding: 0.16em 0.4em;
         font-family: inherit;
@@ -419,11 +419,11 @@
         font-weight: 500;
         letter-spacing: 0;
         color: #334155;
-        transition: background-color 150ms ease-out;
+        transition: background-color 120ms ease-out;
       }
 
       :not(pre) > code:hover {
-        background-color: rgba(100, 116, 139, 0.17);
+        background-color: rgba(15, 23, 42, 0.09);
       }
 
       /* A chip riding inside a link inherits the link's ink instead of
@@ -431,11 +431,11 @@
       a > code,
       a code {
         color: inherit;
-        background-color: rgba(37, 99, 235, 0.08);
+        background-color: rgba(15, 23, 42, 0.05);
       }
 
       a:hover code {
-        background-color: rgba(37, 99, 235, 0.15);
+        background-color: rgba(15, 23, 42, 0.09);
       }
 
       /* ============================================================
@@ -452,7 +452,7 @@
         --tbl-text: #26364a;
         --tbl-muted: #52647a;
         --tbl-rule: #111827;
-        --tbl-hover: rgba(17, 24, 39, 0.04);
+        --tbl-hover: rgba(15, 23, 42, 0.035);
         border-collapse: collapse;
         border-spacing: 0;
         width: 100%;
@@ -537,51 +537,51 @@
         list-style: none;
       }
 
-      /* 新代码 - 优化的橙绿配色，字体颜色加深 */
-      /* Teaching/Experience list styling - 橙绿配色版本 */
+      /* ===== Legacy list tinting (superseded) ===== */
+      /* Teaching and experience rows: alternating tints. */
       ul li {
         position: relative;
         margin-bottom: 0.8em;
         padding: 8px 15px;
         border-radius: 8px;
         box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-        transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        transition: color 120ms ease-out;
         line-height: 1.6;
-        color: #0f172a !important; /* 加深基础字体颜色 */
+        color: #0f172a !important; /* Deeper base ink. */
         border-left: 4px solid transparent;
-        font-weight: 500; /* 增加字体粗细 */
+        font-weight: 500; /* Heavier weight. */
       }
 
-      /* 奇数项（第1、3、5...项）- 绿色系 */
+      /* Odd rows: pale green. */
       ul li:nth-child(odd) {
-        background-color: #f0fdf4; /* 更淡的绿色背景 */
-        border-left-color: #22c55e; /* 鲜艳的绿色边框 */
-        color: #052e16 !important; /* 深绿色字体 */
+      /* Even rows: pale orange. */
+        border-left-color: #22c55e; /* Green edge. */
+        color: #052e16 !important; /* Dark green ink. */
       }
 
-      /* 偶数项（第2、4、6...项）- 橙色系 */
+      /* Even rows: pale orange. */
       ul li:nth-child(even) {
-        background-color: #fff7ed; /* 淡橙色背景 */
-        border-left-color: #f97316; /* 鲜艳的橙色边框 */
-        color: #7c2d12 !important; /* 深橙色字体 */
+        background-color: #fff7ed; /* Pale orange fill. */
+        border-left-color: #f97316; /* Orange edge. */
+        color: #7c2d12 !important; /* Dark orange ink. */
       }
 
-      /* 奇数项悬停效果 - 加深的绿色 */
+      /* Odd-row hover. */
       ul li:nth-child(odd):hover {
         transform: translateX(8px) translateY(-1px);
-        background-color: #dcfce7; /* 稍深的绿色背景 */
-        border-left-color: #16a34a; /* 深绿色边框 */
-        box-shadow: 0 4px 12px rgba(34, 197, 94, 0.2); /* 绿色阴影 */
-        color: #14532d !important; /* 更深的绿色字体 */
+        background-color: #dcfce7; /* Slightly deeper green. */
+        border-left-color: #16a34a; /* Deeper green edge. */
+        box-shadow: 0 4px 12px rgba(34, 197, 94, 0.2); /* Green shadow. */
+        color: #14532d !important; /* Darker green ink. */
       }
 
-      /* 偶数项悬停效果 - 加深的橙色 */
+      /* Even-row hover. */
       ul li:nth-child(even):hover {
         transform: translateX(8px) translateY(-1px);
-        background-color: #fed7aa; /* 稍深的橙色背景 */
-        border-left-color: #ea580c; /* 深橙色边框 */
-        box-shadow: 0 4px 12px rgba(249, 115, 22, 0.2); /* 橙色阴影 */
-        color: #9a3412 !important; /* 更深的橙色字体 */
+        background-color: #fed7aa; /* Slightly deeper orange. */
+        border-left-color: #ea580c; /* Deeper orange edge. */
+        box-shadow: 0 4px 12px rgba(249, 115, 22, 0.2); /* Orange shadow. */
+        color: #9a3412 !important; /* Darker orange ink. */
       }
       
       /* Style for links within list items */
@@ -610,7 +610,7 @@
         color: #000080;
         text-decoration: none;
         position: relative;
-        transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        transition: color 120ms ease-out;
         border-radius: 3px;
         padding: 2px 4px;
         margin: -2px -4px;
@@ -624,16 +624,17 @@
         height: 2px;
         bottom: -2px;
         left: 50%;
-        background: linear-gradient(90deg, #000080, #4da6ff);
-        transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        background: currentColor;
+        transition: width 120ms ease-out;
         transform: translateX(-50%);
       }
 
+      /* A link answers typographically: its ink deepens and the hairline
+         underline draws at the site's hover speed.  No wash, no lift, no
+         shadow — a one-line link is not a surface, and hovering it must
+         not read like opening a panel. */
       a:not(.logo a):not(#myLinks a):not(.profile-actions a):hover {
         color: #000050;
-        background-color: rgba(0, 0, 128, 0.05);
-        transform: translateY(-1px);
-        box-shadow: 0 2px 8px rgba(0, 0, 128, 0.15);
       }
 
       a:not(.logo a):not(#myLinks a):not(.profile-actions a):hover::after {
@@ -687,7 +688,7 @@
           max-width: none;
         }
 
-        /* 移动端照片调整 */
+      /* Mobile photo adjustments. */
         .profile-image img {
           width: 120px;
           height: 160px;
@@ -767,7 +768,7 @@
       /* Dark mode support */
       @media (prefers-color-scheme: dark) {
 
-  /* 在这里添加标题的暗色模式样式 */
+      /* Dark-mode title treatment. */
         .title {
           background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
           border-left-color: #60a5fa;
@@ -895,10 +896,10 @@
           background: linear-gradient(90deg, #4da6ff, #1a75ff);
         }
 
+        /* Same typographic answer in dark mode: deeper link blue, hairline
+           underline; no wash, no lift, no glow. */
         a:not(.logo a):not(#myLinks a):not(.profile-actions a):hover {
           color: #1a75ff;
-          background-color: rgba(77, 166, 255, 0.1);
-          box-shadow: 0 2px 8px rgba(77, 166, 255, 0.2);
         }
 
         .topnav {
@@ -941,21 +942,21 @@
         }
 
         :not(pre) > code {
-          background-color: rgba(148, 163, 184, 0.14);
+          background-color: rgba(255, 255, 255, 0.07);
           color: #cbd5e1;
         }
 
         :not(pre) > code:hover {
-          background-color: rgba(148, 163, 184, 0.22);
+          background-color: rgba(255, 255, 255, 0.11);
         }
 
         a > code,
         a code {
-          background-color: rgba(96, 165, 250, 0.14);
+          background-color: rgba(255, 255, 255, 0.07);
         }
 
         a:hover code {
-          background-color: rgba(96, 165, 250, 0.22);
+          background-color: rgba(255, 255, 255, 0.11);
         }
 
         /* Dark mode: the same three rules, drawn in light ink. */
@@ -964,7 +965,7 @@
           --tbl-text: #dbe5f0;
           --tbl-muted: #afbdcc;
           --tbl-rule: #e5e7eb;
-          --tbl-hover: rgba(255, 255, 255, 0.05);
+          --tbl-hover: rgba(255, 255, 255, 0.06);
         }
       }
 
@@ -979,7 +980,7 @@
         outline-offset: 4px;
       }
 
-      /* 隐藏论文列表的数字标号 */
+      /* Hide the numbering of the publications list. */
       .publications ol,
       .bibliography {
         list-style: none;
@@ -1018,18 +1019,18 @@
         font-size: 12px;
         font-weight: 500;
         letter-spacing: 0.01em;
-        transition: background-color 140ms ease-out, border-color 140ms ease-out, color 140ms ease-out;
+        transition: background-color 120ms ease-out, border-color 120ms ease-out, color 120ms ease-out;
         border: 1px solid #cdd6e0;
       }
 
       .btn:hover {
-        background: #f2f5f9;
+        background: rgba(15, 23, 42, 0.035);
         color: #172554;
         border-color: #aebccc;
       }
 
       .btn:active {
-        background: #e9eef4;
+        background: rgba(15, 23, 42, 0.07);
         transition-duration: 60ms;
       }
 
@@ -1042,13 +1043,13 @@
         }
 
         .btn:hover {
-          background: rgba(147, 197, 253, 0.1);
+          background: rgba(255, 255, 255, 0.06);
           color: #bfdbfe;
           border-color: #4d5866;
         }
 
         .btn:active {
-          background: rgba(147, 197, 253, 0.16);
+          background: rgba(255, 255, 255, 0.10);
         }
       }
 
@@ -1064,7 +1065,7 @@
         --md-list-marker: #2563eb;
         --md-list-marker-muted: #7590ae;
         --md-list-guide: #d8e3ef;
-        --md-list-hover: rgba(37, 99, 235, 0.055);
+        --md-list-hover: rgba(15, 23, 42, 0.035);
       }
 
       .main-content :is(ul, ol) {
@@ -1088,13 +1089,13 @@
         font-size: 1em;
         font-weight: 400;
         line-height: 1.65;
-        transition: background-color 160ms ease, color 160ms ease;
+        transition: background-color 120ms ease-out, color 120ms ease-out;
       }
 
       .main-content :is(ul, ol) > li:hover {
         transform: none;
         border: 0;
-        background: var(--md-list-hover);
+        background: transparent;
         box-shadow: none;
         color: var(--md-list-text) !important;
       }
@@ -1130,8 +1131,18 @@
       .main-content :is(ul, ol) :is(ul, ol) > li:hover {
         transform: none;
         border: 0;
-        background: var(--md-list-hover);
+        background: transparent;
         box-shadow: none;
+        color: var(--md-list-text) !important;
+      }
+
+      /* The innermost hovered item — the one the pointer is actually on —
+         is the only one that takes the tint.  Every row answers alike:
+         a sibling that skips the tint reads as broken, so the wash stays
+         whisper-light for everyone instead of exempting particular rows. */
+      .main-content :is(ul, ol) > li:hover:not(:has(li:hover)),
+      .main-content :is(ul, ol) :is(ul, ol) > li:hover:not(:has(li:hover)) {
+        background: var(--md-list-hover);
         color: var(--md-list-text) !important;
       }
 
@@ -1185,7 +1196,7 @@
           --md-list-marker: #60a5fa;
           --md-list-marker-muted: #7f9bb9;
           --md-list-guide: #34465b;
-          --md-list-hover: rgba(96, 165, 250, 0.09);
+          --md-list-hover: rgba(255, 255, 255, 0.06);
         }
       }
 

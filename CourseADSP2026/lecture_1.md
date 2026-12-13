@@ -14,15 +14,15 @@
   - [Laplace and z-Domain Variables](#laplace-and-z-domain-variables)
   - [LTI System and Filter Parameters](#lti-system-and-filter-parameters)
   - [Allpass, Minimum-Phase, and Spectral Factorization](#allpass-minimum-phase-and-spectral-factorization)
-  - [OFDM and Multipath Channel Model (§1.1.4)](#ofdm-and-multipath-channel-model-114)
+  - [Multipath Propagation Model (§1.1.4)](#multipath-propagation-model-114)
 - [Part I: Digital Signals and DSP Overview](#part-i-digital-signals-and-dsp-overview)
   - [1.1 Basic Types and Examples of Digital Signals](#11-basic-types-and-examples-of-digital-signals)
     - [1.1.1 Speech Signals](#111-speech-signals)
     - [1.1.2 Image Signals](#112-image-signals)
     - [1.1.3 Video Signals](#113-video-signals)
-    - [1.1.4 Communication Signals](#114-communication-signals)
+    - [1.1.4 Underwater Acoustic Signals](#114-underwater-acoustic-signals)
       - [How to Interpret a Multipath Channel Tap](#how-to-interpret-a-multipath-channel-tap)
-    - [1.1.5 Radar Signals](#115-radar-signals)
+    - [1.1.5 Active Sonar Pulses](#115-active-sonar-pulses)
   - [1.2 Applications of Digital Signal Processing](#12-applications-of-digital-signal-processing)
   - [1.3 General Digital Signal Processing System](#13-general-digital-signal-processing-system)
     - [1.3.1 System Pipeline](#131-system-pipeline)
@@ -135,7 +135,7 @@ All symbols used in this chapter are collected below. Where one symbol carries d
 | $\omega_p,\,\omega_s$ | [Passband/stopband edge frequencies (§3.3.1)](#331-ideal-and-practical-frequency-responses) | rad/sample |
 | $\omega_0$ | [Fixed oscillation frequency in exponential sequences (§1.5.4)](#154-complex-exponential-sequence-ejomega_0-n) | rad/sample |
 | $\Delta\omega = \omega_s - \omega_p$ | [Filter transition bandwidth (§3.3.2)](#sym-delta-omega) | rad/sample |
-| $k$ | [DFT bin index (§2.3.1)](#231-from-dtft-to-dft-uniform-frequency-sampling); [OFDM subcarrier index (§1.1.4)](#sym-subcarrier); summation index (context determines) | — |
+| $k$ | [DFT bin index (§2.3.1)](#231-from-dtft-to-dft-uniform-frequency-sampling); summation index (context determines) | — |
 | $l$ | [Multipath channel tap index (§1.1.4)](#how-to-interpret-a-multipath-channel-tap) | — |
 | $m$ | [Image row index (§1.1.2)](#112-image-signals); [FIR coefficient index (§3.1.1)](#311-direct-form--transversal-filter) | — |
 | $q$ | [Integer subsampling factor in bandpass sampling theorem (§1.3.3)](#133-bandpass-signals-and-the-bandpass-sampling-theorem) | — |
@@ -231,7 +231,7 @@ Move the $\omega$ slider, then use Play, Step, or Reset: the rotating phasor on 
 | $\alpha^n u(n)$ | Causal exponential sequence with scalar base $\alpha$ |
 | $x(m,n)$ | 2D image signal (intensity at pixel row $m$, column $n$) |
 | $x_k(m,n)$ | $k$-th video frame |
-| $w(n)$ | **(a)** Window function in FIR design (§3.3.2); **(b)** Additive time-domain noise in channel model (§1.1.4) — context determines |
+| $w(n)$ | **(a)** Window function in FIR design (§3.3.2); **(b)** [Additive ambient noise in the multipath model (§1.1.4)](#sym-multipath) — context determines |
 
 ### Transforms and Spectral Functions
 
@@ -241,7 +241,7 @@ Move the $\omega$ slider, then use Play, Step, or Reset: the rotating phasor on 
 | $X_s(f)$ | Fourier transform of sampled signal $x_s(t)$; periodic copies of $X_a(f)$ at spacing $f_s$ |
 | $X(e^{j\omega}) = \sum_n x(n)e^{-j\omega n}$ | DTFT of $x(n)$ |
 | $X(z) = \sum_n x(n)z^{-n}$ | z-Transform of $x(n)$, $z\in\mathbb{C}$ |
-| $X(k) = \sum_{n=0}^{N-1}x(n)W_N^{nk}$ | $k$-th DFT coefficient (§2.3); also QAM symbol on subcarrier $k$ in OFDM (§1.1.4) |
+| $X(k) = \sum_{n=0}^{N-1}x(n)W_N^{nk}$ | $k$-th DFT coefficient (§2.3) |
 | $\tilde{X}(k)$ | DFS coefficient of periodic sequence $\tilde{x}(n)$ |
 | $H(e^{j\omega})$ | System frequency response (DTFT of $h(n)$) |
 | $H(z)$ | System transfer function (z-transform of $h(n)$) |
@@ -270,8 +270,8 @@ Move the $\omega$ slider, then use Play, Step, or Reset: the rotating phasor on 
 
 | Symbol | Definition |
 |--------|-----------|
-| $N$ | **(a)** DFT/FFT length; OFDM subcarrier count (§2.3, §1.1.4); **(b)** IIR filter order (§3.0, §3.2); **(c)** Length of FIR filter (§3.1.3); always stated in context |
-| $M$ | **(a)** FIR filter order (taps $= M+1$, §3.1); **(b)** Image height in pixels (§1.1.2); **(c)** Modulation constellation size (§1.1.4) |
+| $N$ | **(a)** DFT/FFT length (§2.3); **(b)** IIR filter order (§3.0, §3.2); **(c)** Length of FIR filter (§3.1.3); always stated in context |
+| $M$ | **(a)** FIR filter order (taps $= M+1$, §3.1); **(b)** Image height in pixels (§1.1.2) |
 | $a_k$ | Feedforward (numerator) coefficients of LCCDE |
 | $b_k$ | Feedback (denominator) coefficients of LCCDE ($b_0=1$ by convention) |
 | $A(z) = \sum_{k=0}^{M}a_k z^{-k}$ | Numerator polynomial of $H(z)$ |
@@ -293,20 +293,16 @@ Move the $\omega$ slider, then use Play, Step, or Reset: the rotating phasor on 
 | $\tau(\omega) = -d(\angle H)/d\omega$ | Group delay |
 | $\sigma^2$ | Scalar gain in spectral factorization $R(z)=\sigma^2 H_m(z)H_m^{\ast}(1/z^{\ast})$ |
 
-### OFDM and Multipath Channel Model (§1.1.4)
+### Multipath Propagation Model (§1.1.4)
 
 | Symbol | Definition |
 |--------|-----------|
-| $N$ | Number of OFDM subcarriers |
-| $k$ | Subcarrier index, $k=0,\ldots,N-1$ |
-| $X(k)$ | QAM symbol placed on subcarrier $k$ (also: DFT of $x(n)$ in §2.3) |
-| $Y(k)$ | Received signal on subcarrier $k$ after FFT |
-| $H(k)$ | Channel frequency response at subcarrier $k$ |
-| $W(k)$ | Additive noise on subcarrier $k$ (frequency domain) |
-| $\hat{X}(k) = Y(k)/H(k)$ | One-tap equalized symbol estimate |
-| $h(l)$ | Discrete channel impulse response tap at delay $l$ |
-| $L$ | Number of resolvable channel taps |
-| $L_{\mathrm{cp}} = L-1$ | Minimum cyclic prefix length |
+| $h(l)$ | [Discrete channel impulse response tap at delay $lT_s$](#how-to-interpret-a-multipath-channel-tap) |
+| $L$ | [Number of significant channel taps](#sym-multipath) |
+| $\tau_p$ | [Continuous delay of physical propagation path $p$](#how-to-interpret-a-multipath-channel-tap) |
+| $c_p = a_p e^{j\phi_p}$ | [Complex gain of path $p$: magnitude $a_p$, phase $\phi_p$](#how-to-interpret-a-multipath-channel-tap) |
+| $g(\tau)$ | [End-to-end pulse of source and receive filter, observed for a single perfect path](#how-to-interpret-a-multipath-channel-tap) |
+| $h_g(\tau)$ | [Band-limited continuous-time channel response, sampled to give $h(l)$](#how-to-interpret-a-multipath-channel-tap) |
 
 ---
 
@@ -322,7 +318,7 @@ An underwater vehicle samples a sonar echo at $f_s=8\,\text{kHz}$. The useful ec
 2. What output $y(n)$ is recorded, and where is its peak?
 3. Is the path causal and BIBO stable?
 
-Part I builds the tools: sampling (§1.3), and the convolution sum, causality and stability (§1.5.5).
+Part I builds the tools needed to answer these questions. Question 1 needs the relation between the [sampling rate and the sampling period](#sym-fs), $T_s=1/f_s$. Questions 2 and 3 need the convolution sum and the tests for causality and BIBO stability, given in [§1.5.5](#155-from-impulses-to-convolution-lti-systems-causality-and-stability). The worked answer is at the [end of Part I](#answer-to-the-guiding-question).
 
 ---
 
@@ -346,7 +342,7 @@ A **digital signal** is a discrete-time, discrete-amplitude representation of a 
 
 ### 1.1.1 Speech Signals
 
-A speech signal is a **one-dimensional time-domain discrete sequence**. A continuous pressure wave $x_a(t)$ is sampled at rate $f_s$ (typically 8 kHz for telephony, 44.1 kHz for audio) to produce $x(n) = x_a(nT_s)$ where $T_s = 1/f_s$.
+A speech signal is a **one-dimensional time-domain discrete sequence**. A continuous pressure wave $x_a(t)$ is sampled at rate $f_s$ (typically 8–16 kHz for speech, 44.1 kHz for music) to produce $x(n) = x_a(nT_s)$ where $T_s = 1/f_s$.
 
 > ![Figure 1.1 speech waveform](<./CourseADSP2026/Fig/Chapter_1/fig_1_1.png>)
 >
@@ -370,113 +366,19 @@ $$\text{Video:} \quad \lbrace x_k(m,n)\rbrace_{k=0}^{K-1}, \quad k = \text{frame
 
 The large data volume of uncompressed video (e.g., 1080p at 30 fps $\approx$ 1.5 Gbps) motivates video compression standards such as H.264, H.265/HEVC, and AV1.
 
-### 1.1.4 Communication Signals
+### 1.1.4 Underwater Acoustic Signals
 
-Before following a communication signal through a transmitter, it is useful to separate three terms that are often mentioned together but do **not** describe the same kind of thing:
+Underwater acoustic reconnaissance listens to the sea and asks what is out there. A hydrophone converts sound pressure into a voltage $x_a(t)$, and the receiver samples it at $f_s$ to obtain $x(n)=x_a(nT_s)$. A reconnaissance receiver records three main kinds of signal:
 
-- **QPSK (Quadrature Phase-Shift Keying)** is a digital **modulation scheme**. It represents each group of 2 bits by one of four complex-valued symbols. The four symbols have different phases and are usually drawn as four points in the complex plane.
-- **QAM (Quadrature Amplitude Modulation)** is a broader family of digital **modulation schemes**. It represents bits using symbols whose amplitudes and phases can both vary. For example, 16-QAM has 16 possible symbols and carries 4 bits per symbol, while 64-QAM has 64 symbols and carries 6 bits per symbol.
-- **OFDM (Orthogonal Frequency-Division Multiplexing)** is a **multicarrier transmission method**, not a constellation or a direct bits-to-symbol mapping. It divides the available bandwidth into many orthogonal subcarriers and transmits one modulation symbol on each active subcarrier at the same time. An IFFT efficiently combines those subcarriers into one time-domain waveform.
+- **Ship-radiated noise.** A ship or submarine radiates noise from its propeller and machinery. Its spectrum has a broadband part, from flow noise and propeller cavitation, and narrowband **line components**. Propeller lines sit at the blade rate (shaft rotation rate times the number of blades) and its harmonics. Line frequencies help identify a target, so passive sonar searches the spectrum for them, using the DFT and FFT of Part II.
+- **Intercepted active sonar pulses.** When another platform transmits a sonar ping, the reconnaissance receiver hears it on a one-way path, before the transmitter hears its own two-way echo. Common pulse types are CW tone bursts and LFM chirps (§1.1.5). Measuring a pulse's frequency, duration and repetition interval helps identify the emitter.
+- **Intercepted acoustic communication signals.** Underwater acoustic modems also transmit through the water. Reconnaissance does not decode them; it detects them and estimates parameters such as carrier frequency and bandwidth.
 
-Their relationship can therefore be summarized as
+All three reach the hydrophone through the same water channel, and that channel reshapes every signal it carries.
 
-$$\boxed{\text{bits} \xrightarrow{\text{QPSK or QAM mapping}} \text{complex symbols} \xrightarrow{\text{placed on OFDM subcarriers}} \text{transmitted waveform}.}$$
+<a id="sym-multipath"></a>**Multipath propagation.** Sound rarely reaches a hydrophone along a single path. Besides the direct path, there are reflections from the sea surface and the seabed, and in deep water also refracted paths. Each path has its own delay and attenuation, and a reflection from the sea surface also inverts the sign of the pressure.
 
-QPSK and QAM answer the question **"How does one complex symbol represent bits?"** OFDM answers the different question **"How are many such symbols transmitted simultaneously on different frequencies?"** An OFDM system may use QPSK, 16-QAM, 64-QAM, or different modulation orders on different subcarriers. Thus, phrases such as "QPSK-OFDM" and "16-QAM OFDM" mean that OFDM is the transmission framework and QPSK or 16-QAM supplies the symbols carried by its subcarriers.
-
-The purpose of a digital communication system is not to reproduce a waveform for its own sake. The transmitter starts with **information bits**, converts them into a physical signal that can travel through a channel, and the receiver tries to recover the **same information bits** from a distorted, noisy observation.
-
-For one block of an OFDM system, the signal-processing chain is:
-
-$$\text{bits} \rightarrow \text{QAM symbols } X(k) \rightarrow \text{IFFT} \rightarrow \text{time samples } x(n) \rightarrow \text{CP insertion} \rightarrow \text{channel}$$
-
-and at the receiver:
-
-$$\text{received samples} \rightarrow \text{CP removal} \rightarrow \text{FFT} \rightarrow Y(k) \rightarrow \text{equalization} \rightarrow \hat{X}(k) \rightarrow \text{QAM demodulation} \rightarrow \widehat{\text{bits}}.$$
-
-So the final goal is to recover the bits. Inside the OFDM receiver, the important intermediate goal is to recover the transmitted subcarrier symbols $X(k)$, because those symbols are the objects that directly encode the bits. The time-domain sequence $x(n)$ is the waveform we create in order to send those symbols through the physical channel.
-
-**From bits to symbols.** The complex number produced by QPSK or QAM mapping is called a **symbol**, and the set of all allowed symbols is called the **constellation**. The symbol $X(k)$ therefore carries the bits assigned to subcarrier $k$.
-
-<a id="sym-subcarrier"></a>In OFDM, a **carrier** is a sinusoidal wave used to carry information at a particular frequency. Instead of using one wide carrier, OFDM divides the available bandwidth into $N$ narrow frequency lanes called **subcarriers**. One symbol $X(k)$ is placed on each subcarrier $k = 0, 1, \ldots, N-1$.
-
-The number $N$ is therefore both the number of DFT subcarriers and the FFT/IFFT length. It is a design parameter, not something determined by the IDFT formula alone. In practical systems, not every DFT bin must carry user data; some bins may be reserved for pilots, guard bands, or a DC null. But mathematically the length-$N$ OFDM block provides $N$ orthogonal frequency slots. If the available bandwidth is approximately $B$ and adjacent subcarriers are spaced by $\Delta f$, then roughly
-
-$$N \approx \frac{B}{\Delta f}.$$
-
-The subcarrier spacing $\Delta f$ is tied to the useful OFDM symbol duration $T_u$ by the orthogonality condition
-
-$$\Delta f = \frac{1}{T_u}.$$
-
-Here $T_u$ is the duration of the $N$ useful time-domain samples before adding the cyclic prefix. To see why this relation appears, write the $k$-th continuous-time subcarrier as
-
-$$\phi_k(t)=e^{j2\pi k\Delta f t}, \quad 0 \leq t < T_u.$$
-
-Two different subcarriers $k$ and $m$ are orthogonal if their inner product over one OFDM symbol is zero:
-
-$$\int_0^{T_u} \phi_k(t)\phi_m^{\ast}(t)\,dt
-= \int_0^{T_u} e^{j2\pi (k-m)\Delta f t}\,dt = 0,\quad k\neq m.$$
-
-Evaluating the integral gives
-
-$$\frac{e^{j2\pi (k-m)\Delta f T_u}-1}{j2\pi (k-m)\Delta f}.$$
-
-For this to be zero, the numerator must vanish:
-
-$$e^{j2\pi (k-m)\Delta f T_u}=1.$$
-
-Thus $(k-m)\Delta f T_u$ must be an integer. The smallest spacing that makes every neighboring pair orthogonal is therefore $\Delta f = 1/T_u$. This is the mathematical reason why symbol duration and subcarrier count are connected: for a fixed bandwidth $B$,
-
-$$N \approx \frac{B}{\Delta f} = B T_u.$$
-
-A longer OFDM symbol allows smaller subcarrier spacing and therefore more subcarriers in the same bandwidth. A shorter OFDM symbol requires wider subcarrier spacing and therefore fewer subcarriers.
-
-This does **not** mean that increasing $N$ automatically increases the data rate. If every active subcarrier uses the same $M$-ary constellation, then each subcarrier carries $\log_2 M$ bits per OFDM symbol. Ignoring pilots, coding, guard bands, and the cyclic prefix, one OFDM symbol carries approximately
-
-$$N\log_2 M \text{ bits}.$$
-
-But the useful symbol duration is approximately
-
-$$T_u \approx \frac{N}{B}.$$
-
-Thus the ideal uncoded data rate is
-
-$$R \approx \frac{N\log_2 M}{T_u}
-= \frac{N\log_2 M}{N/B}
-= B\log_2 M.$$
-
-The factor $N$ cancels. More subcarriers do not create extra bandwidth or free throughput by themselves. Their main value is that each subcarrier becomes narrower, so the channel over that subcarrier is closer to flat fading and can be equalized by a simple one-tap correction. Larger $N$ also increases $T_u$, which can reduce the relative overhead of a fixed cyclic prefix:
-
-$$\text{CP overhead} = \frac{T_{cp}}{T_u+T_{cp}}.$$
-
-The tradeoff is that larger $N$ also means a longer OFDM symbol, greater latency and FFT size, and more sensitivity to frequency offset, Doppler shift, or any channel variation within one symbol. Smaller $N$ gives shorter symbols and lower computation, but each subcarrier is wider and more likely to experience frequency-selective fading.
-
-The same result appears in the discrete-time IDFT. If the sampling rate is $F_s$, then $N$ useful samples occupy
-
-$$T_u = \frac{N}{F_s},$$
-
-and the DFT frequency spacing is
-
-$$\Delta f = \frac{F_s}{N}.$$
-
-Therefore $T_u\Delta f = 1$. The DFT basis functions
-
-$$e^{j2\pi kn/N}, \quad n=0,1,\ldots,N-1,$$
-
-are orthogonal because
-
-$$\sum_{n=0}^{N-1} e^{j2\pi kn/N}e^{-j2\pi mn/N}
-= \sum_{n=0}^{N-1} e^{j2\pi (k-m)n/N}=0,\quad k\neq m.$$
-
-The $N$ frequency-domain symbols are then converted into $N$ time-domain samples by an inverse DFT:
-
-$$\boxed{x(n) = \frac{1}{N}\sum_{k=0}^{N-1} X(k)\, e^{j2\pi kn/N}}, \quad n = 0, 1, \ldots, N-1$$
-
-The IFFT is the fast algorithm that computes this inverse DFT. Conceptually, $x(n)$ is the sum of many narrowband subcarrier waves, each carrying its own symbol $X(k)$.
-
-**What is multipath?** A wireless, acoustic, or underwater channel usually does not deliver only one clean copy of the transmitted signal. The receiver often hears several copies: a direct path plus reflected paths from walls, ground, buildings, the sea surface, the seabed, or other objects. Each path has its own delay and attenuation/phase shift.
-
-In discrete time, this means the received sample is a weighted sum of delayed copies of the transmitted samples:
+In discrete time, the received sample is therefore a weighted sum of delayed copies of the emitted samples:
 
 $$y(n) = \underbrace{h(0)x(n)}_{\text{delay }0} + \underbrace{h(1)x(n-1)}_{\text{delay }1\text{ sample}} + \underbrace{h(2)x(n-2)}_{\text{delay }2\text{ samples}} + \cdots + w(n)$$
 
@@ -484,9 +386,7 @@ or, more compactly,
 
 $$y(n) = \sum_l h(l)\,x(n-l) + w(n) = h(n) \ast x(n) + w(n).$$
 
-This is why a communication channel is modeled as convolution. The impulse response $h(n)$ packages the channel's path delays and gains; $w(n)$ models additive noise. The number of significant taps is denoted by $L$, and the channel's delay spread is roughly the time span over which those taps are nonzero.
-
-A useful mental picture is speaking in a room with echoes. The microphone records the direct voice plus delayed, weaker reflected copies. Multipath is the communication-channel version of that same phenomenon.
+This is why the underwater channel is modelled as a convolution. The impulse response $h(n)$ packages the path delays and gains, and $w(n)$ is the additive ambient noise of the sea. The number of significant taps is denoted by $L$, and the channel's delay spread is roughly the time span over which those taps are nonzero. The guiding question's $h(n)=[1,0.5]$ is the smallest example: a direct path plus one seabed reflection arriving one sample later.
 
 
 #### How to Interpret a Multipath Channel Tap
@@ -503,7 +403,7 @@ If the sampling period is $T_s$, the delay represented by tap $l$ is
 
 $$\boxed{\tau_l=lT_s.}$$
 
-For example, when $T_s=0.25\,\mu\text{s}$, tap $l=4$ represents a discrete delay of $1\,\mu\text{s}$.
+For example, at $f_s=8\,\text{kHz}$ the sampling period is $T_s=0.125\,\text{ms}$, so tap $l=4$ represents a delay of $0.5\,\text{ms}$. Sound travels at about $1500\,\text{m/s}$ in sea water, so a seabed reflection whose path is $3\,\text{m}$ longer than the direct path arrives $2\,\text{ms}$ later, at tap $l=16$.
 
 **From physical paths to taps.** Where do the numbers $h(l)$ come from? Follow one transmission through the channel and into the receiver.
 
@@ -511,9 +411,9 @@ For example, when $T_s=0.25\,\mu\text{s}$, tap $l=4$ represents a discrete delay
 
 $$h(\tau)=\sum_p c_p\,\delta(\tau-\tau_p).$$
 
-*Step 2: the receiver band-limits.* The spikes in $h(\tau)$ are never observed directly, because both ends of the link filter the signal. The transmitter shapes each symbol into a pulse, and a receiver that samples at $f_s$ must low-pass filter to a bandwidth of about $f_s$ before sampling; otherwise sampling would alias.
+*Step 2: the receiver band-limits.* The spikes in $h(\tau)$ are never observed directly, because the signal is band-limited at both ends. The source emits a pulse of finite bandwidth, and a receiver that samples at $f_s$ must low-pass filter to a bandwidth of about $f_s$ before sampling; otherwise sampling would alias.
 
-Define $g(\tau)$ as **what the receiver would observe if the channel were a single perfect path**, with gain $1$ and delay $0$. It is the transmit pulse after it has passed through the receive filter, so it is the end-to-end response of the two filters alone, with no channel in between. Because the receive filter passes only a bandwidth of about $f_s$, its output cannot change faster than about once per $1/f_s=T_s$. So $g(\tau)$ is a single pulse, peaked at $\tau=0$ and about one sample period wide, instead of a spike.
+Define $g(\tau)$ as **what the receiver would observe if the channel were a single perfect path**, with gain $1$ and delay $0$. It is the emitted pulse after it has passed through the receive filter, so it is the end-to-end response of source and receiver alone, with no channel in between. Because the receive filter passes only a bandwidth of about $f_s$, its output cannot change faster than about once per $1/f_s=T_s$. So $g(\tau)$ is a single pulse, peaked at $\tau=0$ and about one sample period wide, instead of a spike.
 
 A real channel delivers several paths. Path $p$ is the perfect path scaled by $c_p$ and delayed by $\tau_p$, so it produces the same pulse, scaled and shifted: $c_p\,g(\tau-\tau_p)$. The receiver observes the sum of these pulses:
 
@@ -529,7 +429,7 @@ $$\boxed{h(l)=h_g(lT_s)=\sum_p c_p\,g(lT_s-\tau_p)=\sum_p c_p\operatorname{sinc}
 
 This is the exact discrete-time channel. Nothing in the receiver assigns paths to taps. Every tap is simply a sample, and every path contributes to every tap, by the value $g$ takes at that distance.
 
-*Step 4: the nearest-bin approximation.* Because $g$ is sharply peaked, a path puts most of its weight on the sample nearest to it. Measure the delay in samples, $\tau_p/T_s$. In the demonstration below, path B has $\tau_p=0.55\,\mu\text{s}$ and $T_s=0.25\,\mu\text{s}$, so $\tau_p/T_s=2.2$, and its weights on the nearby taps are
+*Step 4: the nearest-bin approximation.* Because $g$ is sharply peaked, a path puts most of its weight on the sample nearest to it. Measure the delay in samples, $\tau_p/T_s$. In the demonstration below, path B has $\tau_p=0.55\,\text{ms}$ and $T_s=0.25\,\text{ms}$ ($f_s=4\,\text{kHz}$), so $\tau_p/T_s=2.2$, and its weights on the nearby taps are
 
 | tap $l$ | $1$ | $2$ | $3$ |
 |---|---|---|---|
@@ -549,7 +449,9 @@ The approximation is good when $\tau_p/T_s$ is close to an integer and worst hal
 
 > A channel tap is one **resolvable discrete-delay component** of the sampled channel impulse response.
 
-**Reading the demonstration.** The figure below draws these steps on one shared delay axis.
+**Reading the demonstration.** The figure below puts these steps into a reconnaissance scenario. A hydrophone moored a few metres above the seabed intercepts a sonar ping from a nearby source. The ping arrives three times: A along the direct path, B after one reflection, and C after a second reflection. At a sound speed of about $1500\,\text{m/s}$, B's delay of $0.55\,\text{ms}$ means its path is about $0.8\,\text{m}$ longer than A's, and C's delay of $1.30\,\text{ms}$ means about $2\,\text{m}$ longer. Path differences this small are typical when source and receiver are both close to a reflecting boundary. The receiver samples the ping's baseband version at a few kHz, set by the $f_s$ slider.
+
+The figure answers the question a reconnaissance analyst faces: at this sampling rate, which arrivals can be told apart, and which merge into a single tap? It matters because merged arrivals distort the measured arrival time and duration of the intercepted pulse. All three steps are drawn on one shared delay axis.
 
 - **Upper half (step 1).** The physical paths A, B and C are spikes at their delays $\tau_p$, with height $\lvert a_p\rvert$. Each is labelled with its delay in samples, $\tau_p/T_s$.
 - **Lower half.** The taps $\lvert h(l)\rvert$, each drawn directly below its delay $lT_s$. The **model** switch chooses how they are computed:
@@ -561,86 +463,32 @@ The approximation is good when $\tau_p/T_s$ is close to an integer and worst hal
 Things to try:
 
 1. **Half-sample delay.** Path B sits at $\tau_p/T_s=2.5$. Under band-limited sampling it splits evenly between taps $2$ and $3$. Switch to *nearest bin* to see what the approximation discards.
-2. **Constructive merge** and **Destructive merge.** B and C are $0.05\,\mu\text{s}$ apart, far less than $T_s=0.25\,\mu\text{s}$, so they share tap $2$. With equal phases the tap grows; with opposite phases it nearly vanishes.
-3. **Raise $f_s$** in either merge preset. At $f_s=6$ MHz, B and C fall into different bins ($3$ and $4$). At $7$ MHz they round into one bin again. That is an artefact of rounding: under band-limited sampling the two pulses pull apart gradually as $f_s$ grows.
+2. **Constructive merge** and **Destructive merge.** B and C are $0.05\,\text{ms}$ apart, far less than $T_s=0.25\,\text{ms}$, so they share tap $2$. With equal phases the tap grows; with opposite phases it nearly vanishes.
+3. **Raise $f_s$** in either merge preset. At $f_s=6\,\text{kHz}$, B and C fall into different bins ($3$ and $4$). At $7\,\text{kHz}$ they round into one bin again. That is an artefact of rounding: under band-limited sampling the two pulses pull apart gradually as $f_s$ grows.
 
 {% include figures/multipath-taps.html %}
 
-**Why OFDM helps.** Directly undoing the time-domain convolution $h(n)\ast x(n)$ can be difficult. OFDM is designed so that, after CP removal and an FFT, the channel becomes a simple per-subcarrier multiplication:
+For reconnaissance, multipath matters twice. An intercepted ping arrives as several overlapping copies, one per tap, so its measured duration and shape are those of $x\ast h$, not of the emitted pulse. And a line in the radiated-noise spectrum is scaled by the channel's frequency response at that frequency, so its received level depends on the propagation paths as well as on the target. §1.5.5 states the convolution model in general, and Part III studies the frequency response.
 
-$$Y(k) = H(k) X(k) + W(k), \quad k = 0, 1, \ldots, N-1$$
+### 1.1.5 Active Sonar Pulses
 
-Here:
-- $X(k)$ is the transmitted QAM symbol on subcarrier $k$.
-- $H(k)$ is the channel frequency response on subcarrier $k$.
-- $W(k)$ is the noise observed on subcarrier $k$ after the FFT.
-- $Y(k)$ is the receiver's frequency-domain observation.
+§1.1.4 listed intercepted sonar pings among the signals a reconnaissance receiver records. This section looks at the two pulse types met most often.
 
-If $H(k)$ is known or estimated using pilots, the receiver can use a one-tap equalizer:
-
-$$\hat{X}(k) = \frac{Y(k)}{H(k)}.$$
-
-Then $\hat{X}(k)$ is mapped back to bits by QAM demodulation. This is the sense in which the receiver "recovers $X(k)$": it does not want $x(n)$ as the final product; it wants the symbols $X(k)$ because they carry the information bits.
-
-**Why the cyclic prefix works: from linear to circular convolution.** The physical channel performs *linear* convolution:
-
-$$y(n) = \sum_l h(l)\,x(n-l) + w(n).$$
-
-For a length-$N$ OFDM block and a channel of length $L$, linear convolution pulls in samples from before the block. Near the start of the current block, terms such as $x(-1), x(-2), \ldots$ are needed. The real channel has no concept of OFDM block boundaries, so it uses whatever was actually transmitted before the current block.
-
-The DFT, however, cleanly diagonalizes *circular* convolution:
-
-$$y(n) = \sum_l h(l)\,x(\langle n-l\rangle_N),$$
-
-where $x(n)$ is treated as periodic with period $N$. These are not the same operation. The cyclic prefix makes them match over the $N$ samples kept by the receiver.
-
-*Worked example ($N=4$, two-tap channel).* Let the channel have taps $h(0), h(1)$ (length $L=2$), so a CP of length $L_{cp}=L-1=1$ suffices. The transmitted sequence is the CP sample $s(-1)=x(3)$ followed by the block $s(0..3)=x(0..3)$. The channel produces $y(n)=h(0)s(n)+h(1)s(n-1)$; after the receiver discards $s(-1)$:
-
-$$y(0) = h(0)x(0) + h(1)x(3), \qquad y(1) = h(0)x(1) + h(1)x(0),$$
-$$y(2) = h(0)x(2) + h(1)x(1), \qquad y(3) = h(0)x(3) + h(1)x(2).$$
-
-Compare with the circular convolution $y_{\text{circ}}(n) = \sum_l h(l)\,x(\langle n-l\rangle_4)$: e.g. $y_{\text{circ}}(0) = h(0)x(0) + h(1)x(\langle -1\rangle_4) = h(0)x(0)+h(1)x(3)$, identical to $y(0)$ above, and likewise for $n=1,2,3$. So the $N$ retained samples are, term for term, the circular convolution of $x(n)$ and $h(n)$. The DFT convolution theorem then gives $Y(k)=H(k)X(k)$ directly.
-
-This match depends on the guard samples being an **exact copy** of $x(N-1), x(N-2), \ldots$, not zero-padding. If $s(-1)$ were $0$ instead of $x(3)$, $y(0)$ would become $h(0)x(0)+h(1)\cdot 0$, which does **not** equal $y_{\text{circ}}(0)=h(0)x(0)+h(1)x(3)$. Only the literal copy of the tail reproduces the periodic wrap-around that circular convolution assumes. This is why it is a *cyclic prefix* and not merely a blank guard interval.
-
-**Two distinct impairments from multipath, fixed by two different mechanisms.** Delay spread in the channel, meaning multiple echoes arriving with different delays, causes two separable problems:
-
-| Impairment | Cause | How the CP fixes it |
-|---|---|---|
-| **Inter-symbol interference (ISI)** | Echoes carrying the *previous* symbol's tail bleed into the current symbol's receive window | *Guard time*: if $L_{cp} \geq$ the channel's maximum delay spread, the stale energy decays entirely within the discarded CP interval and never reaches the $N$ retained samples. Any guard interval, even zeros, would achieve this. |
-| **Inter-carrier interference (ICI) / loss of subcarrier orthogonality** | Within a single symbol, *linear* convolution lacks the periodic boundary condition that the complex exponentials $e^{j2\pi kn/N}$ need to remain eigenfunctions of the channel operator, so energy leaks between subcarriers | *Exact tail copy*: converts the in-block operation into a true circular convolution, under which each $e^{j2\pi kn/N}$ passes through unchanged in shape (only scaled by $H(k)$), so no energy crosses subcarriers. Zero-padding alone would not prevent this. |
-
-The two fixes are independent and both are needed. Enough *length* stops ISI; the exact *copy* of the tail stops ICI. A zero guard of the same length would stop ISI but still leave ICI. Together they give the clean model $Y(k)=H(k)X(k)+W(k)$ and the one-tap equalizer $\hat{X}(k)=Y(k)/H(k)$.
-
-**Constellation diagrams**: The modulation alphabet is visualized as a constellation. Common examples:
-- **QPSK** ($M=4$): 4 points on a circle, 2 bits/symbol
-- **8-PSK** ($M=8$): 8 points on a circle, 3 bits/symbol
-- **16-QAM** ($M=16$): 16 points on a square grid, 4 bits/symbol
-- **64-QAM** ($M=64$): 64 points, 6 bits/symbol
-
-> ![Figure 1.3](<./CourseADSP2026/Fig/Chapter_1/fig_1_3.png>)
->
-> *Figure 1.3: Baseband communication signals — constellation maps. Each point represents one symbol carrying $\log_2 M$ bits. Higher-order constellations achieve greater spectral efficiency but require higher SNR.*
-
-### 1.1.5 Radar Signals
-
-Radar signals are specially designed waveforms transmitted and received after reflection from a target. Two common types:
-
-**Linear frequency modulation (LFM / chirp)**: The instantaneous frequency increases linearly with time:
+**Linear frequency modulation (LFM, or chirp).** The instantaneous frequency rises linearly across the pulse:
 
 $$x(t) = \text{rect}\!\left(\frac{t}{T}\right) e^{j\pi \mu t^2}, \quad \mu = B/T \text{ (chirp rate)}$$
 
 > **Notation — rect.** The rectangular window is
 > $$\text{rect}(u) = \begin{cases} 1, & \lvert u\rvert \le \tfrac{1}{2} \\ 0, & \lvert u\rvert \gt \tfrac{1}{2} \end{cases}$$
-> (the value at the edges is a convention and does not matter). So $\text{rect}(t/T)$ is a gate of width $T$. It cuts the otherwise endless chirp $e^{j\pi\mu t^2}$ down to one pulse of duration $T$: the radar transmits for $T$ seconds, then stops.
+> (the value at the edges is a convention and does not matter). So $\text{rect}(t/T)$ is a gate of width $T$. It cuts the otherwise endless chirp $e^{j\pi\mu t^2}$ down to one pulse of duration $T$: the sonar transmits for $T$ seconds, then stops.
 
-After sampling: $x(n) = e^{j\pi\mu(nT_s)^2}$. LFM enables pulse compression: a long pulse (high energy) is compressed to a short pulse (high resolution) via matched filtering.
+After sampling, $x(n) = e^{j\pi\mu(nT_s)^2}$. The sonar that emits a chirp uses it for pulse compression: matched filtering compresses a long pulse (high energy) into a short one (fine range resolution). For a reconnaissance receiver, the pulse duration $T$, the swept bandwidth $B$ and the chirp rate $\mu$ are measurable features that help identify the emitter.
 
-**Frequency-diversity radar**: Successive pulses use different carrier frequencies to improve target discrimination and reduce scintillation. The transmitted waveform exhibits a stepped-frequency pattern.
+**Stepped-frequency pulse trains.** Successive pings use different carrier frequencies $f_1, f_2, \ldots$. Because each echo returns on its own frequency, the sonar can tell which ping an echo belongs to. A reconnaissance receiver sees this frequency pattern across pulses, which is another identifying feature.
 
 > ![Figure 1.4](<./CourseADSP2026/Fig/Chapter_1/fig_1_4.png>)
 >
-> *Figure 1.4: Radar signals — (left) LFM chirp with linearly increasing instantaneous frequency; (right) frequency-diverse radar with stepped carrier frequencies across pulses.*
+> *Figure 1.4: Active sonar pulses — (left) LFM chirp with linearly increasing instantaneous frequency; (right) stepped-frequency pulse train, with a different carrier for each ping.*
 
 ---
 
@@ -661,16 +509,11 @@ DSP methods underpin virtually every modern technology domain:
 | Domain | Key DSP Tasks |
 |--------|--------------|
 | **Multimedia processing** | Filtering, enhancement, compression (MP3, JPEG, H.265), speech/face recognition |
-| **Wireless communications** | Modulation/demodulation, channel estimation, equalization, source/channel coding (OFDM, 5G NR) |
-| **Radar and sonar** | Waveform design, pulse compression, detection, localization, target recognition, DOA estimation |
+| **Underwater acoustic reconnaissance** | Passive detection of ship-radiated noise, line-spectrum analysis, interception and parameter estimation of sonar pulses, DOA estimation with hydrophone arrays, target classification |
+| **Active sonar** | Waveform design, pulse compression, echo detection, localization |
 | **Biomedical engineering** | ECG/EEG monitoring, ultrasound imaging, diagnostic signal processing |
 | **Geophysics and meteorology** | Seismic data processing, weather signal analysis, oil exploration |
 | **Automatic control** | Digital PID controllers, state estimation (Kalman filter), adaptive systems |
-
-**OFDM transceiver chain.** The transmitter and receiver form a symmetric pipeline, with the cyclic prefix marking the boundary between digital baseband processing and the analog/RF front end:
-
-- **Transmitter (digital baseband → analog/RF):** Data Bits → Channel Coding → Interleaving → QAM Modulation → S/P (Serial-to-Parallel) → IFFT (Inverse Fast Fourier Transform) → P/S (Parallel-to-Serial) → CP Insertion (Cyclic Prefix) → DAC (Digital-to-Analog Converter) → RF TX (Radio Frequency Transmitter)
-- **Receiver (analog/RF → digital baseband), the symmetric reverse chain:** RF RX (Radio Frequency Receiver) → ADC (Analog-to-Digital Converter) → CP Removal → S/P → FFT (Fast Fourier Transform) → P/S → QAM Demodulation → De-Interleaving → Channel Decoding → Data Bits
 
 ---
 
@@ -728,7 +571,7 @@ $$x_a(t) \xrightarrow{\text{AAF}} \xrightarrow{\text{A/D},\; f_s} x(n) \xrightar
    >
    > $$\text{SQNR}\approx 6.02\,b+1.76\ \text{dB}.$$
    >
-   > Typical values: $b=8$ (telephony, G.711), $b=16$ (CD audio), $b=24$ (studio recording).
+   > Typical values: $b=16$ (CD audio) and $b=24$ (studio and scientific acoustic recording).
 
 3. **Discrete-time processing**: Convolution with $h(n)$, or more generally any digital signal processing algorithm.
 4. **D/A conversion and reconstruction filter**: Converts the discrete output back to a continuous signal.
@@ -771,7 +614,7 @@ Digital frequency $\omega \in [-\pi, \pi]$ corresponds to analog frequency $f \i
 
 ### 1.3.3 Bandpass Signals and the Bandpass Sampling Theorem
 
-§1.3.2 implicitly assumed a **baseband (lowpass) signal**: $X_a(f) = 0$ for $\lvert f\rvert \gt B$, spectrum centered at $f = 0$. Many real signals instead are **bandpass**: their energy sits in a band $[f_1, f_2]$ away from $f = 0$ (plus its conjugate mirror $[-f_2, -f_1]$) — narrowband sonar/radar returns, AM/FM radio, and IF-stage receiver signals are typical examples. The conventional bandwidth is the width of the *positive-frequency* interval, $B = f_2 - f_1$, *not* $f_2$ itself.
+§1.3.2 implicitly assumed a **baseband (lowpass) signal**: $X_a(f) = 0$ for $\lvert f\rvert \gt B$, spectrum centered at $f = 0$. Many real signals instead are **bandpass**: their energy sits in a band $[f_1, f_2]$ away from $f = 0$ (plus its conjugate mirror $[-f_2, -f_1]$) — narrowband sonar echoes, intercepted sonar pulses, and a hydrophone channel band-pass filtered around a target's spectral lines are typical examples. The conventional bandwidth is the width of the *positive-frequency* interval, $B = f_2 - f_1$, *not* $f_2$ itself.
 
 **Naively applying §1.3.2** would suggest $f_s \geq 2f_2$ — sampling at twice the highest frequency present — which is wasteful when $f_2 \gg B$. The **bandpass sampling theorem** (also called IF sampling, or deliberate undersampling) shows that the true minimum sampling rate depends only on the bandwidth $B$, not on how far the band sits from $f = 0$: there exists an integer $q$, $1 \leq q \leq \lfloor f_2/B \rfloor$, such that
 
@@ -808,20 +651,11 @@ For sampling, bandpass-sampling the DSB signal directly (§1.3.3) requires $f_s\
 
 ### 1.3.5 The Two Fundamental Problems of DSP
 
-The DSP pipeline gives rise to two core problems:
+Return to the processing chain of §1.3.1. Sections 1.3.2 to 1.3.4 dealt with its two ends: getting a signal into discrete time without aliasing, and knowing how fast it must be sampled. What remains is the block in the middle, where the samples $x(n)$ are turned into $y(n)$. Working in that block raises two questions, and together they organise the rest of this chapter.
 
-**① Signal Description and Analysis — Transforms**
+The first question is about the signal. Written as numbers in time, a record of hydrophone samples hides most of what an analyst wants to know, such as whether the propeller lines of §1.1.4 are present and at which frequencies. A transform answers this by describing the same sequence in another domain. The z-transform describes sequences and systems in the complex plane. Evaluated on the unit circle, it becomes the DTFT, the spectrum of the sequence. Sampled at $N$ frequencies, the DTFT becomes the DFT, which a computer can evaluate, and evaluate quickly with the FFT. Part II develops these transforms.
 
-How do we efficiently describe and analyze discrete-time signals in alternative domains?
-- **z-transform**: General framework for discrete-time system analysis
-- **DTFT**: Frequency-domain representation on the unit circle
-- **DFT/FFT**: Practical numerical computation tool
-
-**② System Description and Design — Filters**
-
-How do we characterize discrete-time systems and design them to perform desired signal transformations?
-- Difference equations, impulse responses, frequency responses
-- FIR and IIR filter structures and design methods
+The second question is about the system. Once we know what a signal contains, we want a system that changes it in a chosen way, for example a filter that keeps the band around a target's lines and suppresses the noise elsewhere. Such a system can be described by its difference equation, its impulse response or its frequency response, and it is built either as an FIR or as an IIR filter. Part III covers these descriptions and the design of both filter types, and Part IV studies the special sequences and filters that later chapters rely on: allpass, minimum-phase, linear-phase and positive semi-definite.
 
 ---
 
@@ -837,7 +671,7 @@ How do we characterize discrete-time systems and design them to perform desired 
 
 ## 1.4 Review of Undergraduate DSP Course Structure
 
-Undergraduate DSP courses are organized around two pillars:
+The two questions of §1.3.5 are also the two pillars of an undergraduate DSP course, and the tree below is the map of what this chapter reviews:
 
 <div class="course-tree">
   <div class="tree-root">Undergraduate DSP</div>
@@ -966,7 +800,7 @@ Write the input as weighted, shifted impulses (§1.5.1). Each term $x(k)\delta(n
 
 $$\boxed{y(n)=\sum_{k} x(k)\,h(n-k)=x(n)\ast h(n)}$$
 
-The multipath channel model of §1.1.4 is exactly this sum. If $x(n)$ has length $L_x$ and $h(n)$ has length $L_h$, then $y(n)$ has length $L_x+L_h-1$.
+The multipath propagation model of §1.1.4 is exactly this sum. If $x(n)$ has length $L_x$ and $h(n)$ has length $L_h$, then $y(n)$ has length $L_x+L_h-1$.
 
 **Causality.** The output never depends on future inputs. For an LTI system this holds if and only if
 
@@ -1725,8 +1559,8 @@ However, production systems use several different platforms depending on where t
 |---|---|---|
 | Desktop software, scientific scripts, moderate workloads | CPU | Simplicity, mature libraries, data already in host memory |
 | Large offline reconstruction and scientific computing | CPU + GPU or GPU | High throughput for large or batched transforms |
-| Real-time communication, radar, and sonar front ends | FPGA, DSP, or ASIC | Continuous streaming, deterministic latency, low power |
-| Smartphones, Wi-Fi, cellular modems, embedded products | DSP or dedicated ASIC block | Very high energy efficiency at massive production scale |
+| Real-time sonar and hydrophone-array front ends | FPGA, DSP, or ASIC | Continuous streaming, deterministic latency, low power |
+| Battery-powered embedded sensors (e.g. sonobuoys, autonomous underwater vehicles) | DSP or dedicated ASIC block | Very high energy efficiency on limited power |
 | Research prototypes and flexible real-time systems | FPGA + CPU/GPU | FPGA handles the streaming front end; CPU/GPU handles flexible back-end processing |
 
 A typical real-time sensing chain is
@@ -1748,7 +1582,6 @@ Therefore, the most accurate practical summary is:
 - **CPU:** broadest software use;
 - **GPU:** strongest for large offline or batched FFT throughput;
 - **FPGA/DSP/ASIC:** common in continuous real-time signal chains;
-- **dedicated ASIC/DSP blocks:** possibly responsible for the largest total number of FFT executions across phones, routers, modems, and mass-produced communication devices.
 
 The hardware choice is determined less by the abstract FFT algorithm than by four system questions:
 
@@ -1785,9 +1618,8 @@ independent FFTs. This is an ideal GPU workload because many transforms can be s
 
 The same pattern occurs in:
 
-- multi-channel radar and sonar range processing;
+- multi-channel sonar range processing;
 - Doppler processing over many range bins;
-- massive-MIMO and OFDM receivers;
 - MRI and ultrasound reconstruction over many slices or coils;
 - image or video frequency-domain processing;
 - spectral methods in computational fluid dynamics;
@@ -1858,7 +1690,7 @@ For a flexible offline pipeline with many frames, channels, or experiments, the 
 | One very large 1D/2D/3D FFT | GPU or multicore CPU; benchmark both |
 | FFT embedded in a larger GPU reconstruction or AI pipeline | GPU |
 | Continuous real-time FFT directly after ADC | FPGA, DSP, or ASIC |
-| Fixed low-power embedded communication or sensing product | DSP or ASIC |
+| Fixed low-power embedded sensing product (e.g. a sonobuoy) | DSP or ASIC |
 | Rapidly changing research algorithm | CPU or GPU |
 
 > **Key conclusion.** A GPU provides the largest FFT acceleration when the workload is large enough to amortize launch and transfer overhead, exposes substantial parallelism, and keeps the data on the GPU for subsequent processing. Large batches of independent transforms are the clearest example.
@@ -2313,7 +2145,7 @@ Every filter design begins with choosing between FIR and IIR. The difference equ
 | Arithmetic cost per sample | $O(M+1)$ — high for sharp specs | $O(N)$ — low |
 | Suitable analog prototype | No natural counterpart | Yes (Butterworth, Chebyshev, Elliptic) |
 | Primary design methods | Window, Parks-McClellan, frequency-sampling | Bilinear transform, impulse invariance |
-| Typical application | Audio EQ, communications pulse shaping, linear-phase requirements | Anti-aliasing, data acquisition, where order efficiency matters |
+| Typical application | Audio EQ, sonar matched filtering, linear-phase requirements | Anti-aliasing, data acquisition, where order efficiency matters |
 
 > **Why the stability conditions differ: poles, unit circle, and ROC**
 >
@@ -2341,7 +2173,7 @@ Every filter design begins with choosing between FIR and IIR. The difference equ
 > For an **anti-causal** system (left-sided sequences), the ROC is the interior of a disk: $\lbrace z : \lvert z\rvert < r_{\min}\rbrace $. In that case, poles *outside* the unit circle ($\lvert p\rvert > 1$) would place the unit circle inside the ROC, making the anti-causal system stable. But this is a mathematical curiosity: anti-causal systems require future input samples, so they can only be implemented offline (e.g., `filtfilt` in MATLAB, which runs the filter forward then backward to achieve zero-phase response). In real-time signal processing, all practical filters are causal, and the condition reduces simply to: **all poles strictly inside the unit circle**.
 
 **Practical decision guide**:
-- **Choose FIR** when the application requires exactly linear phase (distortion-free signal transmission, matched filtering in radar/sonar, image processing) or when guaranteed stability is essential and the computational cost of many taps is acceptable.
+- **Choose FIR** when the application requires exactly linear phase (distortion-free signal transmission, matched filtering in sonar, image processing) or when guaranteed stability is essential and the computational cost of many taps is acceptable.
 - **Choose IIR** when filter order and computational efficiency are the primary constraints, phase distortion is tolerable (or can be corrected separately with an allpass equalizer), and the filter resembles a classical analog prototype (Butterworth, Chebyshev, Elliptic).
 
 > **Worked example**: Suppose you need a lowpass filter with passband $[0, 0.2\pi]$, stopband $[\geq 0.25\pi]$, stopband attenuation $\geq 60$ dB. Using the Kaiser formula (§3.3.2), the FIR order is approximately $M \approx (60 - 7.95)/(2.285 \times 0.05\pi) \approx 145$ taps. An equivalent Elliptic IIR filter achieves the same specifications with order $N = 5$ — a reduction of $28\times$ in coefficient count. But the IIR introduces frequency-dependent group delay; if you need to cascade it with a linear-phase processor, you must also design an allpass phase equalizer or accept the distortion.

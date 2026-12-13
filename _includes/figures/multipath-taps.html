@@ -133,7 +133,7 @@
     color: var(--mt-link);
     font: inherit;
     cursor: pointer;
-    transition: background-color 140ms ease-out;
+    transition: background-color 120ms ease-out;
   }
 
   .mt-actions button + button::before {
@@ -147,11 +147,11 @@
   }
 
   .mt-actions button:hover {
-    background-color: rgba(30, 64, 175, 0.08);
+    background-color: rgba(15, 23, 42, 0.035);
   }
 
   .mt-actions button:active {
-    background-color: rgba(30, 64, 175, 0.15);
+    background-color: rgba(15, 23, 42, 0.07);
   }
 
   .mt-actions button:focus-visible {
@@ -256,7 +256,7 @@
   }
 
   .mt-model button[aria-pressed='false']:hover {
-    background-color: rgba(30, 64, 175, 0.08);
+    background-color: rgba(15, 23, 42, 0.035);
   }
 
   .mt-model button:focus-visible {
@@ -344,7 +344,7 @@
     }
 
     .mt-actions button:hover {
-      background-color: rgba(147, 197, 253, 0.12);
+      background-color: rgba(255, 255, 255, 0.06);
     }
 
     .mt-actions button:active {
@@ -363,7 +363,7 @@
   <div class="mt-controls">
     <div class="mt-slider">
       <label for="mt-fs">f<sub>s</sub></label>
-      <input id="mt-fs" type="range" min="1" max="12" step="1" value="4" aria-label="Sampling rate in megahertz">
+      <input id="mt-fs" type="range" min="1" max="12" step="1" value="4" aria-label="Sampling rate in kilohertz">
     </div>
     <div class="mt-actions">
       <button type="button" id="mt-preset-separate">Resolvable paths</button>
@@ -377,26 +377,26 @@
   <div class="mt-paths">
     <div class="mt-path mt-row-a">
       <span class="mt-name"><i>A</i> · direct</span>
-      <label class="mt-field">τ <input id="mt-delayA" type="range" min="0" max="2" step="0.05" value="0" aria-label="Path A delay, in microseconds"><b id="mt-delayA-v">0.00 μs</b></label>
+      <label class="mt-field">蟿 <input id="mt-delayA" type="range" min="0" max="2" step="0.05" value="0" aria-label="Path A delay, in milliseconds"><b id="mt-delayA-v">0.00 ms</b></label>
       <label class="mt-field">|a| <input id="mt-gainA" type="range" min="0" max="1" step="0.05" value="1" aria-label="Path A magnitude"><b id="mt-gainA-v">1.00</b></label>
-      <label class="mt-field">∠φ <input id="mt-phaseA" type="range" min="-180" max="180" step="15" value="0" aria-label="Path A phase, in degrees"><b id="mt-phaseA-v">0°</b></label>
+      <label class="mt-field">鈭犗?<input id="mt-phaseA" type="range" min="-180" max="180" step="15" value="0" aria-label="Path A phase, in degrees"><b id="mt-phaseA-v">0掳</b></label>
     </div>
     <div class="mt-path mt-row-b">
       <span class="mt-name"><i>B</i> · first reflection</span>
-      <label class="mt-field">τ <input id="mt-delayB" type="range" min="0" max="2" step="0.05" value="0.55" aria-label="Path B delay, in microseconds"><b id="mt-delayB-v">0.55 μs</b></label>
+      <label class="mt-field">蟿 <input id="mt-delayB" type="range" min="0" max="2" step="0.05" value="0.55" aria-label="Path B delay, in milliseconds"><b id="mt-delayB-v">0.55 ms</b></label>
       <label class="mt-field">|a| <input id="mt-gainB" type="range" min="0" max="1" step="0.05" value="0.6" aria-label="Path B magnitude"><b id="mt-gainB-v">0.60</b></label>
-      <label class="mt-field">∠φ <input id="mt-phaseB" type="range" min="-180" max="180" step="15" value="45" aria-label="Path B phase, in degrees"><b id="mt-phaseB-v">45°</b></label>
+      <label class="mt-field">鈭犗?<input id="mt-phaseB" type="range" min="-180" max="180" step="15" value="45" aria-label="Path B phase, in degrees"><b id="mt-phaseB-v">45掳</b></label>
     </div>
     <div class="mt-path mt-row-c">
       <span class="mt-name"><i>C</i> · second reflection</span>
-      <label class="mt-field">τ <input id="mt-delayC" type="range" min="0" max="2" step="0.05" value="1.3" aria-label="Path C delay, in microseconds"><b id="mt-delayC-v">1.30 μs</b></label>
+      <label class="mt-field">蟿 <input id="mt-delayC" type="range" min="0" max="2" step="0.05" value="1.3" aria-label="Path C delay, in milliseconds"><b id="mt-delayC-v">1.30 ms</b></label>
       <label class="mt-field">|a| <input id="mt-gainC" type="range" min="0" max="1" step="0.05" value="0.3" aria-label="Path C magnitude"><b id="mt-gainC-v">0.30</b></label>
-      <label class="mt-field">∠φ <input id="mt-phaseC" type="range" min="-180" max="180" step="15" value="-60" aria-label="Path C phase, in degrees"><b id="mt-phaseC-v">−60°</b></label>
+      <label class="mt-field">鈭犗?<input id="mt-phaseC" type="range" min="-180" max="180" step="15" value="-60" aria-label="Path C phase, in degrees"><b id="mt-phaseC-v">鈭?0掳</b></label>
     </div>
   </div>
 
   <p class="mt-state">
-    <i>f</i><sub>s</sub> = <b id="mt-fs-v">4</b> MHz<span class="mt-dot">·</span><i>T</i><sub>s</sub> = 1/<i>f</i><sub>s</sub> = <b id="mt-ts">0.250</b> μs<span class="mt-dot">·</span><span id="mt-count-label">nonzero taps</span> <b id="mt-count">3</b><span class="mt-dot">·</span>largest index <b id="mt-max">5</b>
+    <i>f</i><sub>s</sub> = <b id="mt-fs-v">4</b> kHz<span class="mt-dot">·</span><i>T</i><sub>s</sub> = 1/<i>f</i><sub>s</sub> = <b id="mt-ts">0.250</b> ms<span class="mt-dot">·</span><span id="mt-count-label">nonzero taps</span> <b id="mt-count">3</b><span class="mt-dot">·</span>largest index <b id="mt-max">5</b>
   </p>
 
   <p class="mt-model">
@@ -412,13 +412,13 @@
 
   <table class="mt-table">
     <thead>
-      <tr><th>tap l</th><th>contributing paths</th><th>h(l)</th><th>|h(l)|</th><th>∠h(l)</th></tr>
+      <tr><th>tap l</th><th>contributing paths</th><th>h(l)</th><th>|h(l)|</th><th>鈭爃(l)</th></tr>
     </thead>
     <tbody id="mt-tbody"></tbody>
   </table>
 
   <figure class="mt-panel">
-    <figcaption>the tapped delay line: y(n) = Σ<sub>l</sub> h(l) x(n−l) + w(n)</figcaption>
+    <figcaption>the tapped delay line: y(n) = 危<sub>l</sub> h(l) x(n鈭抣) + w(n)</figcaption>
     <canvas id="mt-delayline" role="img" aria-label="Tapped delay line realization of the multipath channel"></canvas>
   </figure>
 

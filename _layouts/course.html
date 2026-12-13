@@ -79,7 +79,7 @@
         padding: 8px 14px;
         border-radius: 10px;
         background-color: transparent;
-        transition: background-color 150ms ease-out;
+        transition: background-color 120ms ease-out;
       }
 
       /* Hover: soft light wash — feedback lives on the interaction, not the rest state */
@@ -182,7 +182,7 @@
         transform: translateY(-2px);
       }
 
-      /* 将社交链接移到左侧 */
+      /* Social links sit left of the profile column. */
       .social-links {
         display: flex;
         gap: 12px;
@@ -203,7 +203,7 @@
         color: #475569;
         font-size: 1.6rem;
         text-decoration: none;
-        transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        transition: color 120ms ease-out;
         border: 2px solid #e2e8f0;
         box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
       }
@@ -281,7 +281,7 @@
         font-family: 'SF Mono', monospace;
       }
 
-      /* 研究兴趣保留在右侧 */
+      /* Research interests stay in the right column. */
       .profile-info .research-interests {
         margin-bottom: 25px;
         font-size: 1.1rem;
@@ -296,7 +296,7 @@
         font-weight: 600;
       }
 
-      /* 关键词标签样式 */
+      /* Keyword tags under the bio. */
       .profile-info .keywords {
         display: flex;
         flex-wrap: wrap;
@@ -366,7 +366,7 @@
         height: auto;
       }
 
-      /* 在现有CSS的 img 规则后添加以下代码 */
+      /* Added after the existing img rules above. */
 
       /* Center images in paragraphs with center alignment */
       p[align="center"] img {
@@ -512,7 +512,7 @@
          page's own serif so terms like rad/sample read as prose units;
          pre blocks keep their monospace face for real code. */
       :not(pre) > code {
-        background-color: rgba(100, 116, 139, 0.10);
+        background-color: rgba(15, 23, 42, 0.05);
         border-radius: 0.35em;
         padding: 0.16em 0.4em;
         font-family: inherit;
@@ -520,11 +520,11 @@
         font-weight: 500;
         letter-spacing: 0;
         color: #334155;
-        transition: background-color 150ms ease-out;
+        transition: background-color 120ms ease-out;
       }
 
       :not(pre) > code:hover {
-        background-color: rgba(100, 116, 139, 0.17);
+        background-color: rgba(15, 23, 42, 0.09);
       }
 
       /* A chip riding inside a link inherits the link's ink instead of
@@ -533,11 +533,11 @@
       a > code,
       a code {
         color: inherit;
-        background-color: rgba(37, 99, 235, 0.08);
+        background-color: rgba(15, 23, 42, 0.05);
       }
 
       a:hover code {
-        background-color: rgba(37, 99, 235, 0.15);
+        background-color: rgba(15, 23, 42, 0.09);
       }
 
       /* ============================================================
@@ -554,7 +554,7 @@
         --tbl-text: #26364a;
         --tbl-muted: #52647a;
         --tbl-rule: #111827;
-        --tbl-hover: rgba(17, 24, 39, 0.04);
+        --tbl-hover: rgba(15, 23, 42, 0.035);
         border-collapse: collapse;
         border-spacing: 0;
         width: 100%;
@@ -632,7 +632,7 @@
         text-decoration: none;
       }
 
-/* ========== 多级列表优化样式 ========== */
+      /* ===== Superseded multi-level list styles; kept for reference ===== */
 
 /* Enhanced Lists styling */
       ul, ol {
@@ -641,7 +641,7 @@
         list-style: none;
       }
 
-      /* 一级无序列表样式 - 统一蓝色系 */
+      /* Level-1 unordered item (superseded). */
       ul > li {
         position: relative;
         margin-bottom: 0.8em;
@@ -650,13 +650,13 @@
         background-color: #f0f9ff;
         border-left: 4px solid #3b82f6;
         box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-        transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        transition: color 120ms ease-out;
         line-height: 1.6;
         color: #1e293b !important;
         font-weight: 500;
       }
 
-      /* 一级列表悬停效果 */
+      /* Level-1 hover (superseded). */
       ul > li:hover {
         transform: translateX(8px) translateY(-1px);
         background-color: #e0f2fe;
@@ -665,7 +665,7 @@
         color: #0f172a !important;
       }
       
-      /* 二级无序列表容器 */
+      /* Level-2 container (superseded). */
       ul ul {
         margin-top: 0.6em;
         margin-bottom: 0.6em;
@@ -675,7 +675,7 @@
         list-style: none;
       }
 
-      /* 二级列表项 - 更小更轻的设计 */
+      /* Level-2 item (superseded). */
       ul ul > li {
         padding: 6px 12px;
         margin-bottom: 0.5em;
@@ -695,13 +695,13 @@
         color: #1e293b !important;
       }
 
-      /* 三级无序列表容器 */
+      /* Level-3 container (superseded). */
       ul ul ul {
         padding-left: 25px;
         border-left: 2px dotted rgba(59, 130, 246, 0.2);
       }
 
-      /* 三级列表项 - 更小更简约 */
+      /* Level-3 item (superseded). */
       ul ul ul > li {
         padding: 4px 10px;
         margin-bottom: 0.4em;
@@ -721,7 +721,7 @@
         color: #334155 !important;
       }
 
-      /* 有序列表的基本样式 */
+      /* Ordered list basics (superseded). */
       ol {
         counter-reset: item;
       }
@@ -750,7 +750,7 @@
         margin-right: 0.5em;
       }
 
-      /* 嵌套的有序列表 */
+      /* Nested ordered list (superseded). */
       ol ol {
         margin-top: 0.6em;
         margin-bottom: 0.6em;
@@ -858,7 +858,7 @@
         color: #1e293b !important;
       }
 
-      /* 列表内链接样式 */
+      /* Links inside lists (superseded). */
       ul li a, ol li a {
         color: #1e40af;
         font-weight: 500;
@@ -878,7 +878,7 @@
         color: #000080;
         text-decoration: none;
         position: relative;
-        transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        transition: color 120ms ease-out;
         border-radius: 3px;
         padding: 2px 4px;
         margin: -2px -4px;
@@ -892,16 +892,17 @@
         height: 2px;
         bottom: -2px;
         left: 50%;
-        background: linear-gradient(90deg, #000080, #4da6ff);
-        transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        background: currentColor;
+        transition: width 120ms ease-out;
         transform: translateX(-50%);
       }
 
+      /* A link answers typographically: its ink deepens and the hairline
+         underline draws at the site's hover speed.  No wash, no lift, no
+         shadow — a one-line link is not a surface, and hovering it must
+         not read like opening a panel. */
       a:not(.logo a):not(#myLinks a):not(.social-links a):hover {
         color: #000050;
-        background-color: rgba(0, 0, 128, 0.05);
-        transform: translateY(-1px);
-        box-shadow: 0 2px 8px rgba(0, 0, 128, 0.15);
       }
 
       a:not(.logo a):not(#myLinks a):not(.social-links a):hover::after {
@@ -964,7 +965,7 @@
           max-width: none;
         }
 
-        /* 移动端照片调整 */
+      /* Mobile photo adjustments. */
         .profile-image img {
           width: 120px;
           height: 160px;
@@ -1216,10 +1217,10 @@
           background: linear-gradient(90deg, #4da6ff, #1a75ff);
         }
 
+        /* Same typographic answer in dark mode: deeper link blue, hairline
+           underline; no wash, no lift, no glow. */
         a:not(.logo a):not(#myLinks a):not(.social-links a):hover {
           color: #1a75ff;
-          background-color: rgba(77, 166, 255, 0.1);
-          box-shadow: 0 2px 8px rgba(77, 166, 255, 0.2);
         }
 
         .topnav {
@@ -1290,21 +1291,21 @@
         }
 
         :not(pre) > code {
-          background-color: rgba(148, 163, 184, 0.14);
+          background-color: rgba(255, 255, 255, 0.07);
           color: #cbd5e1;
         }
 
         :not(pre) > code:hover {
-          background-color: rgba(148, 163, 184, 0.22);
+          background-color: rgba(255, 255, 255, 0.11);
         }
 
         a > code,
         a code {
-          background-color: rgba(96, 165, 250, 0.14);
+          background-color: rgba(255, 255, 255, 0.07);
         }
 
         a:hover code {
-          background-color: rgba(96, 165, 250, 0.22);
+          background-color: rgba(255, 255, 255, 0.11);
         }
         
         /* Dark mode: the same three rules, drawn in light ink. */
@@ -1313,7 +1314,7 @@
           --tbl-text: #dbe5f0;
           --tbl-muted: #afbdcc;
           --tbl-rule: #e5e7eb;
-          --tbl-hover: rgba(255, 255, 255, 0.05);
+          --tbl-hover: rgba(255, 255, 255, 0.06);
         }
 
         ol > li::before {
@@ -1344,7 +1345,7 @@
         outline-offset: 4px;
       }
 
-      /* 隐藏论文列表的数字标号 */
+      /* Hide the numbering of the publications list. */
       .publications ol,
       .bibliography {
         list-style: none;
@@ -1383,18 +1384,18 @@
         font-size: 12px;
         font-weight: 500;
         letter-spacing: 0.01em;
-        transition: background-color 140ms ease-out, border-color 140ms ease-out, color 140ms ease-out;
+        transition: background-color 120ms ease-out, border-color 120ms ease-out, color 120ms ease-out;
         border: 1px solid #cdd6e0;
       }
 
       .btn:hover {
-        background: #f2f5f9;
+        background: rgba(15, 23, 42, 0.035);
         color: #172554;
         border-color: #aebccc;
       }
 
       .btn:active {
-        background: #e9eef4;
+        background: rgba(15, 23, 42, 0.07);
         transition-duration: 60ms;
       }
 
@@ -1407,13 +1408,13 @@
         }
 
         .btn:hover {
-          background: rgba(147, 197, 253, 0.1);
+          background: rgba(255, 255, 255, 0.06);
           color: #bfdbfe;
           border-color: #4d5866;
         }
 
         .btn:active {
-          background: rgba(147, 197, 253, 0.16);
+          background: rgba(255, 255, 255, 0.10);
         }
       }
 
@@ -1969,7 +1970,7 @@
         --md-list-marker: #2563eb;
         --md-list-marker-muted: #7590ae;
         --md-list-guide: #d8e3ef;
-        --md-list-hover: rgba(37, 99, 235, 0.055);
+        --md-list-hover: rgba(15, 23, 42, 0.035);
       }
 
       .main-content :is(ul, ol) {
@@ -1993,7 +1994,7 @@
         font-size: 1em;
         font-weight: 400;
         line-height: 1.65;
-        transition: background-color 160ms ease, color 160ms ease;
+        transition: background-color 120ms ease-out, color 120ms ease-out;
       }
 
       /* Hover answers on the item under the pointer only.  Every ancestor
@@ -2044,7 +2045,9 @@
       }
 
       /* The innermost hovered item — the one the pointer is actually on —
-         is the only one that takes the tint. */
+         is the only one that takes the tint.  Every row answers alike:
+         a sibling that skips the tint reads as broken, so the wash stays
+         whisper-light for everyone instead of exempting particular rows. */
       .main-content :is(ul, ol) > li:hover:not(:has(li:hover)),
       .main-content :is(ul, ol) :is(ul, ol) > li:hover:not(:has(li:hover)) {
         background: var(--md-list-hover);
@@ -2109,7 +2112,7 @@
           --md-list-marker: #60a5fa;
           --md-list-marker-muted: #7f9bb9;
           --md-list-guide: #34465b;
-          --md-list-hover: rgba(96, 165, 250, 0.09);
+          --md-list-hover: rgba(255, 255, 255, 0.06);
         }
       }
 
@@ -2296,7 +2299,7 @@
             fragment.appendChild(currentSlide);
           }
 
-          /* True once the card holds real content (tables, lists, figures…).
+          /* True once the card holds real content (tables, lists, figures鈥?.
              Intro paragraphs and whitespace do not count. */
           function slideHasBodyContent(slide) {
             return Array.from(slide.children).some((child, index) => {
@@ -2406,7 +2409,7 @@
              lecture opens with a "Notation and Variable Definitions"
              section, and kramdown hands the bare id to the first one).
            - kramdown disambiguates repeated heading slugs with a
-             numeric suffix (bias-1, definition-5, …); the plain stripped
+  <h3 id="definition-5">2.1.1 Definition</h3>
              form (14-review -> review) may be missing entirely, so the
              suffixed variants are searched as well.
            - When the target heading opens its card, the alias lives on
@@ -2696,7 +2699,7 @@
         }
 
         /* Only a lecture's cards can be paged through.  The shared layout
-           also wraps ordinary page sections (Teaching, Services…) in
+           also wraps ordinary page sections (Teaching, Services鈥? in
            .lecture-slide cards, and those are not a lecture to step
            through — so the pager stays out of pages that have no
            .lecture-toggle, and out of a course index until a lecture is

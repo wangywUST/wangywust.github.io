@@ -1,7 +1,7 @@
 """
-Figure 1.4: Radar Signals
+Figure 1.4: Active Sonar Pulses
 (left)  LFM chirp with linearly increasing instantaneous frequency
-(right) Frequency-diversity radar with stepped carrier frequencies across pulses
+(right) Stepped-frequency sonar pulse train: each ping on a different carrier
 """
 
 import numpy as np
@@ -67,7 +67,7 @@ ax1.text(
 )
 
 # =====================================================================
-# Right panel: frequency-diversity radar — stepped carrier frequency
+# Right panel: stepped-frequency sonar pulse train — stepped carrier frequency
 #   across successive pulses
 # =====================================================================
 n_pulses = 6
@@ -103,14 +103,14 @@ ax2.set_xlim(0, n_pulses * (pulse_width + gap))
 ax2.set_ylim(0, freqs[-1] + 8)
 ax2.set_xlabel("Pulse index $k$")
 ax2.set_ylabel("Carrier frequency $f_k$")
-ax2.set_title("Frequency-Diversity Radar: Stepped Carriers", fontsize=12)
+ax2.set_title("Stepped-Frequency Sonar Pulse Train", fontsize=12)
 ax2.set_xticks(centers)
 ax2.set_xticklabels([f"Pulse {i + 1}" for i in range(n_pulses)], fontsize=8, rotation=30)
 ax2.set_yticks(freqs)
 ax2.set_yticklabels([f"$f_{{{i+1}}}$" for i in range(n_pulses)])
 
 fig.suptitle(
-    "Figure 1.4: Radar Signals \u2014 LFM Chirp vs. Frequency-Diversity Waveform",
+    "Figure 1.4: Active Sonar Pulses \u2014 LFM Chirp vs. Stepped-Frequency Pulse Train",
     fontsize=13, y=1.03,
 )
 fig.tight_layout()
