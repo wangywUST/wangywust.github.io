@@ -1,0 +1,1319 @@
+<!--
+  Interactive figure — one noisy record, seven lectures.
+
+  Included inline with Jekyll's include tag, so it lives in the page's own
+  typography and scrolls with the page: no iframe, no card of its own, no
+  second scrollbar.  Everything is scoped under .cm-figure, and the script
+  finds its own figure through document.currentScript, so the same fragment
+  also serves the standalone page course_map_interactive.html.
+-->
+<style>
+  .cm-figure {
+    --cm-ink: #111827;
+    --cm-text: #26364a;
+    --cm-muted: #52647a;
+    --cm-rule: #d6dce4;
+    --cm-axis: #9aa5b4;
+    --cm-accent: #2563eb;
+    --cm-mark: #d32f2f;
+    --cm-link: #1e40af;
+    --cm-surface: #ffffff;
+    --cm-plot-h: 320px;
+
+    margin: 1.8em 0 1.4em;
+    font-size: 18px;
+    line-height: 1.5;
+    color: var(--cm-text);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  .cm-figure *,
+  .cm-figure *::before,
+  .cm-figure *::after {
+    box-sizing: border-box;
+  }
+
+  /* A legend item that is switched off must stay off, whatever display
+     the key itself is given. */
+  .cm-figure [hidden] {
+    display: none;
+  }
+
+  /* The control strip: two sliders and three quiet actions between two
+     hairlines, the way the page's tables are ruled. */
+  .cm-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5em 2em;
+    padding: 0.55em 0;
+    border-top: 1px solid var(--cm-rule);
+    border-bottom: 1px solid var(--cm-rule);
+  }
+
+  /* Label, track and value share one grid, so the two tracks start and
+     end at the same place. */
+  .cm-sliders {
+    flex: 1 1 420px;
+    max-width: 760px;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) 3.2em;
+    align-items: center;
+    column-gap: 0.8em;
+    row-gap: 0.1em;
+  }
+
+  .cm-sliders label {
+    font-style: italic;
+  }
+
+  .cm-track {
+    min-width: 0;
+  }
+
+  .cm-sliders output {
+    color: var(--cm-muted);
+    font-size: 0.9em;
+    white-space: nowrap;
+  }
+
+  /* A typeset line with a marker on it, not a system widget. */
+  .cm-figure input[type='range'] {
+    -webkit-appearance: none;
+    appearance: none;
+    display: block;
+    width: 100%;
+    min-width: 0;
+    height: 24px;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .cm-figure input[type='range']::-webkit-slider-runnable-track {
+    height: 2px;
+    border-radius: 1px;
+    /* --cm-t is the thumb's position, 0 to 1, so the ink stops under
+       the marker's centre instead of beside it. */
+    background: linear-gradient(
+      to right,
+      var(--cm-ink) calc(7px + (100% - 14px) * var(--cm-t, 0.5)),
+      var(--cm-rule) calc(7px + (100% - 14px) * var(--cm-t, 0.5))
+    );
+  }
+
+  .cm-figure input[type='range']::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    margin-top: -6px;
+    border: 1.5px solid var(--cm-ink);
+    border-radius: 50%;
+    background: var(--cm-surface);
+    box-shadow: 0 1px 2px rgba(17, 24, 39, 0.18);
+  }
+
+  .cm-figure input[type='range']::-moz-range-track {
+    height: 2px;
+    border-radius: 1px;
+    background: var(--cm-rule);
+  }
+
+  .cm-figure input[type='range']::-moz-range-progress {
+    height: 2px;
+    border-radius: 1px;
+    background: var(--cm-ink);
+  }
+
+  .cm-figure input[type='range']::-moz-range-thumb {
+    width: 11px;
+    height: 11px;
+    border: 1.5px solid var(--cm-ink);
+    border-radius: 50%;
+    background: var(--cm-surface);
+  }
+
+  .cm-figure input[type='range']:focus-visible {
+    outline: 2px solid var(--cm-accent);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  /* The lecture numbers under the first slider: one per stop of the
+     tour, each centred under the marker's position. */
+  .cm-ticks {
+    display: flex;
+    justify-content: space-between;
+    margin-top: -5px;
+    font-size: 13px;
+    line-height: 1;
+    color: var(--cm-muted);
+  }
+
+  .cm-ticks span {
+    width: 14px;
+    text-align: center;
+  }
+
+  .cm-ticks span.is-on {
+    color: var(--cm-ink);
+    font-weight: 600;
+  }
+
+  .cm-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  /* Actions read as links in the page's own ink; a hairline keeps them
+     apart without turning them into buttons. */
+  .cm-actions button {
+    position: relative;
+    margin: 0;
+    padding: 0.2em 0.6em;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    color: var(--cm-link);
+    font: inherit;
+    cursor: pointer;
+    transition: background-color 140ms ease-out;
+  }
+
+  .cm-actions button + button::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 24%;
+    bottom: 24%;
+    width: 1px;
+    background: var(--cm-rule);
+  }
+
+  .cm-actions button:hover {
+    background-color: rgba(30, 64, 175, 0.08);
+  }
+
+  .cm-actions button:active {
+    background-color: rgba(30, 64, 175, 0.15);
+  }
+
+  .cm-actions button:focus-visible {
+    outline: 2px solid var(--cm-accent);
+    outline-offset: 1px;
+  }
+
+  /* The live setting, stated in words under the controls. */
+  .cm-state {
+    margin: 0.9em 0 0;
+    text-align: left;
+  }
+
+  .cm-figure b {
+    font-weight: 600;
+    color: var(--cm-text);
+  }
+
+  .cm-read {
+    display: block;
+    margin-top: 0.2em;
+    color: var(--cm-muted);
+  }
+
+  .cm-panels {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: 0 2.2em;
+    align-items: start;
+    margin-top: 1.2em;
+  }
+
+  .cm-panel {
+    margin: 0;
+    min-width: 0;
+  }
+
+  /* The legend above each plot.  It keeps the height of two lines, so
+     the plots do not move when a lecture changes the legend. */
+  .cm-panel figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: center;
+    justify-content: center;
+    min-height: 2.9em;
+    margin-bottom: 0.45em;
+    font-size: 0.9em;
+    line-height: 1.45;
+    color: var(--cm-muted);
+  }
+
+  .cm-item + .cm-item {
+    margin-left: 1em;
+    white-space: nowrap;
+  }
+
+  /* A legend key is a short piece of the line it names. */
+  .cm-key {
+    display: inline-block;
+    width: 16px;
+    height: 0;
+    margin-right: 0.35em;
+    border-top: 2px solid var(--cm-axis);
+    vertical-align: middle;
+  }
+
+  .cm-key-dot {
+    width: 7px;
+    height: 7px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--cm-ink);
+  }
+
+  .cm-item.cm-blue .cm-key {
+    border-top-color: var(--cm-accent);
+  }
+
+  .cm-item.cm-red .cm-key {
+    border-top-color: var(--cm-mark);
+  }
+
+  .cm-item.cm-thin .cm-key {
+    border-top-width: 1px;
+    border-top-color: var(--cm-accent);
+  }
+
+  .cm-panel canvas {
+    display: block;
+    width: 100%;
+    height: var(--cm-plot-h);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .cm-figure {
+      --cm-ink: #f3f4f6;
+      --cm-text: #dbe5f0;
+      --cm-muted: #afbdcc;
+      --cm-rule: #343a43;
+      --cm-axis: #6b7684;
+      --cm-accent: #60a5fa;
+      --cm-mark: #f87171;
+      --cm-link: #93c5fd;
+      --cm-surface: #181c22;
+    }
+
+    .cm-actions button:hover {
+      background-color: rgba(147, 197, 253, 0.12);
+    }
+
+    .cm-actions button:active {
+      background-color: rgba(147, 197, 253, 0.2);
+    }
+  }
+
+  @media screen and (max-width: 780px) {
+    .cm-figure {
+      --cm-plot-h: 290px;
+    }
+
+    .cm-panels {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.2em;
+    }
+
+    .cm-panel figcaption {
+      min-height: 0;
+    }
+  }
+</style>
+<figure class="cm-figure">
+  <div class="cm-controls">
+    <div class="cm-sliders">
+      <label for="cm-lecture">Lecture</label>
+      <div class="cm-track">
+        <input id="cm-lecture" type="range" min="1" max="7" step="1" value="1" aria-label="Lecture, 1 to 7">
+        <div class="cm-ticks" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span></div>
+      </div>
+      <span></span>
+      <label for="cm-snr">SNR</label>
+      <div class="cm-track">
+        <input id="cm-snr" type="range" min="-10" max="20" step="1" value="5" aria-label="Signal-to-noise ratio, in decibels">
+      </div>
+      <output id="cm-snr-out" for="cm-snr">5 dB</output>
+    </div>
+    <div class="cm-actions">
+      <button type="button" id="cm-play">Pause</button>
+      <button type="button" id="cm-step">Step +12 samples</button>
+      <button type="button" id="cm-reset">Reset</button>
+    </div>
+  </div>
+
+  <p class="cm-state">
+    <b id="cm-title">Lecture 1 · Signals and systems</b> — <span id="cm-say">A signal is a sequence of samples. This record holds two sinusoids plus noise; their sum is the signal we are after.</span>
+    <span class="cm-read" id="cm-read">f<sub>1</sub> = 0.105 and f<sub>2</sub> = 0.265 cycles/sample · 96 samples · signal power 0.745</span>
+  </p>
+
+  <div class="cm-panels">
+    <figure class="cm-panel">
+      <figcaption>
+        <span class="cm-item"><span class="cm-key cm-key-dot"></span>observed <i>x</i>[<i>n</i>]</span><span class="cm-item" id="cm-t-gray"><span class="cm-key"></span><span>hidden signal <i>s</i>[<i>n</i>]</span></span><span class="cm-item cm-blue" id="cm-t-blue"><span class="cm-key"></span><span>signal <i>s</i>[<i>n</i>]: two sinusoids</span></span><span class="cm-item cm-red" id="cm-t-red" hidden><span class="cm-key"></span><span></span></span>
+      </figcaption>
+      <canvas id="cm-record" role="img" aria-label="The observed record, sample by sample, with the hidden signal and what the current lecture takes from it"></canvas>
+    </figure>
+    <figure class="cm-panel">
+      <figcaption>
+        <span class="cm-item" id="cm-f-gray"><span class="cm-key"></span><span>true spectrum <i>P</i>(<i>f</i>)</span></span><span class="cm-item cm-thin" id="cm-f-thin" hidden><span class="cm-key"></span><span></span></span><span class="cm-item cm-blue" id="cm-f-blue"><span class="cm-key"></span><span>the two spectral lines</span></span>
+      </figcaption>
+      <canvas id="cm-spectrum" role="img" aria-label="The spectrum of the record, with what the current lecture takes from it"></canvas>
+    </figure>
+  </div>
+
+  <script>
+    (() => {
+      const script = document.currentScript;
+      const root = script && script.closest('.cm-figure');
+      if (!root || root.dataset.cmReady) return;
+      root.dataset.cmReady = 'true';
+
+      const $ = (id) => root.querySelector('#' + id);
+      const lectureSlider = $('cm-lecture');
+      const snrSlider = $('cm-snr');
+      const snrOut = $('cm-snr-out');
+      const playBtn = $('cm-play');
+      const stepBtn = $('cm-step');
+      const resetBtn = $('cm-reset');
+      const record = $('cm-record');
+      const spectrum = $('cm-spectrum');
+      const ticks = Array.from(root.querySelectorAll('.cm-ticks span'));
+
+      /* ------------------------------------------------------------------
+         The running example: two sinusoids in white noise, 96 samples.
+         ------------------------------------------------------------------ */
+
+      const N = 96;            /* samples in the record */
+      const TONES = [
+        { f: 0.105, a: 1, p: 0.4 },
+        { f: 0.265, a: 0.7, p: 1.1 }
+      ];
+      const P_S = TONES.reduce((sum, t) => sum + (t.a * t.a) / 2, 0);  /* signal power */
+      const LINE = 0.01;        /* drawn width of a spectral line, cycles/sample */
+      const ORDER = 8;          /* linear-prediction order */
+      const SEG = 32;           /* Welch segment length */
+      const HOP = 16;           /* Welch hop */
+      const TAPS = 16;          /* adaptive filter length */
+      const STEP = 0.2;         /* its step size, relative to the input power */
+      const GRID = 240;         /* frequency grid: GRID + 1 points over 0 … 0.5 */
+      const DB_MIN = -40;
+      const DB_MAX = 20;
+
+      const BEAT = 12;          /* samples revealed per clock tick */
+      const BEATS = N / BEAT;
+      const HOLD = 3;           /* ticks the finished picture is held */
+      const STEP_MS = 450;
+      const SNR_DEFAULT = 5;
+
+      const signal = new Float64Array(N);
+      for (let n = 0; n < N; n++) {
+        let v = 0;
+        for (const t of TONES) v += t.a * Math.cos(2 * Math.PI * t.f * n + t.p);
+        signal[n] = v;
+      }
+
+      /* A fixed pseudo-random record with unit power, so the figure shows
+         the same noise at every SNR and the slider only turns its level
+         up and down. */
+      function gaussian(seed) {
+        let state = seed >>> 0;
+        const random = () => {
+          state = (state + 0x6D2B79F5) >>> 0;
+          let t = state;
+          t = Math.imul(t ^ (t >>> 15), t | 1);
+          t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+        const g = new Float64Array(N);
+        let mean = 0;
+        for (let n = 0; n < N; n++) {
+          g[n] = Math.sqrt(-2 * Math.log(1 - random())) * Math.cos(2 * Math.PI * random());
+          mean += g[n] / N;
+        }
+        let power = 0;
+        for (let n = 0; n < N; n++) {
+          g[n] -= mean;
+          power += (g[n] * g[n]) / N;
+        }
+        for (let n = 0; n < N; n++) g[n] /= Math.sqrt(power);
+        return g;
+      }
+      const noise = gaussian(2027);
+      const others = [gaussian(11), gaussian(23), gaussian(37)];
+
+      /* Frequency grid, with the cosines and sines the transforms need. */
+      const freq = new Float64Array(GRID + 1);
+      const cosS = [];
+      const sinS = [];
+      const lineSpectrum = new Float64Array(GRID + 1);
+      for (let k = 0; k <= GRID; k++) {
+        const f = (0.5 * k) / GRID;
+        freq[k] = f;
+        const cs = new Float64Array(SEG);
+        const ss = new Float64Array(SEG);
+        for (let m = 0; m < SEG; m++) {
+          cs[m] = Math.cos(2 * Math.PI * f * m);
+          ss[m] = Math.sin(2 * Math.PI * f * m);
+        }
+        cosS.push(cs);
+        sinS.push(ss);
+
+        /* A spectral line is a delta function; it is drawn as a narrow
+           Gaussian of the same area, which is what sets the scale of
+           the peaks in every plot. */
+        let v = 0;
+        for (const t of TONES) {
+          const d = f - t.f;
+          v += ((t.a * t.a) / 2 / (LINE * Math.sqrt(2 * Math.PI))) * Math.exp(-(d * d) / (2 * LINE * LINE));
+        }
+        lineSpectrum[k] = v;
+      }
+
+      const hann = new Float64Array(SEG);
+      let hannPower = 0;
+      for (let m = 0; m < SEG; m++) {
+        hann[m] = 0.5 - 0.5 * Math.cos((2 * Math.PI * m) / (SEG - 1));
+        hannPower += hann[m] * hann[m];
+      }
+
+      /* Covariance of the signal for a random phase: the matrix behind
+         the Wiener filter. */
+      const covariance = new Float64Array(N * N);
+      for (let m = 0; m < N; m++) {
+        for (let n = 0; n < N; n++) {
+          const d = m - n;
+          let v = 0;
+          for (const t of TONES) {
+            v += ((t.a * t.a) / 2) * Math.exp(-2 * Math.pow(Math.PI * LINE * d, 2)) * Math.cos(2 * Math.PI * t.f * d);
+          }
+          covariance[m * N + n] = v;
+        }
+      }
+
+      /* Levinson–Durbin recursion: the prediction-error filter A(z) and
+         the error power for an autocorrelation sequence. */
+      function levinson(r, order) {
+        const a = new Float64Array(order + 1);
+        a[0] = 1;
+        let error = r[0];
+        for (let i = 1; i <= order; i++) {
+          let acc = r[i];
+          for (let j = 1; j < i; j++) acc -= a[j] * r[i - j];
+          const k = error > 0 ? acc / error : 0;
+          const next = a.slice();
+          for (let j = 1; j < i; j++) next[j] = a[j] - k * a[i - j];
+          next[i] = k;
+          a.set(next);
+          error *= 1 - k * k;
+        }
+        return { a, error };
+      }
+
+      /* Solve A z = b for a symmetric positive-definite A by Cholesky
+         factorisation; A is overwritten. */
+      function solve(A, b, n) {
+        for (let j = 0; j < n; j++) {
+          let d = A[j * n + j];
+          for (let k = 0; k < j; k++) d -= A[j * n + k] * A[j * n + k];
+          d = Math.sqrt(Math.max(d, 1e-12));
+          A[j * n + j] = d;
+          for (let i = j + 1; i < n; i++) {
+            let s = A[i * n + j];
+            for (let k = 0; k < j; k++) s -= A[i * n + k] * A[j * n + k];
+            A[i * n + j] = s / d;
+          }
+        }
+        const y = new Float64Array(n);
+        for (let i = 0; i < n; i++) {
+          let s = b[i];
+          for (let k = 0; k < i; k++) s -= A[i * n + k] * y[k];
+          y[i] = s / A[i * n + i];
+        }
+        const z = new Float64Array(n);
+        for (let i = n - 1; i >= 0; i--) {
+          let s = y[i];
+          for (let k = i + 1; k < n; k++) s -= A[k * n + i] * z[k];
+          z[i] = s / A[i * n + i];
+        }
+        return z;
+      }
+
+      /* Magnitude of the response of a TAPS-tap filter on the grid. */
+      function response(w) {
+        const out = new Float64Array(GRID + 1);
+        for (let k = 0; k <= GRID; k++) {
+          let re = 0;
+          let im = 0;
+          for (let j = 0; j < TAPS; j++) {
+            const angle = 2 * Math.PI * freq[k] * (j + 1);
+            re += w[j] * Math.cos(angle);
+            im -= w[j] * Math.sin(angle);
+          }
+          out[k] = Math.hypot(re, im);
+        }
+        return out;
+      }
+
+      /* Everything the figure shows for one SNR. */
+      function compute(snr) {
+        const sigma2 = P_S / Math.pow(10, snr / 10);
+        const sigma = Math.sqrt(sigma2);
+        const x = new Float64Array(N);
+        for (let n = 0; n < N; n++) x[n] = signal[n] + sigma * noise[n];
+
+        /* Linear prediction by the autocorrelation method. */
+        const r = new Float64Array(ORDER + 1);
+        for (let k = 0; k <= ORDER; k++) {
+          let acc = 0;
+          for (let n = k; n < N; n++) acc += x[n] * x[n - k];
+          r[k] = acc / N;
+        }
+        const lp = levinson(r, ORDER);
+        const sigmaE2 = lp.error;
+        const predict = new Float64Array(N);
+        const resid = new Float64Array(N);
+        for (let n = 0; n < N; n++) {
+          let acc = 0;
+          for (let k = 1; k <= ORDER && k <= n; k++) acc += lp.a[k] * x[n - k];
+          predict[n] = acc;
+          resid[n] = x[n] - acc;
+        }
+
+        const psd = new Float64Array(GRID + 1);
+        const model = new Float64Array(GRID + 1);
+        const wiener = new Float64Array(GRID + 1);
+        for (let k = 0; k <= GRID; k++) {
+          let re = 1;
+          let im = 0;
+          for (let j = 1; j <= ORDER; j++) {
+            const angle = 2 * Math.PI * freq[k] * j;
+            re -= lp.a[j] * Math.cos(angle);
+            im += lp.a[j] * Math.sin(angle);
+          }
+          const a2 = re * re + im * im;
+          psd[k] = sigma2 + lineSpectrum[k];
+          model[k] = sigmaE2 / a2;
+          wiener[k] = lineSpectrum[k] / psd[k];
+        }
+
+        /* The raw periodogram, at the N/2 + 1 DFT frequencies. */
+        const periodogram = new Float64Array(N / 2 + 1);
+        for (let k = 0; k <= N / 2; k++) {
+          let re = 0;
+          let im = 0;
+          for (let n = 0; n < N; n++) {
+            const angle = (2 * Math.PI * k * n) / N;
+            re += x[n] * Math.cos(angle);
+            im -= x[n] * Math.sin(angle);
+          }
+          periodogram[k] = (re * re + im * im) / N;
+        }
+
+        /* Welch: tapered segments, half of one segment apart. */
+        const segments = [];
+        for (let start = 0; start + SEG <= N; start += HOP) {
+          const seg = new Float64Array(GRID + 1);
+          for (let k = 0; k <= GRID; k++) {
+            let re = 0;
+            let im = 0;
+            for (let m = 0; m < SEG; m++) {
+              const v = hann[m] * x[start + m];
+              re += v * cosS[k][m];
+              im -= v * sinS[k][m];
+            }
+            seg[k] = (re * re + im * im) / hannPower;
+          }
+          segments.push(seg);
+        }
+
+        /* Wiener filter: s-hat = R (R + sigma^2 I)^-1 x. */
+        const A = covariance.slice();
+        for (let n = 0; n < N; n++) A[n * N + n] += sigma2;
+        const z = solve(A, x, N);
+        const filtered = new Float64Array(N);
+        let mse = 0;
+        for (let m = 0; m < N; m++) {
+          let acc = 0;
+          for (let n = 0; n < N; n++) acc += covariance[m * N + n] * z[n];
+          filtered[m] = acc;
+          mse += Math.pow(acc - signal[m], 2) / N;
+        }
+
+        /* Adaptive line enhancer: normalized LMS, one pass over the
+           record.  The filter predicts x[n] from the previous TAPS
+           samples; what it predicts is the signal, what it misses is
+           the noise. */
+        const adaptive = new Float64Array(N);
+        const error = new Float64Array(N);
+        const weights = new Float64Array(N * TAPS);
+        const w = new Float64Array(TAPS);
+        const u = new Float64Array(TAPS);
+        for (let n = TAPS; n < N; n++) {
+          let out = 0;
+          let power = 1e-9;
+          for (let k = 0; k < TAPS; k++) {
+            u[k] = x[n - 1 - k];
+            out += w[k] * u[k];
+            power += u[k] * u[k];
+          }
+          adaptive[n] = out;
+          error[n] = x[n] - out;
+          for (let k = 0; k < TAPS; k++) w[k] += (STEP * error[n] * u[k]) / power;
+          for (let k = 0; k < TAPS; k++) weights[n * TAPS + k] = w[k];
+        }
+        let first = 0;
+        let last = 0;
+        for (let n = 0; n < 16; n++) {
+          first += Math.pow(error[TAPS + n], 2) / 16;
+          last += Math.pow(error[N - 16 + n], 2) / 16;
+        }
+
+        /* The Wiener optimum for that same filter, from the true
+           autocorrelation: R w = p. */
+        const autocorr = (k) => {
+          let v = k === 0 ? sigma2 : 0;
+          for (const t of TONES) v += ((t.a * t.a) / 2) * Math.cos(2 * Math.PI * t.f * k);
+          return v;
+        };
+        const Rw = new Float64Array(TAPS * TAPS);
+        const pw = new Float64Array(TAPS);
+        for (let i = 0; i < TAPS; i++) {
+          pw[i] = autocorr(i + 1);
+          for (let j = 0; j < TAPS; j++) Rw[i * TAPS + j] = autocorr(i - j);
+        }
+
+        return {
+          sigma2,
+          sigma,
+          x,
+          predict,
+          resid,
+          sigmaE2,
+          predictionGain: 10 * Math.log10(r[0] / sigmaE2),
+          psd,
+          model,
+          wiener,
+          periodogram,
+          segments,
+          filtered,
+          mse,
+          adaptive,
+          error,
+          weights,
+          first,
+          last,
+          optimum: response(solve(Rw, pw, TAPS))
+        };
+      }
+
+      /* ------------------------------------------------------------------
+         What each lecture says, and where it shows it.
+         ------------------------------------------------------------------ */
+
+      const LECTURES = [
+        {
+          title: 'Lecture 1 · Signals and systems',
+          say: 'A signal is a sequence of samples. This record holds two sinusoids plus noise; their sum is the signal we are after.',
+          read: () => 'f<sub>1</sub> = 0.105 and f<sub>2</sub> = 0.265 cycles/sample · ' + N + ' samples · signal power ' + num(P_S, 3),
+          time: { blue: 'signal <i>s</i>[<i>n</i>]: two sinusoids' },
+          spec: { gray: 'true spectrum <i>P</i>(<i>f</i>)', blue: 'the two spectral lines' }
+        },
+        {
+          title: 'Lecture 2 · Random signals',
+          say: 'The noise is random: every record of the same process (faint traces) differs, but its statistics — variance, autocorrelation, spectrum — do not.',
+          read: (d) => 'noise variance σ<sup>2</sup> = ' + num(d.sigma2, 3) + ' · signal power ' + num(P_S, 3),
+          time: { gray: 'hidden signal <i>s</i>[<i>n</i>]', blue: 'three other records' },
+          spec: { blue: '<i>P</i>(<i>f</i>): a flat noise floor plus two lines' }
+        },
+        {
+          title: 'Lecture 3 · Linear prediction',
+          say: 'Each sample is predicted from the previous eight (blue). What the prediction misses (red) is nearly white: its spectrum is flat.',
+          read: (d) => 'error power ' + num(d.sigmaE2, 2) + ' · prediction gain ' + num(d.predictionGain, 1) + ' dB',
+          time: { gray: 'hidden signal <i>s</i>[<i>n</i>]', blue: 'prediction', red: 'error <i>e</i>[<i>n</i>]' },
+          spec: { gray: 'true <i>P</i>(<i>f</i>)', blue: 'error spectrum: flat, at σ<sub>e</sub><sup>2</sup>' }
+        },
+        {
+          title: 'Lecture 4 · Signal models',
+          say: 'The same eight coefficients, read the other way, are a model: white noise in, a signal with this spectrum (blue) out.',
+          read: (d) => 'AR(' + ORDER + ') · ' + ORDER + ' parameters · residual power ' + num(d.sigmaE2, 2),
+          time: { gray: 'hidden signal <i>s</i>[<i>n</i>]', red: 'residual <i>e</i>[<i>n</i>]' },
+          spec: { gray: 'true <i>P</i>(<i>f</i>)', blue: 'model spectrum σ<sub>e</sub><sup>2</sup>/|<i>A</i>(<i>f</i>)|<sup>2</sup>' }
+        },
+        {
+          title: 'Lecture 5 · Spectrum estimation',
+          say: 'From a finite record the raw periodogram (thin) is erratic. Averaging five tapered segments (thick) steadies it, at the cost of broader peaks.',
+          read: () => 'periodogram: ' + N + ' samples · Welch: ' + ((N - SEG) / HOP + 1) + ' segments of ' + SEG + ', 50 % overlap',
+          time: { gray: 'hidden signal <i>s</i>[<i>n</i>]', blue: 'five tapered segments' },
+          spec: { gray: 'true <i>P</i>(<i>f</i>)', thin: 'periodogram', blue: 'Welch average' }
+        },
+        {
+          title: 'Lecture 6 · Wiener filter',
+          say: 'Given the signal and noise spectra, the optimum filter passes the two peaks and blocks the rest. Its output (blue) recovers the hidden signal.',
+          read: (d) => 'error power ' + num(d.sigma2, 3) + ' → ' + num(d.mse, 3) + ' (' + num(10 * Math.log10(d.sigma2 / d.mse), 1) + ' dB better)',
+          time: { gray: 'hidden signal <i>s</i>[<i>n</i>]', blue: 'filter output' },
+          spec: { blue: 'Wiener response <i>H</i>(<i>f</i>) = <i>P<sub>ss</sub></i>/(<i>P<sub>ss</sub></i> + <i>P<sub>ww</sub></i>)' }
+        },
+        {
+          title: 'Lecture 7 · Adaptive filter',
+          say: 'No statistics this time. The filter starts at zero, learns from every sample, and its response (blue) grows toward the optimum for this filter (grey).',
+          read: (d) => 'normalized LMS, ' + TAPS + ' taps · error power ' + num(d.first, 2) + ' → ' + num(d.last, 2) + ' over the record',
+          time: { gray: 'hidden signal <i>s</i>[<i>n</i>]', blue: 'adaptive output', red: 'error <i>e</i>[<i>n</i>]' },
+          spec: { gray: 'optimum for this filter', blue: 'response learned so far' }
+        }
+      ];
+
+      /* ------------------------------------------------------------------
+         Drawing.
+         ------------------------------------------------------------------ */
+
+      /* −0.000 reads as 0.000, and a hyphen as a minus sign. */
+      function num(value, digits) {
+        let text = value.toFixed(digits);
+        if (/^-0(\.0+)?$/.test(text)) text = text.slice(1);
+        return text.replace('-', '−');
+      }
+
+      const db = (value) => 10 * Math.log10(Math.max(value, 1e-12));
+      const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+
+      /* The figure takes its colors from its own CSS, so it follows the
+         page into dark mode without a second palette in here. */
+      function palette() {
+        const style = getComputedStyle(root);
+        const read = (name) => style.getPropertyValue(name).trim();
+        return {
+          ink: read('--cm-ink'),
+          text: read('--cm-text'),
+          muted: read('--cm-muted'),
+          axis: read('--cm-axis'),
+          accent: read('--cm-accent'),
+          mark: read('--cm-mark'),
+          surface: read('--cm-surface'),
+          font: style.fontFamily
+        };
+      }
+
+      /* Draw in CSS pixels at device resolution, so a hairline stays a
+         hairline on any display.  Returns null while the figure has no
+         layout yet (a closed lecture); the ResizeObserver below draws it
+         as soon as it does. */
+      function prepare(canvas) {
+        const w = canvas.clientWidth;
+        const h = canvas.clientHeight;
+        if (!w || !h) return null;
+        const dpr = Math.max(1, window.devicePixelRatio || 1);
+        const pw = Math.round(w * dpr);
+        const ph = Math.round(h * dpr);
+        if (canvas.width !== pw || canvas.height !== ph) {
+          canvas.width = pw;
+          canvas.height = ph;
+        }
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+        return { ctx, w, h };
+      }
+
+      function stroke(ctx, x1, y1, x2, y2, color, width) {
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.lineWidth = width;
+        ctx.strokeStyle = color;
+        ctx.stroke();
+      }
+
+      function label(ctx, pal, str, x, y, size, color, align, italic, halo) {
+        ctx.font = (italic ? 'italic ' : '') + size + 'px ' + pal.font;
+        ctx.textAlign = align;
+        ctx.textBaseline = 'alphabetic';
+        if (halo) {
+          /* A ring of the page's own surface, so a line that passes
+             behind a number never strikes through it. */
+          ctx.lineWidth = 4;
+          ctx.lineJoin = 'round';
+          ctx.strokeStyle = halo;
+          ctx.strokeText(str, x, y);
+        }
+        ctx.fillStyle = color;
+        ctx.fillText(str, x, y);
+      }
+
+      /* A symbol with a subscript and, optionally, a superscript, set by
+         hand: f₁, σe². */
+      function symbol(ctx, pal, base, sub, sup, x, y, size, color, align, halo) {
+        const small = Math.round(size * 0.72);
+        ctx.font = 'italic ' + size + 'px ' + pal.font;
+        const wb = ctx.measureText(base).width;
+        ctx.font = small + 'px ' + pal.font;
+        const wsub = sub ? ctx.measureText(sub).width : 0;
+        const wsup = sup ? ctx.measureText(sup).width : 0;
+        const left = align === 'right' ? x - wb - wsub - wsup : x - (wb + wsub + wsup) / 2;
+        const parts = [
+          [base, left, y, size, true],
+          [sub, left + wb + 0.5, y + size * 0.22, small, false],
+          [sup, left + wb + wsub + 0.5, y - size * 0.4, small, false]
+        ];
+        if (halo) {
+          /* One ring around the whole symbol, so no part of it is
+             struck through by the line behind. */
+          ctx.lineWidth = 4;
+          ctx.lineJoin = 'round';
+          ctx.strokeStyle = halo;
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'alphabetic';
+          for (const [str, px, py, sz, italic] of parts) {
+            if (!str) continue;
+            ctx.font = (italic ? 'italic ' : '') + sz + 'px ' + pal.font;
+            ctx.strokeText(str, px, py);
+          }
+        }
+        for (const [str, px, py, sz, italic] of parts) {
+          if (str) label(ctx, pal, str, px, py, sz, color, 'left', italic);
+        }
+      }
+
+      /* A sequence drawn as a smooth line through its samples: a
+         Catmull–Rom spline, so a sinusoid with four samples per cycle
+         reads as a curve instead of a zigzag. */
+      function curve(ctx, xAt, yAt, seq, from, to) {
+        if (to <= from) return;
+        const px = (n) => xAt(clamp(n, from, to));
+        const py = (n) => yAt(seq[clamp(n, from, to)]);
+        ctx.beginPath();
+        ctx.moveTo(px(from), py(from));
+        for (let n = from; n < to; n++) {
+          ctx.bezierCurveTo(
+            px(n) + (px(n + 1) - px(n - 1)) / 6,
+            py(n) + (py(n + 1) - py(n - 1)) / 6,
+            px(n + 1) - (px(n + 2) - px(n)) / 6,
+            py(n + 1) - (py(n + 2) - py(n)) / 6,
+            px(n + 1),
+            py(n + 1)
+          );
+        }
+      }
+
+      function polyline(ctx, xAt, yAt, values, color, width) {
+        ctx.beginPath();
+        for (let k = 0; k <= GRID; k++) {
+          const x = xAt(freq[k]);
+          const y = yAt(values[k]);
+          if (k) ctx.lineTo(x, y);
+          else ctx.moveTo(x, y);
+        }
+        ctx.lineWidth = width;
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = color;
+        ctx.stroke();
+      }
+
+      function niceCeil(value) {
+        const steps = [2, 3, 4, 6, 8, 12, 16, 24, 32];
+        for (const step of steps) if (value <= step) return step;
+        return Math.ceil(value);
+      }
+
+      /* The record: what is observed, what is hidden, and what the
+         current lecture takes from it, revealed up to sample `upto`. */
+      function drawRecord(pal, d, upto) {
+        const p = prepare(record);
+        if (!p) return;
+        const { ctx, w, h } = p;
+        const L = 46;
+        const R = 16;
+        const T = 16;
+        const B = 64;
+        const pw = w - L - R;
+        const ph = h - T - B;
+        if (pw <= 0 || ph <= 0) return;
+
+        let peak = 0;
+        for (let n = 0; n < N; n++) peak = Math.max(peak, Math.abs(d.x[n]));
+        const ymax = niceCeil(1.1 * peak);
+        const xAt = (n) => L + 6 + (n * (pw - 12)) / (N - 1);
+        const yAt = (v) => T + ph / 2 - (v * ph) / (2 * ymax);
+        const gap = (pw - 12) / (N - 1);
+        const dot = gap < 3.5 ? 1.3 : gap < 6 ? 1.8 : 2.2;
+        const band = T + ph + 25;   /* baseline of the segment windows */
+
+        /* Axes: hairlines, like the page's rules. */
+        stroke(ctx, L, yAt(0), L + pw, yAt(0), pal.ink, 1);
+        stroke(ctx, L, T, L, T + ph, pal.ink, 1);
+        for (const v of [-ymax, -ymax / 2, ymax / 2, ymax]) {
+          stroke(ctx, L - 5, yAt(v), L, yAt(v), pal.ink, 1);
+          label(ctx, pal, num(v, Number.isInteger(v) ? 0 : 1), L - 9, yAt(v) + 4.5, 13, pal.muted, 'right', false);
+        }
+        for (let n = 0; n < N; n += 16) {
+          stroke(ctx, xAt(n), band, xAt(n), band + 5, pal.ink, 1);
+          label(ctx, pal, String(n), xAt(n), band + 19, 13, pal.muted, 'center', false);
+        }
+        label(ctx, pal, 'sample index n', L + pw / 2, h - 5, 13, pal.muted, 'center', false);
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(L, T, pw, ph);
+        ctx.clip();
+
+        /* The signal nobody gets to see. */
+        ctx.lineWidth = 1.5;
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = pal.axis;
+        curve(ctx, xAt, yAt, signal, 0, N - 1);
+        ctx.stroke();
+
+        const blue = (seq, from, width) => {
+          if (upto - 1 <= from) return;
+          ctx.lineWidth = width;
+          ctx.lineJoin = 'round';
+          ctx.strokeStyle = pal.accent;
+          curve(ctx, xAt, yAt, seq, from, upto - 1);
+          ctx.stroke();
+        };
+
+        const red = (seq, from) => {
+          ctx.beginPath();
+          for (let n = from; n < upto; n++) {
+            ctx.moveTo(xAt(n), yAt(0));
+            ctx.lineTo(xAt(n), yAt(seq[n]));
+            ctx.moveTo(xAt(n) - 1.5, yAt(seq[n]));
+            ctx.lineTo(xAt(n) + 1.5, yAt(seq[n]));
+          }
+          ctx.lineWidth = 1;
+          ctx.strokeStyle = pal.mark;
+          ctx.stroke();
+        };
+
+        if (lecture === 2) {
+          /* Other records of the same process: the ensemble. */
+          ctx.lineWidth = 1;
+          ctx.lineJoin = 'round';
+          ctx.strokeStyle = pal.accent;
+          ctx.globalAlpha = 0.45;
+          for (const other of others) {
+            if (upto < 2) break;
+            const seq = new Float64Array(upto);
+            for (let n = 0; n < upto; n++) seq[n] = signal[n] + d.sigma * other[n];
+            curve(ctx, xAt, yAt, seq, 0, upto - 1);
+            ctx.stroke();
+          }
+          ctx.globalAlpha = 1;
+        }
+
+        if (lecture === 3) red(d.resid, ORDER);
+        if (lecture === 4) red(d.resid, ORDER);
+        if (lecture === 7) red(d.error, TAPS);
+
+        if (lecture === 1) blue(signal, 0, 2);
+        if (lecture === 3) blue(d.predict, ORDER, 2);
+        if (lecture === 6) blue(d.filtered, 0, 2);
+        if (lecture === 7) blue(d.adaptive, TAPS, 2);
+
+        /* The observed samples, on top of everything they are compared
+           with. */
+        ctx.fillStyle = pal.ink;
+        ctx.beginPath();
+        for (let n = 0; n < N; n++) {
+          ctx.moveTo(xAt(n) + dot, yAt(d.x[n]));
+          ctx.arc(xAt(n), yAt(d.x[n]), dot, 0, 2 * Math.PI);
+        }
+        ctx.fill();
+        ctx.restore();
+
+        /* Welch's segments: the windows they are cut with, drawn under
+           the record as each one is swept. */
+        if (lecture === 5) {
+          ctx.lineWidth = 1.25;
+          ctx.lineJoin = 'round';
+          ctx.strokeStyle = pal.accent;
+          for (let i = 0; i < d.segments.length; i++) {
+            const start = i * HOP;
+            const end = Math.min(upto, start + SEG) - 1;
+            if (end <= start) break;
+            ctx.beginPath();
+            for (let m = start; m <= end; m++) {
+              const x = xAt(m);
+              const y = band - 3 - 18 * hann[m - start];
+              if (m === start) ctx.moveTo(x, y);
+              else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+          }
+        }
+
+        /* The sweep: where the tour has got to in the record. */
+        if (upto < N) {
+          ctx.globalAlpha = 0.4;
+          stroke(ctx, xAt(upto), T, xAt(upto), T + ph, pal.ink, 1);
+          ctx.globalAlpha = 1;
+          const right = xAt(upto) > L + pw - 70;
+          label(ctx, pal, 'n = ' + upto, xAt(upto) + (right ? -7 : 7), T + 14, 13, pal.text, right ? 'right' : 'left', false, pal.surface);
+        }
+      }
+
+      /* The spectrum: what is true, and what the current lecture makes
+         of it. */
+      function drawSpectrum(pal, d, upto) {
+        const p = prepare(spectrum);
+        if (!p) return;
+        const { ctx, w, h } = p;
+        const L = 46;
+        const R = 16;
+        const T = 16;
+        const B = 46;
+        const pw = w - L - R;
+        const ph = h - T - B;
+        if (pw <= 0 || ph <= 0) return;
+
+        /* Lectures 6 and 7 show a filter response, 0 to 1; the others a
+           power spectrum in dB. */
+        const linear = lecture >= 6;
+        const xAt = (f) => L + (f / 0.5) * pw;
+        const yAt = linear
+          ? (v) => T + ph * (1 - v)
+          : (v) => T + ph * (1 - (clamp(db(v), DB_MIN, DB_MAX) - DB_MIN) / (DB_MAX - DB_MIN));
+        const marks = linear ? [0, 0.5, 1] : [DB_MIN, -20, 0, DB_MAX];
+
+        stroke(ctx, L, T, L, T + ph, pal.ink, 1);
+        stroke(ctx, L, T + ph, L + pw, T + ph, pal.ink, 1);
+        for (const v of marks) {
+          const y = linear ? yAt(v) : yAt(Math.pow(10, v / 10));
+          stroke(ctx, L - 5, y, L, y, pal.ink, 1);
+          label(ctx, pal, num(v, v === 0.5 ? 1 : 0), L - 9, y + 4.5, 13, pal.muted, 'right', false);
+        }
+        for (let i = 0; i <= 5; i++) {
+          const x = xAt(i / 10);
+          stroke(ctx, x, T + ph, x, T + ph + 5, pal.ink, 1);
+          label(ctx, pal, i ? num(i / 10, 1) : '0', x, T + ph + 19, 13, pal.muted, 'center', false);
+        }
+        label(ctx, pal, linear ? '|H|' : 'dB', L - 9, T - 6, 13, pal.muted, 'right', false);
+        label(ctx, pal, 'frequency f (cycles/sample)', L + pw / 2, h - 5, 13, pal.muted, 'center', false);
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(L, T, pw, ph);
+        ctx.clip();
+
+        if (!linear && lecture !== 2) polyline(ctx, xAt, yAt, d.psd, pal.axis, 1.5);
+
+        if (lecture === 1) {
+          /* Two lines, drawn as lines. */
+          for (const t of TONES) {
+            const x = xAt(t.f);
+            const top = yAt(d.psd[Math.round((t.f / 0.5) * GRID)]);
+            stroke(ctx, x, yAt(d.sigma2), x, top, pal.accent, 1.5);
+            ctx.beginPath();
+            ctx.arc(x, top, 3.5, 0, 2 * Math.PI);
+            ctx.fillStyle = pal.accent;
+            ctx.fill();
+          }
+        } else if (lecture === 2) {
+          polyline(ctx, xAt, yAt, d.psd, pal.accent, 2);
+        } else if (lecture === 3) {
+          const y = yAt(d.sigmaE2);
+          stroke(ctx, L, y, L + pw, y, pal.accent, 2);
+        } else if (lecture === 4) {
+          polyline(ctx, xAt, yAt, d.model, pal.accent, 2);
+        } else if (lecture === 5) {
+          ctx.beginPath();
+          for (let k = 0; k <= N / 2; k++) {
+            const x = xAt(k / N);
+            const y = yAt(d.periodogram[k]);
+            if (k) ctx.lineTo(x, y);
+            else ctx.moveTo(x, y);
+          }
+          ctx.lineWidth = 1;
+          ctx.lineJoin = 'round';
+          ctx.strokeStyle = pal.accent;
+          ctx.stroke();
+          /* The running average of the segments already swept. */
+          let done = 0;
+          for (let i = 0; i < d.segments.length; i++) if (i * HOP + SEG - 1 < upto) done++;
+          if (done) {
+            const average = new Float64Array(GRID + 1);
+            for (let i = 0; i < done; i++) {
+              for (let k = 0; k <= GRID; k++) average[k] += d.segments[i][k] / done;
+            }
+            polyline(ctx, xAt, yAt, average, pal.accent, 2);
+          }
+        } else if (lecture === 6) {
+          polyline(ctx, xAt, yAt, d.wiener, pal.accent, 2);
+        } else if (lecture === 7) {
+          polyline(ctx, xAt, yAt, d.optimum, pal.axis, 1.5);
+          const n = Math.min(upto, N) - 1;
+          if (n >= TAPS) {
+            const w = d.weights.subarray(n * TAPS, (n + 1) * TAPS);
+            polyline(ctx, xAt, yAt, response(w), pal.accent, 2);
+          }
+        }
+        ctx.restore();
+
+        /* Labels go on last, over the geometry. */
+        if (lecture === 1) {
+          TONES.forEach((t, i) => {
+            const k = Math.round((t.f / 0.5) * GRID);
+            symbol(ctx, pal, 'f', String(i + 1), '', xAt(t.f), yAt(d.psd[k]) - 9, 15, pal.text, 'center', pal.surface);
+          });
+        }
+        if (lecture === 3) {
+          symbol(ctx, pal, 'σ', 'e', '2', L + pw - 5, yAt(d.sigmaE2) - 7, 15, pal.text, 'right', pal.surface);
+        }
+      }
+
+      /* ------------------------------------------------------------------
+         State and controls.
+         ------------------------------------------------------------------ */
+
+      let lecture = 1;
+      let snr = SNR_DEFAULT;
+      let tick = -1;            /* beats of the sweep; BEATS - 1 is the whole record */
+      let held = 0;
+      let playing = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let last = performance.now();
+      let onScreen = true;
+
+      const upto = () => clamp((tick + 1) * BEAT, 0, N);
+      const complete = () => upto() >= N;
+
+      function setItem(id, html) {
+        const el = $(id);
+        el.hidden = !html;
+        if (html) el.lastElementChild.innerHTML = html;
+      }
+
+      function render() {
+        const pal = palette();
+        const d = compute(snr);
+        const meta = LECTURES[lecture - 1];
+
+        lectureSlider.value = String(lecture);
+        lectureSlider.style.setProperty('--cm-t', ((lecture - 1) / 6).toFixed(4));
+        lectureSlider.setAttribute('aria-valuetext', meta.title);
+        snrSlider.style.setProperty('--cm-t', ((snr + 10) / 30).toFixed(4));
+        snrOut.textContent = num(snr, 0) + ' dB';
+        ticks.forEach((el, i) => el.classList.toggle('is-on', i === lecture - 1));
+        stepBtn.textContent = complete() ? 'Next lecture' : 'Step +' + BEAT + ' samples';
+
+        $('cm-title').textContent = meta.title;
+        $('cm-say').textContent = meta.say;
+        $('cm-read').innerHTML = meta.read(d);
+        setItem('cm-t-gray', meta.time.gray);
+        setItem('cm-t-blue', meta.time.blue);
+        setItem('cm-t-red', meta.time.red);
+        setItem('cm-f-gray', meta.spec.gray);
+        setItem('cm-f-thin', meta.spec.thin);
+        setItem('cm-f-blue', meta.spec.blue);
+
+        drawRecord(pal, d, upto());
+        drawSpectrum(pal, d, upto());
+      }
+
+      function setPlaying(next) {
+        playing = next;
+        last = performance.now();
+        playBtn.textContent = playing ? 'Pause' : 'Play';
+      }
+
+      /* One beat: twelve more samples of the record, or the next
+         lecture once the record is complete. */
+      function advance() {
+        if (!complete()) {
+          tick += 1;
+          return;
+        }
+        lecture = (lecture % LECTURES.length) + 1;
+        tick = 0;
+      }
+
+      /* Choosing a lecture shows it whole and stops the tour, so the
+         picture stays where it was put. */
+      lectureSlider.addEventListener('input', () => {
+        lecture = parseInt(lectureSlider.value, 10);
+        tick = BEATS - 1;
+        held = 0;
+        setPlaying(false);
+        render();
+      });
+
+      snrSlider.addEventListener('input', () => {
+        snr = parseFloat(snrSlider.value);
+        render();
+      });
+
+      playBtn.addEventListener('click', () => setPlaying(!playing));
+
+      stepBtn.addEventListener('click', () => {
+        held = 0;
+        setPlaying(false);
+        advance();
+        render();
+      });
+
+      resetBtn.addEventListener('click', () => {
+        lecture = 1;
+        tick = BEATS - 1;
+        held = 0;
+        snr = SNR_DEFAULT;
+        snrSlider.value = String(SNR_DEFAULT);
+        setPlaying(false);
+        render();
+      });
+
+      function clock(now) {
+        if (playing && onScreen && now - last >= STEP_MS) {
+          last = now;
+          if (complete()) {
+            /* Rest on the finished picture before moving on. */
+            held += 1;
+            if (held < HOLD) {
+              requestAnimationFrame(clock);
+              return;
+            }
+            held = 0;
+          }
+          advance();
+          render();
+        }
+        requestAnimationFrame(clock);
+      }
+
+      /* Redraw whenever the figure gets its size (opening a lecture,
+         resizing the window) or the page changes theme. */
+      if ('ResizeObserver' in window) {
+        const observer = new ResizeObserver(render);
+        observer.observe(record);
+        observer.observe(spectrum);
+      } else {
+        window.addEventListener('resize', render);
+      }
+
+      const dark = window.matchMedia('(prefers-color-scheme: dark)');
+      if (dark.addEventListener) dark.addEventListener('change', render);
+
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);
+
+      /* Do not run the clock for a figure nobody is looking at. */
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver((entries) => {
+          onScreen = entries[0].isIntersecting;
+        }).observe(root);
+      }
+
+      tick = playing ? -1 : BEATS - 1;
+      setPlaying(playing);
+      render();
+      requestAnimationFrame(clock);
+    })();
+  </script>
+</figure>

@@ -369,6 +369,10 @@ layout: course
 
 This course develops the statistical and adaptive signal-processing methods that build on an undergraduate course in digital signal processing. It moves from a review of discrete-time signals and systems, through the analysis of random signals, linear prediction, parametric signal models, and power-spectrum estimation, to optimum linear filtering (Wiener and Kalman filters) and adaptive filtering (LMS, RLS, and tracking).
 
+**One record, seven lectures.** Every lecture looks at the same noisy record and takes something different from it. Let the tour play, or move the slider to stop at a lecture.
+
+{% include figures/course-map.html %}
+
 <dl class="course-facts">
   <dt>Instructor</dt>
   <dd>Yiwei Wang</dd>

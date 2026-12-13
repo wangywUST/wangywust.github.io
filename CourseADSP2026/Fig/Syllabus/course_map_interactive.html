@@ -1,0 +1,64 @@
+---
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One noisy record, seven lectures</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  body {
+    margin: 0;
+    padding: 36px 20px 56px;
+    background: #ffffff;
+    color: #000000;
+    font-family: 'Crimson Pro', Georgia, 'Times New Roman', Times, serif;
+    font-size: 22px;
+    line-height: 1.7;
+  }
+
+  main {
+    max-width: 1180px;
+    margin: 0 auto;
+  }
+
+  h1 {
+    margin: 0 0 0.5em;
+    font-size: 1.8rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  p {
+    margin: 0 0 1.2em;
+    text-align: justify;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    body {
+      background: #111418;
+      color: #e5e7eb;
+    }
+  }
+</style>
+</head>
+<body>
+<!--
+  Standalone copy of the figure that the syllabus embeds inline.  The figure
+  itself lives in _includes/figures/course-map.html; this page only gives it
+  the page's typeface and a short introduction, so the two can never drift
+  apart.
+-->
+<main>
+  <h1>One noisy record, seven lectures</h1>
+  <p>Every lecture looks at the same noisy record and takes something different from it. Let the tour play, or move the slider to stop at a lecture.</p>
+
+  {% include figures/course-map.html %}
+
+  <p>The record never changes: two sinusoids in white noise, 96 samples long. What changes is the question asked of it — what the signal is, how noisy it is, how well it can be predicted, modelled, estimated, filtered, and learned.</p>
+</main>
+</body>
+</html>
