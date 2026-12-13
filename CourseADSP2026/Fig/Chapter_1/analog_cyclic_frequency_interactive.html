@@ -1,0 +1,64 @@
+---
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analog cyclic frequency: cycles per second</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  body {
+    margin: 0;
+    padding: 36px 20px 56px;
+    background: #ffffff;
+    color: #000000;
+    font-family: 'Crimson Pro', Georgia, 'Times New Roman', Times, serif;
+    font-size: 22px;
+    line-height: 1.7;
+  }
+
+  main {
+    max-width: 1040px;
+    margin: 0 auto;
+  }
+
+  h1 {
+    margin: 0 0 0.5em;
+    font-size: 1.8rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  p {
+    margin: 0 0 1.2em;
+    text-align: justify;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    body {
+      background: #111418;
+      color: #e5e7eb;
+    }
+  }
+</style>
+</head>
+<body>
+<!--
+  Standalone copy of the figure that lecture 1 embeds inline.  The figure
+  itself lives in _includes/figures/analog-cyclic-frequency.html; this page
+  only gives it the page's typeface and a short introduction, so the two
+  can never drift apart.
+-->
+<main>
+  <h1>Analog cyclic frequency: cycles per second</h1>
+  <p>The analog cyclic frequency <b><i>f</i></b>, measured in hertz, counts how many complete cycles of a sinusoid pass by each second. Press Play and watch the dot trace <i>x</i><sub>a</sub>(<i>t</i>) = cos(2π<i>ft</i>); the bracket under the plot marks one cycle.</p>
+
+  {% include figures/analog-cyclic-frequency.html %}
+
+  <p>One cycle lasts <i>T</i> = 1/<i>f</i> seconds. Since each cycle carries 2π radians, <i>f</i> cycles per second is Ω = 2π<i>f</i> radians per second — the analog angular frequency.</p>
+</main>
+</body>
+</html>

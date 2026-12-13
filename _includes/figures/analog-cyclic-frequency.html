@@ -1,0 +1,500 @@
+<!--
+  Interactive figure — analog cyclic frequency, in hertz (cycles per second).
+
+  Included inline with Jekyll's include tag, so it lives in the page's own
+  typography and scrolls with the page: no iframe, no card of its own, no
+  second scrollbar.  Everything is scoped under .ac-figure, and the script
+  finds its own figure through document.currentScript, so the same fragment
+  also serves the standalone page analog_cyclic_frequency_interactive.html.
+-->
+<style>
+  .ac-figure {
+    --ac-ink: #111827;
+    --ac-text: #26364a;
+    --ac-muted: #52647a;
+    --ac-rule: #d6dce4;
+    --ac-axis: #9aa5b4;
+    --ac-accent: #2563eb;
+    --ac-mark: #d32f2f;
+    --ac-link: #1e40af;
+    --ac-surface: #ffffff;
+    --ac-plot-h: 280px;
+
+    margin: 1.8em 0 1.4em;
+    font-size: 18px;
+    line-height: 1.5;
+    color: var(--ac-text);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  .ac-figure *,
+  .ac-figure *::before,
+  .ac-figure *::after {
+    box-sizing: border-box;
+  }
+
+  /* The control strip: a slider and three quiet actions between two
+     hairlines, the way the page's tables are ruled. */
+  .ac-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5em 1.6em;
+    padding: 0.55em 0;
+    border-top: 1px solid var(--ac-rule);
+    border-bottom: 1px solid var(--ac-rule);
+  }
+
+  .ac-slider {
+    flex: 1 1 280px;
+    max-width: 560px;
+    display: flex;
+    align-items: center;
+    gap: 0.8em;
+    min-width: 0;
+  }
+
+  .ac-slider label {
+    font-style: italic;
+  }
+
+  /* A typeset line with a marker on it, not a system widget. */
+  .ac-figure input[type='range'] {
+    -webkit-appearance: none;
+    appearance: none;
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 24px;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .ac-figure input[type='range']::-webkit-slider-runnable-track {
+    height: 2px;
+    border-radius: 1px;
+    background: linear-gradient(
+      to right,
+      var(--ac-ink) var(--ac-fill, 11%),
+      var(--ac-rule) var(--ac-fill, 11%)
+    );
+  }
+
+  .ac-figure input[type='range']::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    margin-top: -6px;
+    border: 1.5px solid var(--ac-ink);
+    border-radius: 50%;
+    background: var(--ac-surface);
+    box-shadow: 0 1px 2px rgba(17, 24, 39, 0.18);
+  }
+
+  .ac-figure input[type='range']::-moz-range-track {
+    height: 2px;
+    border-radius: 1px;
+    background: var(--ac-rule);
+  }
+
+  .ac-figure input[type='range']::-moz-range-progress {
+    height: 2px;
+    border-radius: 1px;
+    background: var(--ac-ink);
+  }
+
+  .ac-figure input[type='range']::-moz-range-thumb {
+    width: 11px;
+    height: 11px;
+    border: 1.5px solid var(--ac-ink);
+    border-radius: 50%;
+    background: var(--ac-surface);
+  }
+
+  .ac-figure input[type='range']:focus-visible {
+    outline: 2px solid var(--ac-accent);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  .ac-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  /* Actions read as links in the page's own ink; a hairline keeps them
+     apart without turning them into buttons. */
+  .ac-actions button {
+    position: relative;
+    margin: 0;
+    padding: 0.2em 0.6em;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    color: var(--ac-link);
+    font: inherit;
+    cursor: pointer;
+    transition: background-color 140ms ease-out;
+  }
+
+  .ac-actions button + button::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 24%;
+    bottom: 24%;
+    width: 1px;
+    background: var(--ac-rule);
+  }
+
+  .ac-actions button:hover {
+    background-color: rgba(30, 64, 175, 0.08);
+  }
+
+  .ac-actions button:active {
+    background-color: rgba(30, 64, 175, 0.15);
+  }
+
+  .ac-actions button:focus-visible {
+    outline: 2px solid var(--ac-accent);
+    outline-offset: 1px;
+  }
+
+  /* The live setting, stated in words under the controls. */
+  .ac-state {
+    margin: 0.8em 0 0;
+    text-align: left;
+    color: var(--ac-muted);
+  }
+
+  .ac-figure b {
+    font-weight: 600;
+    color: var(--ac-text);
+  }
+
+  .ac-dot {
+    padding: 0 0.45em;
+  }
+
+  .ac-panel {
+    margin: 1.3em 0 0;
+  }
+
+  .ac-panel figcaption {
+    margin-bottom: 0.45em;
+    text-align: center;
+    color: var(--ac-muted);
+  }
+
+  .ac-panel canvas {
+    display: block;
+    width: 100%;
+    height: var(--ac-plot-h);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .ac-figure {
+      --ac-ink: #f3f4f6;
+      --ac-text: #dbe5f0;
+      --ac-muted: #afbdcc;
+      --ac-rule: #343a43;
+      --ac-axis: #6b7684;
+      --ac-accent: #60a5fa;
+      --ac-mark: #f87171;
+      --ac-link: #93c5fd;
+      --ac-surface: #181c22;
+    }
+
+    .ac-actions button:hover {
+      background-color: rgba(147, 197, 253, 0.12);
+    }
+
+    .ac-actions button:active {
+      background-color: rgba(147, 197, 253, 0.2);
+    }
+  }
+
+  @media screen and (max-width: 780px) {
+    .ac-figure {
+      --ac-plot-h: 220px;
+    }
+  }
+</style>
+<figure class="ac-figure">
+  <div class="ac-controls">
+    <div class="ac-slider">
+      <label for="ac-f-slider">f</label>
+      <input id="ac-f-slider" type="range" min="0.5" max="5" step="0.1" value="1" aria-label="Analog cyclic frequency f, in hertz">
+    </div>
+    <div class="ac-actions">
+      <button type="button" id="ac-play">Pause</button>
+      <button type="button" id="ac-step">Step +0.1 s</button>
+      <button type="button" id="ac-reset">Reset</button>
+    </div>
+  </div>
+
+  <p class="ac-state">
+    <i>f</i> = <b id="ac-f">1.0</b> Hz, so the signal completes <b id="ac-f2">1.0</b> cycles every second<span class="ac-dot">·</span>one cycle lasts <i>T</i> = 1/<i>f</i> = <b id="ac-T">1.000</b> s
+  </p>
+
+  <figure class="ac-panel">
+    <figcaption><i>x</i><sub>a</sub>(<i>t</i>) = cos(2π<i>ft</i>)<span class="ac-dot">·</span><i>t</i> = <b id="ac-t">0.00</b> s<span class="ac-dot">·</span>elapsed = <i>ft</i> = <b id="ac-cyc">0.00</b> cycles</figcaption>
+    <canvas id="ac-wave" role="img" aria-label="Cosine wave x(t) = cos(2 pi f t) over a two-second window, with a dot marking the current time and a bracket under the plot marking one cycle"></canvas>
+  </figure>
+
+  <script>
+    (() => {
+      const script = document.currentScript;
+      const root = script && script.closest('.ac-figure');
+      if (!root || root.dataset.acReady) return;
+      root.dataset.acReady = 'true';
+
+      const $ = (id) => root.querySelector('#' + id);
+      const slider = $('ac-f-slider');
+      const playBtn = $('ac-play');
+      const stepBtn = $('ac-step');
+      const resetBtn = $('ac-reset');
+      const wave = $('ac-wave');
+
+      const WINDOW = 2;    /* seconds shown in the plot */
+      const STEP_S = 0.1;  /* one step forward while stepping */
+
+      let t = 0;
+      let playing = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let last = performance.now();
+      let onScreen = true;
+
+      const freq = () => parseFloat(slider.value);
+
+      /* −0.000 reads as 0.000, and a hyphen as a minus sign. */
+      const num = (value, digits) => {
+        let text = value.toFixed(digits);
+        if (/^-0(\.0+)?$/.test(text)) text = text.slice(1);
+        return text.replace('-', '−');
+      };
+
+      /* The figure takes its colors from its own CSS, so it follows the
+         page into dark mode without a second palette in here. */
+      function palette() {
+        const style = getComputedStyle(root);
+        const read = (name) => style.getPropertyValue(name).trim();
+        return {
+          ink: read('--ac-ink'),
+          text: read('--ac-text'),
+          muted: read('--ac-muted'),
+          axis: read('--ac-axis'),
+          accent: read('--ac-accent'),
+          mark: read('--ac-mark'),
+          surface: read('--ac-surface'),
+          font: style.fontFamily
+        };
+      }
+
+      /* Draw in CSS pixels at device resolution, so a hairline stays a
+         hairline on any display.  Returns null while the figure has no
+         layout yet (a closed lecture); the ResizeObserver below draws it
+         as soon as it does. */
+      function prepare(canvas) {
+        const w = canvas.clientWidth;
+        const h = canvas.clientHeight;
+        if (!w || !h) return null;
+        const dpr = Math.max(1, window.devicePixelRatio || 1);
+        const pw = Math.round(w * dpr);
+        const ph = Math.round(h * dpr);
+        if (canvas.width !== pw || canvas.height !== ph) {
+          canvas.width = pw;
+          canvas.height = ph;
+        }
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+        return { ctx, w, h };
+      }
+
+      function stroke(ctx, x1, y1, x2, y2, color, width) {
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.lineWidth = width;
+        ctx.strokeStyle = color;
+        ctx.stroke();
+      }
+
+      function label(ctx, pal, str, x, y, size, color, align, italic, halo) {
+        ctx.font = (italic ? 'italic ' : '') + size + 'px ' + pal.font;
+        ctx.textAlign = align;
+        ctx.textBaseline = 'alphabetic';
+        if (halo) {
+          /* A ring of the page's own surface, so a curve that passes
+             behind a number never strikes through it. */
+          ctx.lineWidth = 4;
+          ctx.lineJoin = 'round';
+          ctx.strokeStyle = halo;
+          ctx.strokeText(str, x, y);
+        }
+        ctx.fillStyle = color;
+        ctx.fillText(str, x, y);
+      }
+
+      function drawWave(pal, f) {
+        const p = prepare(wave);
+        if (!p) return;
+        const { ctx, w, h } = p;
+        const L = 48;
+        const R = 20;
+        const T = 18;
+        const B = 52;
+        const pw = w - L - R;
+        const ph = h - T - B;
+        if (pw <= 0 || ph <= 0) return;
+
+        const xAt = (tt) => L + (tt / WINDOW) * pw;
+        const yAt = (v) => T + (ph * (1 - v)) / 2;
+        const value = (tt) => Math.cos(2 * Math.PI * f * tt);
+
+        /* Axes and amplitude ticks: hairlines, like the page's rules. */
+        stroke(ctx, L, yAt(0), L + pw, yAt(0), pal.ink, 1);
+        stroke(ctx, L, T, L, T + ph, pal.ink, 1);
+
+        for (const v of [1, 0, -1]) {
+          stroke(ctx, L - 5, yAt(v), L, yAt(v), pal.ink, 1);
+          label(ctx, pal, num(v, 0), L - 10, yAt(v) + 4.5, 13, pal.muted, 'right', false);
+        }
+
+        /* Time ticks.  Their labels sit under the middle axis, where the
+           negative half of the wave passes through them — the halo keeps
+           every label readable. */
+        for (let s = 0; s <= WINDOW + 1e-9; s += 0.5) {
+          const xt = xAt(s);
+          stroke(ctx, xt, yAt(0), xt, yAt(0) + 4, pal.ink, 1);
+          label(ctx, pal, num(s, s % 1 ? 1 : 0), xt, yAt(0) + 18, 13, pal.muted, 'center', false, pal.surface);
+        }
+        label(ctx, pal, 't', L + pw + 8, yAt(0) + 5, 15, pal.text, 'left', true);
+
+        /* The wave over the whole window, light; the part already lived
+           through (0 to t) is drawn again in the accent ink. */
+        const N = Math.max(2, Math.floor(pw));
+        ctx.beginPath();
+        for (let i = 0; i <= N; i++) {
+          const tt = (i / N) * WINDOW;
+          if (i === 0) ctx.moveTo(xAt(tt), yAt(value(tt)));
+          else ctx.lineTo(xAt(tt), yAt(value(tt)));
+        }
+        ctx.lineWidth = 1.25;
+        ctx.strokeStyle = pal.axis;
+        ctx.stroke();
+
+        const M = Math.max(1, Math.min(N, Math.round((t / WINDOW) * N)));
+        ctx.beginPath();
+        for (let i = 0; i <= M; i++) {
+          const tt = (i / N) * WINDOW;
+          if (i === 0) ctx.moveTo(xAt(tt), yAt(value(tt)));
+          else ctx.lineTo(xAt(tt), yAt(value(tt)));
+        }
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = pal.accent;
+        ctx.stroke();
+
+        /* One-cycle bracket under the plot: from t = 0 to t = T = 1/f. */
+        const x0 = xAt(0);
+        const x1 = xAt(Math.min(1 / f, WINDOW));
+        const yb = T + ph + 20;
+        ctx.beginPath();
+        ctx.moveTo(x0, yb - 5);
+        ctx.lineTo(x0, yb);
+        ctx.lineTo(x1, yb);
+        ctx.lineTo(x1, yb - 5);
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = pal.muted;
+        ctx.stroke();
+        label(ctx, pal, 'one cycle', (x0 + x1) / 2, yb + 17, 13, pal.muted, 'center', false, pal.surface);
+
+        /* The clock: a hairline at the current time, tipped with the
+           wave's current value. */
+        const xc = xAt(t);
+        stroke(ctx, xc, yAt(1), xc, yAt(-1), pal.axis, 1);
+        ctx.beginPath();
+        ctx.arc(xc, yAt(value(t)), 4.5, 0, 2 * Math.PI);
+        ctx.fillStyle = pal.mark;
+        ctx.fill();
+      }
+
+      function render() {
+        const pal = palette();
+        const f = freq();
+
+        const span = parseFloat(slider.max) - parseFloat(slider.min);
+        slider.style.setProperty('--ac-fill', (((f - parseFloat(slider.min)) / span) * 100).toFixed(1) + '%');
+        $('ac-f').textContent = num(f, 1);
+        $('ac-f2').textContent = num(f, 1);
+        $('ac-T').textContent = num(1 / f, 3);
+        $('ac-t').textContent = num(t, 2);
+        $('ac-cyc').textContent = num(f * t, 2);
+
+        drawWave(pal, f);
+      }
+
+      function setPlaying(next) {
+        playing = next;
+        last = performance.now();
+        playBtn.textContent = playing ? 'Pause' : 'Play';
+      }
+
+      slider.addEventListener('input', () => {
+        t = 0;
+        render();
+      });
+
+      playBtn.addEventListener('click', () => setPlaying(!playing));
+
+      stepBtn.addEventListener('click', () => {
+        t = (t + STEP_S) % WINDOW;
+        render();
+      });
+
+      resetBtn.addEventListener('click', () => {
+        t = 0;
+        setPlaying(false);
+        render();
+      });
+
+      function tick(now) {
+        if (playing && onScreen) {
+          /* Real time, clamped so a background tab does not jump. */
+          t = (t + Math.min(0.1, (now - last) / 1000)) % WINDOW;
+          last = now;
+          render();
+        }
+        requestAnimationFrame(tick);
+      }
+
+      /* Redraw whenever the figure gets its size (opening a lecture,
+         resizing the window) or the page changes theme. */
+      if ('ResizeObserver' in window) {
+        const observer = new ResizeObserver(render);
+        observer.observe(wave);
+      } else {
+        window.addEventListener('resize', render);
+      }
+
+      const dark = window.matchMedia('(prefers-color-scheme: dark)');
+      if (dark.addEventListener) dark.addEventListener('change', render);
+
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);
+
+      /* Do not run the clock for a figure nobody is looking at. */
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver((entries) => {
+          onScreen = entries[0].isIntersecting;
+        }).observe(root);
+      }
+
+      setPlaying(playing);
+      render();
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</figure>

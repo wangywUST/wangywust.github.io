@@ -139,6 +139,17 @@ All symbols used in this chapter are collected below. Where one symbol carries d
 | $m$ | Image row index (§1.1.2); FIR coefficient index (§3.1.1) | — |
 | $q$ | Integer subsampling factor in bandpass sampling theorem (§1.3.3) | — |
 
+**Interactive demonstration.** The analog cyclic frequency $f$ answers one simple question: *how many complete cycles of the sinusoid pass by each second?* $f$ hertz means $f$ cycles per second, and one cycle therefore lasts $T = 1/f$ seconds. Drag $f$, press Play, and watch the dot trace $x_a(t)=\cos(2\pi f t)$ across a 2-second window; the bracket under the plot marks one cycle.
+
+{% include figures/analog-cyclic-frequency.html %}
+
+Since each cycle carries $2\pi$ radians, $f$ cycles per second is $\Omega = 2\pi f$ radians per second — the analog angular frequency in the table above.
+
+**Interactive demonstration.** Where $f$ counts cycles of the analog wave per second, the sampling rate $f_s$ counts how many samples are taken of that wave each second: $f_s$ hertz means $f_s$ samples per second, and consecutive samples sit $T_s = 1/f_s$ seconds apart. Drag $f_s$, press Play, and watch the stems appear along the fixed 1 Hz wave $x_a(t)=\cos(2\pi t)$; the bracket under the plot marks one sample period $T_s$.
+
+{% include figures/sampling-rate.html %}
+
+Sampling is what turns the continuous clock $t$ into the discrete index $n$: the $n$-th sample sits at $t = nT_s$, which is why every digital frequency below is measured per sample step.
 
 #### How to Interpret `rad/sample`
 

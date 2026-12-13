@@ -1,0 +1,504 @@
+<!--
+  Interactive figure — sampling rate, in samples per second.
+
+  Included inline with Jekyll's include tag, so it lives in the page's own
+  typography and scrolls with the page: no iframe, no card of its own, no
+  second scrollbar.  Everything is scoped under .sr-figure, and the script
+  finds its own figure through document.currentScript, so the same fragment
+  also serves the standalone page sampling_rate_interactive.html.
+-->
+<style>
+  .sr-figure {
+    --sr-ink: #111827;
+    --sr-text: #26364a;
+    --sr-muted: #52647a;
+    --sr-rule: #d6dce4;
+    --sr-axis: #9aa5b4;
+    --sr-accent: #2563eb;
+    --sr-mark: #d32f2f;
+    --sr-link: #1e40af;
+    --sr-surface: #ffffff;
+    --sr-plot-h: 280px;
+
+    margin: 1.8em 0 1.4em;
+    font-size: 18px;
+    line-height: 1.5;
+    color: var(--sr-text);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  .sr-figure *,
+  .sr-figure *::before,
+  .sr-figure *::after {
+    box-sizing: border-box;
+  }
+
+  /* The control strip: a slider and three quiet actions between two
+     hairlines, the way the page's tables are ruled. */
+  .sr-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5em 1.6em;
+    padding: 0.55em 0;
+    border-top: 1px solid var(--sr-rule);
+    border-bottom: 1px solid var(--sr-rule);
+  }
+
+  .sr-slider {
+    flex: 1 1 280px;
+    max-width: 560px;
+    display: flex;
+    align-items: center;
+    gap: 0.8em;
+    min-width: 0;
+  }
+
+  .sr-slider label {
+    font-style: italic;
+  }
+
+  /* A typeset line with a marker on it, not a system widget. */
+  .sr-figure input[type='range'] {
+    -webkit-appearance: none;
+    appearance: none;
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 24px;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .sr-figure input[type='range']::-webkit-slider-runnable-track {
+    height: 2px;
+    border-radius: 1px;
+    background: linear-gradient(
+      to right,
+      var(--sr-ink) var(--sr-fill, 22%),
+      var(--sr-rule) var(--sr-fill, 22%)
+    );
+  }
+
+  .sr-figure input[type='range']::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    margin-top: -6px;
+    border: 1.5px solid var(--sr-ink);
+    border-radius: 50%;
+    background: var(--sr-surface);
+    box-shadow: 0 1px 2px rgba(17, 24, 39, 0.18);
+  }
+
+  .sr-figure input[type='range']::-moz-range-track {
+    height: 2px;
+    border-radius: 1px;
+    background: var(--sr-rule);
+  }
+
+  .sr-figure input[type='range']::-moz-range-progress {
+    height: 2px;
+    border-radius: 1px;
+    background: var(--sr-ink);
+  }
+
+  .sr-figure input[type='range']::-moz-range-thumb {
+    width: 11px;
+    height: 11px;
+    border: 1.5px solid var(--sr-ink);
+    border-radius: 50%;
+    background: var(--sr-surface);
+  }
+
+  .sr-figure input[type='range']:focus-visible {
+    outline: 2px solid var(--sr-accent);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  .sr-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  /* Actions read as links in the page's own ink; a hairline keeps them
+     apart without turning them into buttons. */
+  .sr-actions button {
+    position: relative;
+    margin: 0;
+    padding: 0.2em 0.6em;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    color: var(--sr-link);
+    font: inherit;
+    cursor: pointer;
+    transition: background-color 140ms ease-out;
+  }
+
+  .sr-actions button + button::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 24%;
+    bottom: 24%;
+    width: 1px;
+    background: var(--sr-rule);
+  }
+
+  .sr-actions button:hover {
+    background-color: rgba(30, 64, 175, 0.08);
+  }
+
+  .sr-actions button:active {
+    background-color: rgba(30, 64, 175, 0.15);
+  }
+
+  .sr-actions button:focus-visible {
+    outline: 2px solid var(--sr-accent);
+    outline-offset: 1px;
+  }
+
+  /* The live setting, stated in words under the controls. */
+  .sr-state {
+    margin: 0.8em 0 0;
+    text-align: left;
+    color: var(--sr-muted);
+  }
+
+  .sr-figure b {
+    font-weight: 600;
+    color: var(--sr-text);
+  }
+
+  .sr-dot {
+    padding: 0 0.45em;
+  }
+
+  .sr-panel {
+    margin: 1.3em 0 0;
+  }
+
+  .sr-panel figcaption {
+    margin-bottom: 0.45em;
+    text-align: center;
+    color: var(--sr-muted);
+  }
+
+  .sr-panel canvas {
+    display: block;
+    width: 100%;
+    height: var(--sr-plot-h);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .sr-figure {
+      --sr-ink: #f3f4f6;
+      --sr-text: #dbe5f0;
+      --sr-muted: #afbdcc;
+      --sr-rule: #343a43;
+      --sr-axis: #6b7684;
+      --sr-accent: #60a5fa;
+      --sr-mark: #f87171;
+      --sr-link: #93c5fd;
+      --sr-surface: #181c22;
+    }
+
+    .sr-actions button:hover {
+      background-color: rgba(147, 197, 253, 0.12);
+    }
+
+    .sr-actions button:active {
+      background-color: rgba(147, 197, 253, 0.2);
+    }
+  }
+
+  @media screen and (max-width: 780px) {
+    .sr-figure {
+      --sr-plot-h: 220px;
+    }
+  }
+</style>
+<figure class="sr-figure">
+  <div class="sr-controls">
+    <div class="sr-slider">
+      <label for="sr-fs-slider">f<sub>s</sub></label>
+      <input id="sr-fs-slider" type="range" min="2" max="20" step="1" value="6" aria-label="Sampling rate f sub s, in samples per second">
+    </div>
+    <div class="sr-actions">
+      <button type="button" id="sr-play">Pause</button>
+      <button type="button" id="sr-step">Step +1 sample</button>
+      <button type="button" id="sr-reset">Reset</button>
+    </div>
+  </div>
+
+  <p class="sr-state">
+    <i>f</i><sub>s</sub> = <b id="sr-fs">6</b> Hz, so <b id="sr-fs2">6</b> samples are taken every second<span class="sr-dot">·</span>consecutive samples are <i>T</i><sub>s</sub> = 1/<i>f</i><sub>s</sub> = <b id="sr-Ts">0.167</b> s apart<span class="sr-dot">·</span>the 2 s window holds <b id="sr-count">12</b> samples
+  </p>
+
+  <figure class="sr-panel">
+    <figcaption><i>x</i><sub>a</sub>(<i>t</i>) = cos(2π<i>t</i>), the analog wave, fixed at 1 Hz<span class="sr-dot">·</span><i>t</i> = <b id="sr-t">0.00</b> s<span class="sr-dot">·</span>samples taken: <b id="sr-k">1</b></figcaption>
+    <canvas id="sr-wave" role="img" aria-label="A fixed 1 Hz cosine wave with sample stems appearing at multiples of the sampling period, and a dot marking the current time"></canvas>
+  </figure>
+
+  <script>
+    (() => {
+      const script = document.currentScript;
+      const root = script && script.closest('.sr-figure');
+      if (!root || root.dataset.srReady) return;
+      root.dataset.srReady = 'true';
+
+      const $ = (id) => root.querySelector('#' + id);
+      const slider = $('sr-fs-slider');
+      const playBtn = $('sr-play');
+      const stepBtn = $('sr-step');
+      const resetBtn = $('sr-reset');
+      const wave = $('sr-wave');
+
+      const WINDOW = 2;   /* seconds shown in the plot */
+      const FA = 1;       /* the analog wave, fixed: cos(2 pi FA t) */
+
+      let t = 0;
+      let playing = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let last = performance.now();
+      let onScreen = true;
+
+      const rate = () => parseFloat(slider.value);
+
+      /* −0.000 reads as 0.000, and a hyphen as a minus sign. */
+      const num = (value, digits) => {
+        let text = value.toFixed(digits);
+        if (/^-0(\.0+)?$/.test(text)) text = text.slice(1);
+        return text.replace('-', '−');
+      };
+
+      /* The figure takes its colors from its own CSS, so it follows the
+         page into dark mode without a second palette in here. */
+      function palette() {
+        const style = getComputedStyle(root);
+        const read = (name) => style.getPropertyValue(name).trim();
+        return {
+          ink: read('--sr-ink'),
+          text: read('--sr-text'),
+          muted: read('--sr-muted'),
+          axis: read('--sr-axis'),
+          accent: read('--sr-accent'),
+          mark: read('--sr-mark'),
+          surface: read('--sr-surface'),
+          font: style.fontFamily
+        };
+      }
+
+      /* Draw in CSS pixels at device resolution, so a hairline stays a
+         hairline on any display.  Returns null while the figure has no
+         layout yet (a closed lecture); the ResizeObserver below draws it
+         as soon as it does. */
+      function prepare(canvas) {
+        const w = canvas.clientWidth;
+        const h = canvas.clientHeight;
+        if (!w || !h) return null;
+        const dpr = Math.max(1, window.devicePixelRatio || 1);
+        const pw = Math.round(w * dpr);
+        const ph = Math.round(h * dpr);
+        if (canvas.width !== pw || canvas.height !== ph) {
+          canvas.width = pw;
+          canvas.height = ph;
+        }
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+        return { ctx, w, h };
+      }
+
+      function stroke(ctx, x1, y1, x2, y2, color, width) {
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.lineWidth = width;
+        ctx.strokeStyle = color;
+        ctx.stroke();
+      }
+
+      function label(ctx, pal, str, x, y, size, color, align, italic, halo) {
+        ctx.font = (italic ? 'italic ' : '') + size + 'px ' + pal.font;
+        ctx.textAlign = align;
+        ctx.textBaseline = 'alphabetic';
+        if (halo) {
+          /* A ring of the page's own surface, so a curve that passes
+             behind a number never strikes through it. */
+          ctx.lineWidth = 4;
+          ctx.lineJoin = 'round';
+          ctx.strokeStyle = halo;
+          ctx.strokeText(str, x, y);
+        }
+        ctx.fillStyle = color;
+        ctx.fillText(str, x, y);
+      }
+
+      function drawScene(pal, fs) {
+        const p = prepare(wave);
+        if (!p) return;
+        const { ctx, w, h } = p;
+        const L = 48;
+        const R = 20;
+        const T = 18;
+        const B = 52;
+        const pw = w - L - R;
+        const ph = h - T - B;
+        if (pw <= 0 || ph <= 0) return;
+
+        const Ts = 1 / fs;
+        const xAt = (tt) => L + (tt / WINDOW) * pw;
+        const yAt = (v) => T + (ph * (1 - v)) / 2;
+        const value = (tt) => Math.cos(2 * Math.PI * FA * tt);
+
+        /* Axes and amplitude ticks: hairlines, like the page's rules. */
+        stroke(ctx, L, yAt(0), L + pw, yAt(0), pal.ink, 1);
+        stroke(ctx, L, T, L, T + ph, pal.ink, 1);
+
+        for (const v of [1, 0, -1]) {
+          stroke(ctx, L - 5, yAt(v), L, yAt(v), pal.ink, 1);
+          label(ctx, pal, num(v, 0), L - 10, yAt(v) + 4.5, 13, pal.muted, 'right', false);
+        }
+
+        /* Time ticks.  Their labels sit under the middle axis, where the
+           wave passes through them — the halo keeps every label readable. */
+        for (let s = 0; s <= WINDOW + 1e-9; s += 0.5) {
+          const xt = xAt(s);
+          stroke(ctx, xt, yAt(0), xt, yAt(0) + 4, pal.ink, 1);
+          label(ctx, pal, num(s, s % 1 ? 1 : 0), xt, yAt(0) + 18, 13, pal.muted, 'center', false, pal.surface);
+        }
+        label(ctx, pal, 't', L + pw + 8, yAt(0) + 5, 15, pal.text, 'left', true);
+
+        /* The analog wave, light: this is what sampling photographs. */
+        const N = Math.max(2, Math.floor(pw));
+        ctx.beginPath();
+        for (let i = 0; i <= N; i++) {
+          const tt = (i / N) * WINDOW;
+          if (i === 0) ctx.moveTo(xAt(tt), yAt(value(tt)));
+          else ctx.lineTo(xAt(tt), yAt(value(tt)));
+        }
+        ctx.lineWidth = 1.25;
+        ctx.strokeStyle = pal.axis;
+        ctx.stroke();
+
+        /* The samples taken so far: a stem and a dot at every nTs <= t. */
+        for (let n = 0; n * Ts <= t + 1e-9 && n * Ts < WINDOW - 1e-9; n++) {
+          const ts = n * Ts;
+          const xs = xAt(ts);
+          const ys = yAt(value(ts));
+          stroke(ctx, xs, yAt(0), xs, ys, pal.accent, 1.25);
+          ctx.beginPath();
+          ctx.arc(xs, ys, 3, 0, 2 * Math.PI);
+          ctx.fillStyle = pal.accent;
+          ctx.fill();
+        }
+
+        /* One-sample-period bracket under the plot: from t = 0 to t = Ts. */
+        const x0 = xAt(0);
+        const x1 = xAt(Math.min(Ts, WINDOW));
+        const yb = T + ph + 20;
+        ctx.beginPath();
+        ctx.moveTo(x0, yb - 5);
+        ctx.lineTo(x0, yb);
+        ctx.lineTo(x1, yb);
+        ctx.lineTo(x1, yb - 5);
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = pal.muted;
+        ctx.stroke();
+        label(ctx, pal, 'one sample period', (x0 + x1) / 2, yb + 17, 13, pal.muted, 'center', false, pal.surface);
+
+        /* The clock: a hairline at the current time, tipped with the
+           wave's current value. */
+        const xc = xAt(t);
+        stroke(ctx, xc, yAt(1), xc, yAt(-1), pal.axis, 1);
+        ctx.beginPath();
+        ctx.arc(xc, yAt(value(t)), 4.5, 0, 2 * Math.PI);
+        ctx.fillStyle = pal.mark;
+        ctx.fill();
+      }
+
+      function render() {
+        const pal = palette();
+        const fs = rate();
+        const Ts = 1 / fs;
+
+        const span = parseFloat(slider.max) - parseFloat(slider.min);
+        slider.style.setProperty('--sr-fill', (((fs - parseFloat(slider.min)) / span) * 100).toFixed(1) + '%');
+        $('sr-fs').textContent = num(fs, 0);
+        $('sr-fs2').textContent = num(fs, 0);
+        $('sr-Ts').textContent = num(Ts, 3);
+        $('sr-count').textContent = num(Math.round(WINDOW * fs), 0);
+        $('sr-t').textContent = num(t, 2);
+        const taken = Math.min(Math.floor(t / Ts + 1e-9) + 1, Math.round(WINDOW * fs));
+        $('sr-k').textContent = num(taken, 0);
+
+        drawScene(pal, fs);
+      }
+
+      function setPlaying(next) {
+        playing = next;
+        last = performance.now();
+        playBtn.textContent = playing ? 'Pause' : 'Play';
+      }
+
+      slider.addEventListener('input', () => {
+        t = 0;
+        render();
+      });
+
+      playBtn.addEventListener('click', () => setPlaying(!playing));
+
+      stepBtn.addEventListener('click', () => {
+        /* Jump to the instant of the next sample. */
+        t = ((Math.floor(t / (1 / rate()) + 1e-9) + 1) / rate()) % WINDOW;
+        render();
+      });
+
+      resetBtn.addEventListener('click', () => {
+        t = 0;
+        setPlaying(false);
+        render();
+      });
+
+      function tick(now) {
+        if (playing && onScreen) {
+          /* Real time, clamped so a background tab does not jump. */
+          t = (t + Math.min(0.1, (now - last) / 1000)) % WINDOW;
+          last = now;
+          render();
+        }
+        requestAnimationFrame(tick);
+      }
+
+      /* Redraw whenever the figure gets its size (opening a lecture,
+         resizing the window) or the page changes theme. */
+      if ('ResizeObserver' in window) {
+        const observer = new ResizeObserver(render);
+        observer.observe(wave);
+      } else {
+        window.addEventListener('resize', render);
+      }
+
+      const dark = window.matchMedia('(prefers-color-scheme: dark)');
+      if (dark.addEventListener) dark.addEventListener('change', render);
+
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);
+
+      /* Do not run the clock for a figure nobody is looking at. */
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver((entries) => {
+          onScreen = entries[0].isIntersecting;
+        }).observe(root);
+      }
+
+      setPlaying(playing);
+      render();
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</figure>
