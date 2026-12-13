@@ -1380,7 +1380,11 @@
         border: 1px solid #e1e6ec;
         border-radius: 14px;
         box-shadow: 0 4px 14px rgba(15, 23, 42, 0.045);
-        scroll-margin-top: 24px;
+        /* A small breathing room above the card head when an anchor
+           lands here — but kept under the 20px gap between cards, so
+           the previous card's bottom edge stays above the viewport
+           and never peeks in (at 24px it did, by 4px). */
+        scroll-margin-top: 12px;
       }
 
       /* No colored top stripe. The card boundary itself is enough. */
@@ -2166,6 +2170,13 @@
       the document.)
     -->
     <style id="nested-lecture-slide-overrides">
+      /* Anchors that land on a heading inside a card (a subsection that
+         did not open its own card) keep the cards' breathing room, so
+         every anchor stop reads the same. */
+      .main-content .lecture-slide :is(h1, h2, h3, h4, h5, h6)[id] {
+        scroll-margin-top: 12px;
+      }
+
       /* Card numbering restarts with every lecture. */
       .main-content .lecture-toggle[open] {
         counter-reset: lecture-slide;
@@ -2317,9 +2328,29 @@
              #review-of-undergraduate-dsp-course-structure
 
            Keep the original heading id, but add a compatible alias.
+           Three rules make every anchor land where the pager lands —
+           at the head of the card, with the card's own 24px margin:
+
+           - A link resolves inside its own lecture first, so an earlier
+             lecture's identically named heading cannot hijack it (every
+             lecture opens with a "Notation and Variable Definitions"
+             section, and kramdown hands the bare id to the first one).
+           - kramdown disambiguates repeated heading slugs with a
+             numeric suffix (bias-1, definition-5, …); the plain stripped
+             form (14-review -> review) may be missing entirely, so the
+             suffixed variants are searched as well.
+           - When the target heading opens its card, the alias lives on
+             the card (.lecture-slide), not on the heading inside it —
+             an anchor that pointed at the heading stopped ~30px lower,
+             cutting the card head off the viewport.
            ============================================================ */
         function addTocAnchorAliases() {
           const links = Array.from(root.querySelectorAll('a[href^="#"]'));
+
+          /* kramdown's disambiguation suffix: base-1, base-2, … */
+          function isSuffixedVariant(id, base) {
+            return id.startsWith(base + '-') && /^\d+$/.test(id.slice(base.length + 1));
+          }
 
           links.forEach((link) => {
             const href = link.getAttribute('href');
@@ -2327,43 +2358,90 @@
 
             const wantedId = decodeURIComponent(href.slice(1));
 
-            /* The desired ID already exists — nothing to fix. */
-            if (document.getElementById(wantedId)) return;
-
-            /*
-             * Examples:
-             * 14-review-...   -> review-...
-             * 111-speech-... -> speech-...
-             * 231-from-...   -> from-...
-             */
-            const kramdownId = wantedId.replace(/^\d+-?/, '');
-            if (!kramdownId || kramdownId === wantedId) return;
-
             /* Prefer searching inside the current lecture. */
             const scope = link.closest('.lecture-toggle') || root;
-            const target = scope.querySelector(`#${CSS.escape(kramdownId)}`);
-            if (!target) return;
+
+            /*
+             * Examples of what kramdown wrote on the heading:
+             * 14-review-...   -> review-...     (number dropped)
+             * 111-speech-...  -> speech-...
+             * 1-bias          -> bias-1         (repeated heading, suffixed)
+             */
+            const kramdownId = wantedId.replace(/^\d+-?/, '');
+            const bases =
+              kramdownId && kramdownId !== wantedId
+                ? [wantedId, kramdownId]
+                : [wantedId];
+
+            let target = null;
+            for (const base of bases) {
+              target = scope.querySelector('#' + CSS.escape(base));
+              if (target) break;
+            }
+            if (!target) {
+              target = Array.from(scope.querySelectorAll('[id]')).find((el) =>
+                bases.some((base) => isSuffixedVariant(el.id, base))
+              );
+            }
+            if (!target) return; /* nothing inside this lecture; leave the link */
 
             /*
              * H1/H2/H3 have already been wrapped in .lecture-slide.
-             * Put the compatibility ID on that slide, while preserving
-             * kramdown's original heading ID.
+             * The heading that opens a card is that card's first element;
+             * for it the alias belongs on the card, so the anchor stops
+             * at the card head instead of inside the card.
              */
             const slide = target.closest('.lecture-slide');
+            const opensSlide = Boolean(slide) && slide.firstElementChild === target;
+            const place = opensSlide && slide && !slide.id ? slide : null;
+            const owner = document.getElementById(wantedId);
 
-            if (slide && !slide.id) {
-              slide.id = wantedId;
-            } else {
-              /* Fallback for H4/H5/H6 or other non-slide headings. */
-              const alias = document.createElement('span');
-              alias.id = wantedId;
-              alias.setAttribute('aria-hidden', 'true');
-              alias.style.display = 'block';
-              alias.style.height = '0';
-              alias.style.position = 'relative';
-              alias.style.top = '-24px';
-              target.before(alias);
+            if (owner === target) {
+              /* Kramdown kept the number: the heading itself carries the
+                 wanted id. Move it to the card head so the anchor lands
+                 on the card, not on the heading within it. */
+              if (place) {
+                place.id = wantedId;
+                target.removeAttribute('id');
+                place.removeAttribute('aria-labelledby');
+              }
+              return;
             }
+
+            if (owner && owner === place) return; /* this card already answers for the id */
+
+            if (owner) {
+              /* An earlier element — usually the same heading text in
+                 another lecture — owns this string. Give this link a
+                 private, unique alias so it stops scrolling to the
+                 other lecture's copy. */
+              let candidate = wantedId;
+              let n = 2;
+              while (document.getElementById(candidate)) {
+                candidate = wantedId + '-' + n;
+                n += 1;
+              }
+              (place || target).id = candidate;
+              link.setAttribute('href', '#' + candidate);
+              return;
+            }
+
+            if (place) {
+              place.id = wantedId;
+              return;
+            }
+
+            /* Mid-card target (H4+ or a merged subsection): a zero-height
+               mark 12px above the heading carries the id, the same
+               breathing room the cards carry. */
+            const alias = document.createElement('span');
+            alias.id = wantedId;
+            alias.setAttribute('aria-hidden', 'true');
+            alias.style.display = 'block';
+            alias.style.height = '0';
+            alias.style.position = 'relative';
+            alias.style.top = '-12px';
+            target.before(alias);
           });
         }
 
@@ -2378,12 +2456,35 @@
             const details = hashTarget.closest('details');
             if (details) details.open = true;
 
-            requestAnimationFrame(() => {
-              hashTarget.scrollIntoView({
-                behavior: 'auto',
-                block: 'start'
-              });
+            /* Land once per layout settlement.  A single frame-in scroll
+               is not enough: the course-index script hides the other
+               lectures at DOMContentLoaded, and the load-time MathJax
+               typeset resizes the cards above the target — either can
+               drag the landing point off the card head.  So land again
+               after load and after that typeset finishes.  A reader who
+               starts scrolling on their own takes over: the re-lands
+               stand down. */
+            const readerMoved = { value: false };
+            ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((evt) => {
+              window.addEventListener(evt, () => {
+                readerMoved.value = true;
+              }, { once: true, passive: true });
             });
+
+            const land = () => {
+              hashTarget.scrollIntoView({ behavior: 'auto', block: 'start' });
+            };
+            const reLand = () => {
+              if (!readerMoved.value) land();
+            };
+
+            requestAnimationFrame(land);
+            window.addEventListener('load', () => {
+              requestAnimationFrame(reLand);
+              if (window.MathJax && MathJax.Hub) {
+                MathJax.Hub.Queue(reLand);
+              }
+            }, { once: true });
           }
         }
 
@@ -2596,7 +2697,7 @@
           const headAtTop = cardTop > -HEAD_REACH_PX && cardTop <= EDGE_PX;
           const headScroll =
             Math.min(
-              cardTop + window.scrollY - 24, /* .lecture-slide scroll-margin */
+              cardTop + window.scrollY - 12, /* .lecture-slide scroll-margin */
               document.documentElement.scrollHeight - window.innerHeight
             ) - window.scrollY;
           topButton.disabled = headAtTop || Math.abs(headScroll) <= 4;

@@ -1,0 +1,943 @@
+<!--
+  Interactive figure — how the course's concepts connect.
+
+  A concept map of the seven lectures: each lecture is a spine carrying its
+  concepts, and a line runs from a concept to the concept that builds on it.
+  Included inline with Jekyll's include tag, so it lives in the page's own
+  typography and scrolls with the page: no iframe, no card of its own, no
+  second scrollbar.  Everything is scoped under .mp-figure, and the script
+  finds its own figure through document.currentScript, so the same fragment
+  also serves the standalone page concept_map_interactive.html.
+-->
+<style>
+  .mp-figure {
+    --mp-ink: #111827;
+    --mp-text: #26364a;
+    --mp-muted: #52647a;
+    --mp-rule: #d6dce4;
+    --mp-axis: #9aa5b4;
+    --mp-accent: #2563eb;
+    --mp-surface: #ffffff;
+    --mp-tint: rgba(37, 99, 235, 0.08);
+    --mp-lane-top: 46px;
+    --mp-lane-bottom: 32px;
+    --mp-head: 56px;
+    --mp-row: 44px;
+    --mp-pad: 16px;
+
+    margin: 1.6em 0 1.2em;
+    font-size: 18px;
+    line-height: 1.5;
+    color: var(--mp-text);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  .mp-figure *,
+  .mp-figure *::before,
+  .mp-figure *::after {
+    box-sizing: border-box;
+  }
+
+  /* The map is wider than a phone: it scrolls sideways inside its own
+     box, the way a wide table does, and never widens the page.  It is
+     panned rather than scrolled by a bar, so the bar stays hidden. */
+  .mp-stage {
+    position: relative;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .mp-stage::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mp-stage:focus-visible {
+    outline: 2px solid var(--mp-accent);
+    outline-offset: 2px;
+  }
+
+  .mp-stage.is-scrollable {
+    cursor: grab;
+  }
+
+  .mp-stage.is-panning {
+    cursor: grabbing;
+  }
+
+  .mp-plane {
+    --mp-colw: max(160px, calc(100% / 7));
+
+    position: relative;
+    width: 100%;
+    min-width: 1120px;
+    height: calc(var(--mp-lane-top) + var(--mp-head) + 5 * var(--mp-row) + var(--mp-lane-bottom));
+  }
+
+  .mp-edges {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 700ms ease 250ms;
+  }
+
+  .mp-edges.is-drawn {
+    opacity: 1;
+  }
+
+  .mp-edge,
+  .mp-spine,
+  .mp-flow {
+    fill: none;
+    stroke-width: 1;
+    transition: opacity 180ms ease;
+  }
+
+  .mp-edge {
+    stroke: var(--mp-axis);
+  }
+
+  .mp-spine {
+    stroke: var(--mp-axis);
+    stroke-opacity: 0.8;
+  }
+
+  /* The same line again, in ink, drawn from its source to its target
+     while the concept it belongs to is in focus. */
+  .mp-flow {
+    stroke: var(--mp-accent);
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+
+  .mp-flow.is-on {
+    opacity: 1;
+  }
+
+  .mp-figure.has-focus .mp-edge:not(.is-on),
+  .mp-figure.has-focus .mp-spine:not(.is-on) {
+    opacity: 0.22;
+  }
+
+  .mp-head,
+  .mp-node {
+    position: absolute;
+    left: calc(var(--c) * var(--mp-colw) + var(--mp-pad));
+    margin: 0;
+    border: 0;
+    border-radius: 7px;
+    background: none;
+    font: inherit;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      opacity 180ms ease,
+      color 180ms ease,
+      background-color 180ms ease,
+      scale 100ms ease-out;
+  }
+
+  /* Feedback lands on the press, not on the release. */
+  .mp-head:active,
+  .mp-node:active {
+    scale: 0.97;
+  }
+
+  .mp-head:focus-visible,
+  .mp-node:focus-visible {
+    outline: 2px solid var(--mp-accent);
+    outline-offset: 1px;
+  }
+
+  .mp-head {
+    top: var(--mp-lane-top);
+    width: calc(var(--mp-colw) - var(--mp-pad) - 14px);
+    height: var(--mp-head);
+    padding: 0;
+    color: inherit;
+  }
+
+  .mp-num {
+    display: block;
+    font-size: 0.7em;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--mp-muted);
+  }
+
+  .mp-name {
+    display: block;
+    font-size: 0.92em;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--mp-ink);
+    text-wrap: balance;
+    transition: color 180ms ease;
+  }
+
+  .mp-head:hover .mp-name,
+  .mp-head:focus-visible .mp-name {
+    color: var(--mp-accent);
+  }
+
+  .mp-node {
+    top: calc(var(--mp-lane-top) + var(--mp-head) + var(--r) * var(--mp-row));
+    max-width: calc(var(--mp-colw) - var(--mp-pad) - 14px);
+    height: var(--mp-row);
+    padding: 0 8px 0 0;
+    display: flex;
+    align-items: center;
+    font-size: 0.84em;
+    line-height: 1.2;
+    color: var(--mp-text);
+  }
+
+  /* The dot that the spine and the lines meet at. */
+  .mp-node::before {
+    content: '';
+    flex: none;
+    width: 7px;
+    height: 7px;
+    margin: 0 9px 0 2px;
+    border-radius: 50%;
+    background: var(--mp-ink);
+    transition: background-color 180ms ease;
+  }
+
+  .mp-label {
+    min-width: 0;
+    text-wrap: balance;
+  }
+
+  .mp-node:hover,
+  .mp-node.is-focus {
+    color: var(--mp-accent);
+    background-color: var(--mp-tint);
+  }
+
+  .mp-node.is-focus::before {
+    background: var(--mp-accent);
+  }
+
+  .mp-figure.has-focus .mp-node:not(.is-focus):not(.is-linked) {
+    opacity: 0.3;
+  }
+
+  .mp-figure.has-focus .mp-head:not(.is-linked) {
+    opacity: 0.45;
+  }
+
+  /* The live reading, stated in words under the map. */
+  .mp-state {
+    min-height: 3em;
+    margin: 0.9em 0 0;
+    text-align: left;
+  }
+
+  .mp-figure b {
+    font-weight: 600;
+    color: var(--mp-text);
+  }
+
+  .mp-read {
+    display: block;
+    color: var(--mp-muted);
+  }
+
+  .mp-figure figcaption {
+    margin-top: 0.5em;
+    font-size: 0.9em;
+    color: var(--mp-muted);
+  }
+
+  /* A legend key is a short piece of the line it names. */
+  .mp-key {
+    display: inline-block;
+    width: 16px;
+    height: 0;
+    margin: 0 0.35em 0 1em;
+    border-top: 1px solid var(--mp-axis);
+    vertical-align: middle;
+  }
+
+  .mp-key-spine {
+    width: 0;
+    height: 14px;
+    margin-left: 0;
+    border-top: 0;
+    border-left: 1px solid var(--mp-axis);
+    opacity: 0.8;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .mp-figure {
+      --mp-ink: #f3f4f6;
+      --mp-text: #dbe5f0;
+      --mp-muted: #afbdcc;
+      --mp-rule: #343a43;
+      --mp-axis: #6b7684;
+      --mp-accent: #60a5fa;
+      --mp-surface: #181c22;
+      --mp-tint: rgba(96, 165, 250, 0.14);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mp-edges {
+      transition: opacity 200ms ease;
+    }
+
+    .mp-head:active,
+    .mp-node:active {
+      scale: 1;
+    }
+  }
+</style>
+<figure class="mp-figure">
+  <div class="mp-stage" id="mp-stage" role="region" tabindex="0" aria-label="Concept map of the seven lectures">
+    <div class="mp-plane" id="mp-plane">
+      <svg class="mp-edges" id="mp-edges" aria-hidden="true"></svg>
+
+      <a class="mp-head" href="/adsp-course-2026" style="--c:0"><span class="mp-num">Lecture 1</span><span class="mp-name">Signals and systems</span></a>
+      <a class="mp-node" href="/adsp-course-2026#21-discrete-time-fourier-transform-dtft" data-node="dtft" style="--c:0;--r:0"><span class="mp-label">DTFT &amp; z-transform</span></a>
+      <a class="mp-node" href="/adsp-course-2026#30-characterizing-discrete-time-systems" data-node="lti" style="--c:0;--r:1"><span class="mp-label">LTI systems</span></a>
+      <a class="mp-node" href="/adsp-course-2026#303-the-frequency-response--what-the-filter-does-in-the-frequency-domain" data-node="freqresp" style="--c:0;--r:2"><span class="mp-label">Frequency response</span></a>
+      <a class="mp-node" href="/adsp-course-2026#42-minimum-phase-sequences-and-minimum-phase-filters" data-node="minphase" style="--c:0;--r:3"><span class="mp-label">Minimum phase</span></a>
+
+      <a class="mp-head" href="/adsp-course-2026" style="--c:1"><span class="mp-num">Lecture 2</span><span class="mp-name">Random signals</span></a>
+      <a class="mp-node" href="/adsp-course-2026#24-stationarity" data-node="stationarity" style="--c:1;--r:0"><span class="mp-label">Stationarity</span></a>
+      <a class="mp-node" href="/adsp-course-2026#22-ensemble-averages-first--and-second-order-statistics" data-node="autocorr" style="--c:1;--r:1"><span class="mp-label">Autocorrelation</span></a>
+      <a class="mp-node" href="/adsp-course-2026#25-power-spectral-density-wienerkhinchin-theorem" data-node="psd" style="--c:1;--r:2"><span class="mp-label">PSD</span></a>
+      <a class="mp-node" href="/adsp-course-2026#4-spectral-factorization" data-node="specfact" style="--c:1;--r:3"><span class="mp-label">Spectral factorization</span></a>
+
+      <a class="mp-head" href="/adsp-course-2026" style="--c:2"><span class="mp-num">Lecture 3</span><span class="mp-name">Linear prediction</span></a>
+      <a class="mp-node" href="/adsp-course-2026#12-linear-prediction-as-lmmse-estimation" data-node="linpred" style="--c:2;--r:0"><span class="mp-label">Linear prediction</span></a>
+      <a class="mp-node" href="/adsp-course-2026#23-yule-walker-equations-from-the-ar-model" data-node="yulewalker" style="--c:2;--r:1"><span class="mp-label">Yule–Walker</span></a>
+      <a class="mp-node" href="/adsp-course-2026#8-forwardbackward-prediction-and-lattice-filters" data-node="lattice" style="--c:2;--r:2"><span class="mp-label">Lattice filters</span></a>
+      <a class="mp-node" href="/adsp-course-2026#9-lattice-modeling-and-the-burg-algorithm" data-node="burg" style="--c:2;--r:3"><span class="mp-label">Burg's method</span></a>
+
+      <a class="mp-head" href="/adsp-course-2026" style="--c:3"><span class="mp-num">Lecture 4</span><span class="mp-name">Signal models</span></a>
+      <a class="mp-node" href="/adsp-course-2026#22-three-important-special-cases" data-node="arma" style="--c:3;--r:0"><span class="mp-label">AR · MA · ARMA</span></a>
+      <a class="mp-node" href="/adsp-course-2026#3-model-signatures-acs-autocorrelation-sequence-pacs-partial-autocorrelation-sequence-and-spectrum-power-spectrum" data-node="signature" style="--c:3;--r:1"><span class="mp-label">Model signatures</span></a>
+      <a class="mp-node" href="/adsp-course-2026#57-model-order-selection-for-ar-models" data-node="modelorder" style="--c:3;--r:2"><span class="mp-label">Model order</span></a>
+      <a class="mp-node" href="/adsp-course-2026#71-from-model-parameters-to-psd" data-node="parampsd" style="--c:3;--r:3"><span class="mp-label">Parametric PSD</span></a>
+
+      <a class="mp-head" href="/adsp-course-2026" style="--c:4"><span class="mp-num">Lecture 5</span><span class="mp-name">Spectrum estimation</span></a>
+      <a class="mp-node" href="/adsp-course-2026#21-periodogram-method" data-node="periodogram" style="--c:4;--r:0"><span class="mp-label">Periodogram</span></a>
+      <a class="mp-node" href="/adsp-course-2026#24-welch-method-windowed-and-overlapped-averaging" data-node="welch" style="--c:4;--r:1"><span class="mp-label">Welch method</span></a>
+      <a class="mp-node" href="/adsp-course-2026#31-ar-spectrum-estimation" data-node="arspectrum" style="--c:4;--r:2"><span class="mp-label">AR spectrum</span></a>
+      <a class="mp-node" href="/adsp-course-2026#4-minimum-variance-spectrum-estimation" data-node="minvar" style="--c:4;--r:3"><span class="mp-label">Minimum variance</span></a>
+      <a class="mp-node" href="/adsp-course-2026#6-frequency-estimation-and-subspace-methods" data-node="subspace" style="--c:4;--r:4"><span class="mp-label">Subspace methods</span></a>
+
+      <a class="mp-head" href="/adsp-course-2026" style="--c:5"><span class="mp-num">Lecture 6</span><span class="mp-name">Optimum filtering</span></a>
+      <a class="mp-node" href="/adsp-course-2026#15-orthogonality-principle" data-node="lmmse" style="--c:5;--r:0"><span class="mp-label">LMMSE estimation</span></a>
+      <a class="mp-node" href="/adsp-course-2026#2-fir-wiener-filters" data-node="wiener" style="--c:5;--r:1"><span class="mp-label">Wiener filter</span></a>
+      <a class="mp-node" href="/adsp-course-2026#43-spectral-factorization-design" data-node="causalwiener" style="--c:5;--r:2"><span class="mp-label">Causal Wiener</span></a>
+      <a class="mp-node" href="/adsp-course-2026#6-discrete-kalman-filtering" data-node="kalman" style="--c:5;--r:3"><span class="mp-label">Kalman filter</span></a>
+
+      <a class="mp-head" href="/adsp-course-2026" style="--c:6"><span class="mp-num">Lecture 7</span><span class="mp-name">Adaptive filters</span></a>
+      <a class="mp-node" href="/adsp-course-2026#2-steepest-descent-deterministic-gradient-adaptation" data-node="steepest" style="--c:6;--r:0"><span class="mp-label">Steepest descent</span></a>
+      <a class="mp-node" href="/adsp-course-2026#3-least-mean-square-adaptive-filters" data-node="lms" style="--c:6;--r:1"><span class="mp-label">LMS</span></a>
+      <a class="mp-node" href="/adsp-course-2026#6-recursive-least-squares-adaptive-filters" data-node="rls" style="--c:6;--r:2"><span class="mp-label">RLS</span></a>
+      <a class="mp-node" href="/adsp-course-2026#71-why-tracking-is-different-from-convergence" data-node="tracking" style="--c:6;--r:3"><span class="mp-label">Tracking</span></a>
+    </div>
+  </div>
+
+  <p class="mp-state" id="mp-state" aria-live="polite">Point at a concept to trace what it leads to and what it builds on. Click it to open that part of the lecture.</p>
+
+  <figcaption><span class="mp-key mp-key-spine"></span>the concepts of one lecture<span class="mp-key"></span>a concept leads to what builds on it</figcaption>
+
+  <script>
+    (() => {
+      const script = document.currentScript;
+      const root = script && script.closest('.mp-figure');
+      if (!root || root.dataset.mpReady) return;
+      root.dataset.mpReady = 'true';
+
+      const $ = (id) => root.querySelector('#' + id);
+      const stage = $('mp-stage');
+      const plane = $('mp-plane');
+      const svg = $('mp-edges');
+      const stateEl = $('mp-state');
+      const hint = stateEl.innerHTML;
+      const heads = Array.from(root.querySelectorAll('.mp-head'));
+      const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+      /* ------------------------------------------------------------------
+         The map: what each concept is, and what it connects to.
+         ------------------------------------------------------------------ */
+
+      const ABOUT = {
+        dtft: ['§2.1', 'A signal is a sum of complex exponentials; the z-transform is the DTFT on the complex plane.'],
+        lti: ['§3.0', 'A system is completely described by its impulse response, and acts on a signal by convolution.'],
+        freqresp: ['§3.0.3', 'What a filter does to each frequency: the DTFT of its impulse response.'],
+        minphase: ['§4.2', 'All zeros inside the unit circle: the causal, stable factor of a magnitude response.'],
+        stationarity: ['§2.4', 'Statistics that do not change with time let one record stand for the whole process.'],
+        autocorr: ['§2.2', 'How alike a signal is to a delayed copy of itself: the second-order statistic.'],
+        psd: ['§2.5', 'Power spectral density: the spectrum of a random signal, and the DTFT of its autocorrelation.'],
+        specfact: ['§4', 'Splitting a power spectrum into a minimum-phase factor and its mirror image.'],
+        linpred: ['§1.2', 'Estimating the next sample from the past; what is left over is the prediction error.'],
+        yulewalker: ['§2.3', 'The normal equations that tie the predictor coefficients to the autocorrelation.'],
+        lattice: ['§8', 'A stage-by-stage structure built from reflection coefficients, stable by construction.'],
+        burg: ['§9', 'Estimating reflection coefficients from forward and backward errors, without the autocorrelation.'],
+        arma: ['§2.2', 'Rational models: white noise through a filter with a few poles and zeros.'],
+        signature: ['§3', 'How each model family shows up in the autocorrelation and in the spectrum.'],
+        modelorder: ['§5.7', 'Too low blurs the spectrum and too high fits the noise: choosing the model order.'],
+        parampsd: ['§7.1', 'A spectrum computed from a handful of model parameters instead of from the data directly.'],
+        periodogram: ['§2.1', 'The squared magnitude of the DFT of one finite record: the raw spectrum estimate.'],
+        welch: ['§2.4', 'Averaging the periodograms of overlapping, windowed segments to reduce the variance.'],
+        arspectrum: ['§3.1', 'Fitting an all-pole model and plotting its spectrum: sharp peaks from short data.'],
+        minvar: ['§4', 'A filter bank that passes each frequency with the least output power from all the others.'],
+        subspace: ['§6', 'Splitting signal and noise subspaces to estimate the frequencies of sinusoids (MUSIC, ESPRIT).'],
+        lmmse: ['§1.5', 'The best linear estimator in mean-square error, and the orthogonality principle behind it.'],
+        wiener: ['§2', 'The optimum linear filter: it keeps what is signal and suppresses what is noise.'],
+        causalwiener: ['§4.3', 'The optimum filter that uses only the past, designed by spectral factorization.'],
+        kalman: ['§6', 'The Wiener filter in state-space form: predict with the model, correct with the innovation.'],
+        steepest: ['§2', 'Walking down the mean-square-error surface along its gradient, when the statistics are known.'],
+        lms: ['§3', 'Steepest descent with the gradient estimated from one sample at a time.'],
+        rls: ['§6', 'Minimizing the weighted least-squares error recursively, one sample at a time.'],
+        tracking: ['§7.1', 'Following a filter that keeps changing, as opposed to converging to a fixed one.']
+      };
+
+      /* A concept, then the concept that builds on it.  A link that skips
+         a lecture is routed over the top or under the bottom of the map. */
+      const LINKS = [
+        ['dtft', 'psd'],
+        ['minphase', 'specfact'],
+        ['stationarity', 'linpred'],
+        ['autocorr', 'yulewalker'],
+        ['linpred', 'arma'],
+        ['yulewalker', 'signature'],
+        ['arma', 'arspectrum'],
+        ['modelorder', 'arspectrum'],
+        ['minvar', 'lmmse'],
+        ['wiener', 'steepest'],
+        ['wiener', 'lms'],
+        ['kalman', 'rls'],
+        ['freqresp', 'wiener', 'top'],
+        ['psd', 'wiener', 'top'],
+        ['psd', 'periodogram', 'top'],
+        ['specfact', 'causalwiener', 'bottom'],
+        ['lattice', 'rls', 'bottom']
+      ];
+
+      const column = (el) => Number(el.style.getPropertyValue('--c'));
+      const nodes = Array.from(root.querySelectorAll('.mp-node')).map((el) => {
+        const key = el.dataset.node;
+        return {
+          el,
+          key,
+          c: column(el),
+          r: Number(el.style.getPropertyValue('--r')),
+          name: el.textContent.trim(),
+          sec: ABOUT[key][0],
+          about: ABOUT[key][1],
+          leads: [],
+          builds: []
+        };
+      });
+      const byKey = new Map(nodes.map((n) => [n.key, n]));
+
+      /* ------------------------------------------------------------------
+         The lines.  Each one is drawn twice: a quiet hairline, and the
+         same path in ink that runs from source to target on focus.
+         ------------------------------------------------------------------ */
+
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+      const make = (cls) => {
+        const path = document.createElementNS(SVG_NS, 'path');
+        path.setAttribute('class', cls);
+        svg.appendChild(path);
+        return path;
+      };
+      const spines = heads.map(() => make('mp-spine'));
+      const edges = LINKS.map(([from, to, lane]) => {
+        const a = byKey.get(from);
+        const b = byKey.get(to);
+        a.leads.push(b);
+        b.builds.push(a);
+        const far = b.c - a.c > 1;
+        const flow = make('mp-flow');
+        if (far) flow.setAttribute('pathLength', '1');
+        return { a, b, far, lane: far ? lane : null, level: 0, base: make('mp-edge'), flow };
+      });
+
+      /* Arcs in one lane share a height when their spans are nested or
+         apart; overlapping spans are stacked, outermost first. */
+      const span = (e) => [e.a.c, e.b.c];
+      const apart = (p, q) => p[1] < q[0] || q[1] < p[0];
+      const inside = (p, q) => (p[0] < q[0] && q[1] <= p[1]) || (q[0] < p[0] && p[1] <= q[1]) || (p[0] === q[0] && p[1] !== q[1]);
+      for (const lane of ['top', 'bottom']) {
+        const levels = [];
+        for (const e of edges) {
+          if (e.lane !== lane) continue;
+          let level = levels.findIndex((row) => row.every((o) => apart(span(o), span(e)) || inside(span(o), span(e))));
+          if (level < 0) {
+            level = levels.length;
+            levels.push([]);
+          }
+          levels[level].push(e);
+          e.level = level + 1;
+        }
+      }
+
+      const px = (v) => Math.round(v * 10) / 10;
+
+      /* A polyline with rounded corners, as an SVG path. */
+      function rounded(points, radius) {
+        let d = 'M' + px(points[0][0]) + ' ' + px(points[0][1]);
+        for (let i = 1; i < points.length - 1; i++) {
+          const [ax, ay] = points[i - 1];
+          const [cx, cy] = points[i];
+          const [bx, by] = points[i + 1];
+          const l1 = Math.hypot(cx - ax, cy - ay) || 1;
+          const l2 = Math.hypot(bx - cx, by - cy) || 1;
+          const r = Math.min(radius, l1 / 2, l2 / 2);
+          d += 'L' + px(cx - ((cx - ax) / l1) * r) + ' ' + px(cy - ((cy - ay) / l1) * r) +
+            'Q' + px(cx) + ' ' + px(cy) + ' ' + px(cx + ((bx - cx) / l2) * r) + ' ' + px(cy + ((by - cy) / l2) * r);
+        }
+        const end = points[points.length - 1];
+        return d + 'L' + px(end[0]) + ' ' + px(end[1]);
+      }
+
+      /* Measure the laid-out labels and draw every line to them. */
+      function layout() {
+        const w = plane.offsetWidth;
+        const h = plane.offsetHeight;
+        if (!w || !h) return;
+        const colW = w / heads.length;
+        svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+
+        for (const n of nodes) {
+          n.y = n.el.offsetTop + n.el.offsetHeight / 2;
+          n.dot = n.el.offsetLeft + 5.5;
+          n.out = n.el.offsetLeft + n.el.offsetWidth - 2;
+        }
+
+        heads.forEach((head, c) => {
+          const own = nodes.filter((n) => n.c === c);
+          const top = head.offsetTop + head.offsetHeight - 4;
+          spines[c].setAttribute('d', 'M' + px(own[0].dot) + ' ' + px(top) + 'V' + px(own[own.length - 1].y));
+        });
+
+        for (const e of edges) {
+          const x0 = e.a.out + 4;
+          const y0 = e.a.y;
+          const x1 = e.b.dot - 6.5;
+          const y1 = e.b.y;
+          let d;
+          if (!e.far) {
+            /* Next lecture: one smooth curve across the gap. */
+            const k = (x1 - x0) * 0.5;
+            d = 'M' + px(x0) + ' ' + px(y0) + 'C' + px(x0 + k) + ' ' + px(y0) + ' ' + px(x1 - k) + ' ' + px(y1) + ' ' + px(x1) + ' ' + px(y1);
+          } else {
+            /* A later lecture: up into a lane above the map (or down
+               into one below it), along, and back in beside the target. */
+            const up = e.lane === 'top';
+            const yl = up ? 8 + (e.level - 1) * 11 : h - 8 - (e.level - 1) * 11;
+            const xs = Math.max(e.a.out + 12, (e.a.c + 1) * colW - 20 + (e.level - 1) * 7);
+            const xt = e.b.c * colW + 8 - (e.level - 1) * 7;
+            d = rounded([[x0, y0], [xs, y0], [xs, yl], [xt, yl], [xt, y1], [x1, y1]], 9);
+          }
+          e.base.setAttribute('d', d);
+          e.flow.setAttribute('d', d);
+        }
+
+        stage.classList.toggle('is-scrollable', limit() > 1);
+        coast = bounce = null;
+        show(stage.scrollLeft);
+      }
+
+      /* ------------------------------------------------------------------
+         Motion: critically damped springs, so every value moves from
+         where it is, keeps its velocity, and can be re-targeted at any
+         moment.
+         ------------------------------------------------------------------ */
+
+      function spring(s, target, dt, response) {
+        const w = (2 * Math.PI) / response;
+        const c1 = s.x - target;
+        const c2 = s.v + w * c1;
+        const e = Math.exp(-w * dt);
+        s.x = target + (c1 + c2 * dt) * e;
+        s.v = (c2 - w * (c1 + c2 * dt)) * e;
+      }
+
+      const flow = { x: 1, v: 0 };                 /* how far the inked lines have run */
+      const rise = nodes.map(() => ({ x: 1, v: 0 }));   /* the entrance, per node */
+      let entering = false;
+      let entranceClock = 0;
+      let coast = null;      /* { pos, v }: momentum after a release */
+      let bounce = null;     /* { x, v, edge }: springing back from an end */
+      let view = 0;          /* the scroll position on screen, ends included */
+      let frameId = 0;
+      let lastFrame = 0;
+
+      /* How far the map can scroll, from its own width.  The plane is
+         shifted past the end for a moment when a drag runs over it, and
+         that shift must not count as room to scroll into. */
+      const limit = () => plane.offsetWidth - stage.clientWidth;
+
+      function show(pos) {
+        const max = limit();
+        const left = Math.min(max, Math.max(0, pos));
+        if (Math.abs(stage.scrollLeft - left) > 0.5) stage.scrollLeft = left;
+        const off = pos - left;
+        plane.style.translate = off ? px(off) + 'px 0' : '';
+        view = pos;
+      }
+
+      function frame(now) {
+        const dt = Math.min(0.05, Math.max(0, (now - lastFrame) / 1000));
+        lastFrame = now;
+        let busy = false;
+
+        if (flow.x !== 1 || flow.v !== 0) {
+          spring(flow, 1, dt, 0.5);
+          if (Math.abs(1 - flow.x) < 0.002 && Math.abs(flow.v) < 0.01) {
+            flow.x = 1;
+            flow.v = 0;
+          }
+          const offset = (1 - flow.x).toFixed(4);
+          for (const e of edges) if (e.flow.classList.contains('is-on')) e.flow.style.strokeDashoffset = offset;
+          busy = busy || flow.x !== 1;
+        }
+
+        if (entering) {
+          entranceClock += dt;
+          let waiting = false;
+          nodes.forEach((n, i) => {
+            const s = rise[i];
+            if (entranceClock < n.c * 0.045 + n.r * 0.02) {
+              waiting = true;
+              return;
+            }
+            spring(s, 0, dt, 0.5);
+            if (Math.abs(s.x) < 0.002 && Math.abs(s.v) < 0.01) {
+              s.x = 0;
+              s.v = 0;
+              n.el.style.translate = '';
+              n.el.style.opacity = '';
+            } else {
+              n.el.style.translate = '0 ' + px(14 * s.x) + 'px';
+              n.el.style.opacity = (1 - s.x).toFixed(3);
+              waiting = true;
+            }
+          });
+          entering = waiting;
+          busy = busy || waiting;
+        }
+
+        if (coast) {
+          /* Momentum: the position keeps the release velocity and
+             decays the way a scroll does. */
+          coast.pos += coast.v * dt;
+          coast.v *= Math.pow(0.998, dt * 1000);
+          const max = limit();
+          if (coast.pos < 0 || coast.pos > max) {
+            const edge = coast.pos < 0 ? 0 : max;
+            bounce = { x: coast.pos - edge, v: coast.v, edge };
+            coast = null;
+          } else if (Math.abs(coast.v) < 40) {
+            coast = null;
+          }
+          show(bounce ? bounce.edge + bounce.x : coast.pos);
+          busy = true;
+        } else if (bounce) {
+          spring(bounce, 0, dt, 0.4);
+          if (Math.abs(bounce.x) < 0.3 && Math.abs(bounce.v) < 4) {
+            const edge = bounce.edge;
+            bounce = null;
+            show(edge);
+          } else {
+            show(bounce.edge + bounce.x);
+            busy = true;
+          }
+        }
+
+        if (busy) {
+          frameId = requestAnimationFrame(frame);
+        } else {
+          frameId = 0;
+        }
+      }
+
+      function wake() {
+        if (frameId) return;
+        lastFrame = performance.now();
+        frameId = requestAnimationFrame(frame);
+      }
+
+      /* ------------------------------------------------------------------
+         Focus: one concept, everything it touches, and nothing else.
+         ------------------------------------------------------------------ */
+
+      let current = null;
+      let touch = false;     /* the last press came from a finger */
+
+      function describe(n) {
+        const names = (list) => list.map((m) => m.name).join(', ');
+        const parts = [];
+        if (n.builds.length) parts.push('builds on ' + names(n.builds));
+        if (n.leads.length) parts.push('leads to ' + names(n.leads));
+        parts.push((touch ? 'tap again to open ' : 'opens ') + 'Lecture ' + (n.c + 1) + ', ' + n.sec);
+        return '<b>' + n.name + '</b> — ' + n.about + '<span class="mp-read">' + parts.join(' · ') + '</span>';
+      }
+
+      function focusOn(node) {
+        if (node === current) return;
+        current = node;
+        const near = new Set();
+        if (node) {
+          near.add(node);
+          node.leads.forEach((n) => near.add(n));
+          node.builds.forEach((n) => near.add(n));
+        }
+        const columns = new Set(Array.from(near).map((n) => n.c));
+        root.classList.toggle('has-focus', Boolean(node));
+        for (const n of nodes) {
+          n.el.classList.toggle('is-focus', n === node);
+          n.el.classList.toggle('is-linked', near.has(n) && n !== node);
+        }
+        heads.forEach((head, c) => head.classList.toggle('is-linked', columns.has(c)));
+        spines.forEach((spine, c) => spine.classList.toggle('is-on', columns.has(c)));
+        for (const e of edges) {
+          const on = Boolean(node) && (e.a === node || e.b === node);
+          e.base.classList.toggle('is-on', on);
+          e.flow.classList.toggle('is-on', on);
+          if (on) e.flow.style.strokeDashoffset = calm.matches ? '0' : '1';
+        }
+        if (node && !calm.matches) {
+          /* The inked lines start from the concept and run outward. */
+          flow.x = 0;
+          flow.v = 0;
+          wake();
+        }
+        stateEl.innerHTML = node ? describe(node) : hint;
+      }
+
+      /* ------------------------------------------------------------------
+         Opening a lecture at the part a concept lives in.
+         ------------------------------------------------------------------ */
+
+      function open(c, id) {
+        /* The lectures come after the map in the page, so they are
+           looked up when one is opened, not when the map is set up.
+           On the standalone page there are none: the link's own href
+           takes the reader to the course index with the same hash. */
+        const details = document.querySelectorAll('.lecture-toggle')[c];
+        if (!details) return;
+        const target = id ? document.getElementById(id) : null;
+        const inside = Boolean(target) && details.contains(target);
+        const card = inside ? target.closest('.lecture-slide') : null;
+        const place = !inside ? details.querySelector('summary') : card && card.firstElementChild === target ? card : target;
+        const land = () => {
+          place.scrollIntoView({ block: 'start', behavior: 'auto' });
+          if (!inside) return;
+          history.pushState(null, '', '#' + id);
+          place.setAttribute('tabindex', '-1');
+          place.focus({ preventScroll: true });
+        };
+        if (details.open) {
+          land();
+        } else {
+          /* The index hides itself when the lecture opens; land after
+             that, not before. */
+          details.addEventListener('toggle', land, { once: true });
+          details.open = true;
+        }
+      }
+
+      for (const n of nodes) {
+        let armed = false;
+        n.el.addEventListener('pointerenter', (e) => {
+          if (e.pointerType !== 'touch') focusOn(n);
+        });
+        n.el.addEventListener('pointerleave', (e) => {
+          if (e.pointerType !== 'touch' && current === n && document.activeElement !== n.el) focusOn(null);
+        });
+        n.el.addEventListener('focus', () => focusOn(n));
+        n.el.addEventListener('blur', () => {
+          if (current === n) focusOn(null);
+        });
+        n.el.addEventListener('pointerdown', (e) => {
+          touch = e.pointerType === 'touch';
+          /* A finger has no hover: the first tap shows the links, the
+             second opens the lecture. */
+          armed = touch && current !== n;
+        });
+        n.el.addEventListener('keydown', () => {
+          touch = false;
+        });
+        n.el.addEventListener('click', (e) => {
+          if (!document.querySelector('.lecture-toggle')) return;   /* standalone page: the link's own href does the work */
+          e.preventDefault();
+          if (armed) {
+            armed = false;
+            focusOn(n);
+            return;
+          }
+          open(n.c, n.el.getAttribute('href').split('#')[1]);
+        });
+      }
+
+      heads.forEach((head, c) => {
+        head.addEventListener('pointerenter', (e) => {
+          if (e.pointerType !== 'touch') focusOn(null);
+        });
+        head.addEventListener('click', (e) => {
+          if (!document.querySelector('.lecture-toggle')) return;
+          e.preventDefault();
+          open(c, '');
+        });
+      });
+
+      stage.addEventListener('pointerdown', (e) => {
+        if (e.target === stage || e.target === plane || e.target === svg) focusOn(null);
+      });
+
+      /* ------------------------------------------------------------------
+         Panning with a mouse: the map stays under the pointer, keeps the
+         pointer's velocity when it is let go, and resists at the ends.
+         (Touch and trackpads scroll the box natively.)
+         ------------------------------------------------------------------ */
+
+      const rubber = (over, dim) => (over * dim * 0.55) / (dim + 0.55 * Math.abs(over));
+
+      function velocity(samples, now) {
+        while (samples.length && now - samples[0][1] > 120) samples.shift();
+        if (samples.length < 2 || now - samples[samples.length - 1][1] > 60) return 0;
+        const first = samples[0];
+        const last = samples[samples.length - 1];
+        return ((last[0] - first[0]) / (last[1] - first[1])) * 1000;
+      }
+
+      let pan = null;
+      let swallow = false;
+
+      stage.addEventListener('dragstart', (e) => e.preventDefault());
+
+      stage.addEventListener('pointerdown', (e) => {
+        swallow = false;
+        if (e.pointerType !== 'mouse' || e.button !== 0 || limit() <= 0) return;
+        coast = bounce = null;
+        show(view);
+        pan = { id: e.pointerId, x: e.clientX, start: view, raw: view, moved: false, samples: [[e.clientX, e.timeStamp]] };
+      });
+
+      stage.addEventListener('pointermove', (e) => {
+        if (!pan || e.pointerId !== pan.id) return;
+        const dx = e.clientX - pan.x;
+        if (!pan.moved) {
+          if (Math.abs(dx) < 6) return;   /* a click, not a drag */
+          pan.moved = true;
+          stage.setPointerCapture(e.pointerId);
+          stage.classList.add('is-panning');
+        }
+        pan.raw = pan.start - dx;
+        pan.samples.push([e.clientX, e.timeStamp]);
+        const max = limit();
+        const left = Math.min(max, Math.max(0, pan.raw));
+        show(left + rubber(pan.raw - left, stage.clientWidth));
+      });
+
+      const release = (e) => {
+        if (!pan || e.pointerId !== pan.id) return;
+        const p = pan;
+        pan = null;
+        if (!p.moved) return;
+        if (stage.hasPointerCapture(e.pointerId)) stage.releasePointerCapture(e.pointerId);
+        stage.classList.remove('is-panning');
+        swallow = true;   /* the drag must not end in a click */
+        const v = velocity(p.samples, e.timeStamp);
+        const max = limit();
+        const left = Math.min(max, Math.max(0, p.raw));
+        if (p.raw !== left) {
+          const over = p.raw - left;
+          const dim = stage.clientWidth;
+          const slope = (dim * dim * 0.55) / Math.pow(dim + 0.55 * Math.abs(over), 2);
+          bounce = { x: rubber(over, dim), v: -v * slope, edge: left };
+          wake();
+        } else if (Math.abs(v) > 60) {
+          coast = { pos: left, v: -v };
+          wake();
+        }
+      };
+      stage.addEventListener('pointerup', release);
+      stage.addEventListener('pointercancel', release);
+
+      window.addEventListener('click', (e) => {
+        if (!swallow) return;
+        swallow = false;
+        e.preventDefault();
+        e.stopPropagation();
+      }, true);
+
+      /* ------------------------------------------------------------------
+         Start.
+         ------------------------------------------------------------------ */
+
+      if ('ResizeObserver' in window) {
+        const resized = new ResizeObserver(layout);
+        resized.observe(plane);
+        resized.observe(stage);
+      } else {
+        window.addEventListener('resize', layout);
+      }
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
+
+      if (calm.matches) {
+        svg.classList.add('is-drawn');
+      } else {
+        /* The concepts rise into place, lecture by lecture, the first
+           time the map comes into view. */
+        for (const n of nodes) n.el.style.opacity = '0';
+        let begun = false;
+        const begin = () => {
+          if (begun) return;
+          begun = true;
+          entering = true;
+          entranceClock = 0;
+          svg.classList.add('is-drawn');
+          wake();
+        };
+        if ('IntersectionObserver' in window) {
+          const seen = new IntersectionObserver((entries) => {
+            if (!entries[0].isIntersecting) return;
+            seen.disconnect();
+            begin();
+          }, { threshold: 0.2 });
+          seen.observe(root);
+        }
+        window.setTimeout(begin, 2500);
+      }
+
+      /* Coming back to the map from a lecture, it starts clean: the
+         concept that was opened has already done its job. */
+      if ('IntersectionObserver' in window) {
+        let wasVisible = true;
+        new IntersectionObserver((entries) => {
+          const visible = entries[0].isIntersecting;
+          if (visible && !wasVisible) focusOn(null);
+          wasVisible = visible;
+        }, { threshold: 0.1 }).observe(root);
+      }
+
+      layout();
+    })();
+  </script>
+</figure>

@@ -400,6 +400,10 @@ This course develops the statistical and adaptive signal-processing methods that
 
 </div>
 
+**How the ideas connect.** Each lecture's concepts sit on one spine, and a line runs from a concept to the concept that builds on it — sometimes in the next lecture, sometimes several lectures later. Point at a concept to trace its links; click it to open that part of the lecture.
+
+{% include figures/concept-map.html %}
+
 </section>
 
 <details class="lecture-toggle" markdown="1">
@@ -501,5 +505,17 @@ This course develops the statistical and adaptive signal-processing methods that
         showOnly(openLecture);
       });
     });
+
+    /* A deep link opens its lecture while the page is still parsing:
+       the layout's hash support sets details.open before this script's
+       listeners exist, and the toggle event it fires is already past
+       by the time they are attached.  Sync the state once here, so a
+       refreshed deep link still hides the rest of the index exactly
+       like a click does.  With no lecture open this unhides everything
+       — the plain-load state — and changes nothing. */
+    const initiallyOpen = lectureToggles.find(function (lecture) {
+      return lecture.open;
+    });
+    showOnly(initiallyOpen);
   });
 </script>

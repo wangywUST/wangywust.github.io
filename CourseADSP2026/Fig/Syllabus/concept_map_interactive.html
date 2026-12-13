@@ -1,0 +1,65 @@
+---
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the course's concepts connect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  body {
+    margin: 0;
+    padding: 36px 20px 56px;
+    background: #ffffff;
+    color: #000000;
+    font-family: 'Crimson Pro', Georgia, 'Times New Roman', Times, serif;
+    font-size: 22px;
+    line-height: 1.7;
+  }
+
+  main {
+    max-width: 1240px;
+    margin: 0 auto;
+  }
+
+  h1 {
+    margin: 0 0 0.5em;
+    font-size: 1.8rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  p {
+    margin: 0 0 1.2em;
+    text-align: justify;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    body {
+      background: #111418;
+      color: #e5e7eb;
+    }
+  }
+</style>
+</head>
+<body>
+<!--
+  Standalone copy of the concept map that the syllabus embeds inline.  The
+  figure itself lives in _includes/figures/concept-map.html; this page only
+  gives it the page's typeface and a short introduction, so the two can never
+  drift apart.  On this page a concept is a plain link to the part of the
+  lecture it names, in the course index.
+-->
+<main>
+  <h1>How the course's concepts connect</h1>
+  <p>Each lecture's concepts sit on one spine, and a line runs from a concept to the concept that builds on it. Point at a concept to trace its links; click it to open that part of the lecture.</p>
+
+  {% include figures/concept-map.html %}
+
+  <p>The lines that leave the top and bottom of the map are the ideas that pay off several lectures later: the frequency response of Chapter 1 and the power spectral density of Chapter 2 are what the Wiener filter of Chapter 6 is made of, and the lattice of Chapter 3 returns in the RLS filter of Chapter 7.</p>
+</main>
+</body>
+</html>
