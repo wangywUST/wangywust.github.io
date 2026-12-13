@@ -179,8 +179,17 @@
     padding: 0 0.45em;
   }
 
+  .ac-panels {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0 2.4em;
+    align-items: start;
+    margin-top: 1.3em;
+  }
+
   .ac-panel {
-    margin: 1.3em 0 0;
+    margin: 0;
+    min-width: 0;
   }
 
   .ac-panel figcaption {
@@ -191,8 +200,17 @@
 
   .ac-panel canvas {
     display: block;
-    width: 100%;
     height: var(--ac-plot-h);
+  }
+
+  #ac-phasor {
+    width: var(--ac-plot-h);
+    max-width: 100%;
+    margin: 0 auto;
+  }
+
+  #ac-wave {
+    width: 100%;
   }
 
   @media (prefers-color-scheme: dark) {
@@ -221,6 +239,11 @@
     .ac-figure {
       --ac-plot-h: 220px;
     }
+
+    .ac-panels {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.3em;
+    }
   }
 </style>
 <figure class="ac-figure">
@@ -240,10 +263,16 @@
     <i>f</i> = <b id="ac-f">1.0</b> Hz, so the signal completes <b id="ac-f2">1.0</b> cycles every second<span class="ac-dot">·</span>one cycle lasts <i>T</i> = 1/<i>f</i> = <b id="ac-T">1.000</b> s
   </p>
 
-  <figure class="ac-panel">
-    <figcaption><i>x</i><sub>a</sub>(<i>t</i>) = cos(2π<i>ft</i>)<span class="ac-dot">·</span><i>t</i> = <b id="ac-t">0.00</b> s<span class="ac-dot">·</span>elapsed = <i>ft</i> = <b id="ac-cyc">0.00</b> cycles</figcaption>
-    <canvas id="ac-wave" role="img" aria-label="Cosine wave x(t) = cos(2 pi f t) over a two-second window, with a dot marking the current time and a bracket under the plot marking one cycle"></canvas>
-  </figure>
+  <div class="ac-panels">
+    <figure class="ac-panel">
+      <figcaption><i>θ</i> = 2π<i>ft</i> = <b id="ac-theta">0.00π</b> rad<span class="ac-dot">·</span>one turn = 2π</figcaption>
+      <canvas id="ac-phasor" role="img" aria-label="Unit circle with a point turning through 2 pi f t radians, one full turn per cycle"></canvas>
+    </figure>
+    <figure class="ac-panel">
+      <figcaption><i>x</i><sub>a</sub>(<i>t</i>) = sin(2π<i>ft</i>)<span class="ac-dot">·</span><i>t</i> = <b id="ac-t">0.00</b> s<span class="ac-dot">·</span>elapsed = <i>ft</i> = <b id="ac-cyc">0.00</b> cycles</figcaption>
+      <canvas id="ac-wave" role="img" aria-label="Sine wave x(t) = sin(2 pi f t) over a four-second window, with a dot marking the current time and a bracket under the plot marking one cycle"></canvas>
+    </figure>
+  </div>
 
   <script>
     (() => {
@@ -257,10 +286,14 @@
       const playBtn = $('ac-play');
       const stepBtn = $('ac-step');
       const resetBtn = $('ac-reset');
+      const phasor = $('ac-phasor');
       const wave = $('ac-wave');
 
-      const WINDOW = 2;    /* seconds shown in the plot */
+      const WINDOW = 4;    /* seconds shown in the plot */
       const STEP_S = 0.1;  /* one step forward while stepping */
+      const RATE = 0.5;    /* slow motion: sim seconds per real second */
+      const M_TOP = 18;    /* plot margins shared with drawPhasor, so the */
+      const M_BOT = 52;    /* two panels keep one vertical scale and zero line */
 
       let t = 0;
       let playing = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -339,25 +372,76 @@
         ctx.fillText(str, x, y);
       }
 
+      /* The circle on the left: the same clock read as an angle.  The
+         point turns through 2 pi radians per cycle, so one turn of the
+         circle is exactly one cycle of the wave. */
+      function drawPhasor(pal, theta) {
+        const p = prepare(phasor);
+        if (!p) return;
+        const { ctx, w, h } = p;
+        /* Same vertical scale and zero line as the wave panel, so the
+           point's height reads as the wave's value at this instant. */
+        const ph = h - M_TOP - M_BOT;
+        const cx = w / 2;
+        const cy = M_TOP + ph / 2;
+        const r = ph / 2;
+
+        /* Axes and the unit circle: hairlines, like the page's rules. */
+        stroke(ctx, cx - r - 18, cy, cx + r + 18, cy, pal.axis, 1);
+        stroke(ctx, cx, cy - r - 18, cx, cy + r + 18, pal.axis, 1);
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, 2 * Math.PI);
+        ctx.lineWidth = 1.25;
+        ctx.strokeStyle = pal.axis;
+        ctx.stroke();
+
+        /* The quarter turns, so a full turn reads as 2 pi. */
+        label(ctx, pal, '0', cx + r + 9, cy - 9, 13, pal.muted, 'left', false);
+        label(ctx, pal, 'π/2', cx, cy - r - 6, 13, pal.muted, 'center', false);
+        label(ctx, pal, 'π', cx - r - 9, cy - 9, 13, pal.muted, 'right', false);
+        label(ctx, pal, '3π/2', cx, cy + r + 19, 13, pal.muted, 'center', false);
+
+        /* The angle swept within the current turn. */
+        const frac = ((theta % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+        if (frac > 1e-6) {
+          ctx.beginPath();
+          ctx.arc(cx, cy, r * 0.3, 0, -frac, true);
+          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = pal.accent;
+          ctx.stroke();
+        }
+
+        /* The turning point and its radius. */
+        const px = cx + r * Math.cos(theta);
+        const py = cy - r * Math.sin(theta);
+        stroke(ctx, cx, cy, px, py, pal.accent, 2);
+        ctx.beginPath();
+        ctx.arc(px, py, 5, 0, 2 * Math.PI);
+        ctx.fillStyle = pal.mark;
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(cx, cy, 2, 0, 2 * Math.PI);
+        ctx.fillStyle = pal.accent;
+        ctx.fill();
+      }
+
       function drawWave(pal, f) {
         const p = prepare(wave);
         if (!p) return;
         const { ctx, w, h } = p;
         const L = 48;
         const R = 20;
-        const T = 18;
-        const B = 52;
         const pw = w - L - R;
-        const ph = h - T - B;
+        const ph = h - M_TOP - M_BOT;
         if (pw <= 0 || ph <= 0) return;
 
         const xAt = (tt) => L + (tt / WINDOW) * pw;
-        const yAt = (v) => T + (ph * (1 - v)) / 2;
-        const value = (tt) => Math.cos(2 * Math.PI * f * tt);
+        const yAt = (v) => M_TOP + (ph * (1 - v)) / 2;
+        const value = (tt) => Math.sin(2 * Math.PI * f * tt);
 
         /* Axes and amplitude ticks: hairlines, like the page's rules. */
         stroke(ctx, L, yAt(0), L + pw, yAt(0), pal.ink, 1);
-        stroke(ctx, L, T, L, T + ph, pal.ink, 1);
+        stroke(ctx, L, M_TOP, L, M_TOP + ph, pal.ink, 1);
 
         for (const v of [1, 0, -1]) {
           stroke(ctx, L - 5, yAt(v), L, yAt(v), pal.ink, 1);
@@ -401,7 +485,7 @@
         /* One-cycle bracket under the plot: from t = 0 to t = T = 1/f. */
         const x0 = xAt(0);
         const x1 = xAt(Math.min(1 / f, WINDOW));
-        const yb = T + ph + 20;
+        const yb = M_TOP + ph + 20;
         ctx.beginPath();
         ctx.moveTo(x0, yb - 5);
         ctx.lineTo(x0, yb);
@@ -433,7 +517,9 @@
         $('ac-T').textContent = num(1 / f, 3);
         $('ac-t').textContent = num(t, 2);
         $('ac-cyc').textContent = num(f * t, 2);
+        $('ac-theta').textContent = num(2 * f * t, 2) + 'π';
 
+        drawPhasor(pal, 2 * Math.PI * f * t);
         drawWave(pal, f);
       }
 
@@ -463,18 +549,28 @@
 
       function tick(now) {
         if (playing && onScreen) {
-          /* Real time, clamped so a background tab does not jump. */
-          t = (t + Math.min(0.1, (now - last) / 1000)) % WINDOW;
+          /* Wall-clock advance.  The floor keeps the first frame (whose
+             rAF stamp can predate the click) from running time backwards;
+             the ceiling keeps a throttled or restored tab from jumping. */
+          const dt = Math.max(0, Math.min(0.5, (now - last) / 1000));
+          t = (t + RATE * dt) % WINDOW;
           last = now;
           render();
         }
         requestAnimationFrame(tick);
       }
 
+      /* Re-anchor the clock when the page comes back, so resuming does
+         not fast-forward through the whole window. */
+      document.addEventListener('visibilitychange', () => {
+        last = performance.now();
+      });
+
       /* Redraw whenever the figure gets its size (opening a lecture,
          resizing the window) or the page changes theme. */
       if ('ResizeObserver' in window) {
         const observer = new ResizeObserver(render);
+        observer.observe(phasor);
         observer.observe(wave);
       } else {
         window.addEventListener('resize', render);

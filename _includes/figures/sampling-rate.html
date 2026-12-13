@@ -179,8 +179,17 @@
     padding: 0 0.45em;
   }
 
+  .sr-panels {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0 2.4em;
+    align-items: start;
+    margin-top: 1.3em;
+  }
+
   .sr-panel {
-    margin: 1.3em 0 0;
+    margin: 0;
+    min-width: 0;
   }
 
   .sr-panel figcaption {
@@ -191,8 +200,17 @@
 
   .sr-panel canvas {
     display: block;
-    width: 100%;
     height: var(--sr-plot-h);
+  }
+
+  #sr-phasor {
+    width: var(--sr-plot-h);
+    max-width: 100%;
+    margin: 0 auto;
+  }
+
+  #sr-wave {
+    width: 100%;
   }
 
   @media (prefers-color-scheme: dark) {
@@ -221,6 +239,11 @@
     .sr-figure {
       --sr-plot-h: 220px;
     }
+
+    .sr-panels {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.3em;
+    }
   }
 </style>
 <figure class="sr-figure">
@@ -237,13 +260,19 @@
   </div>
 
   <p class="sr-state">
-    <i>f</i><sub>s</sub> = <b id="sr-fs">6</b> Hz, so <b id="sr-fs2">6</b> samples are taken every second<span class="sr-dot">·</span>consecutive samples are <i>T</i><sub>s</sub> = 1/<i>f</i><sub>s</sub> = <b id="sr-Ts">0.167</b> s apart<span class="sr-dot">·</span>the 2 s window holds <b id="sr-count">12</b> samples
+    <i>f</i><sub>s</sub> = <b id="sr-fs">6</b> Hz, so <b id="sr-fs2">6</b> samples are taken every second<span class="sr-dot">·</span>consecutive samples are <i>T</i><sub>s</sub> = 1/<i>f</i><sub>s</sub> = <b id="sr-Ts">0.167</b> s apart<span class="sr-dot">·</span>the 4 s window holds <b id="sr-count">24</b> samples
   </p>
 
-  <figure class="sr-panel">
-    <figcaption><i>x</i><sub>a</sub>(<i>t</i>) = cos(2π<i>t</i>), the analog wave, fixed at 1 Hz<span class="sr-dot">·</span><i>t</i> = <b id="sr-t">0.00</b> s<span class="sr-dot">·</span>samples taken: <b id="sr-k">1</b></figcaption>
-    <canvas id="sr-wave" role="img" aria-label="A fixed 1 Hz cosine wave with sample stems appearing at multiples of the sampling period, and a dot marking the current time"></canvas>
-  </figure>
+  <div class="sr-panels">
+    <figure class="sr-panel">
+      <figcaption><i>θ</i> = 2π<i>t</i> = <b id="sr-theta">0.00π</b> rad<span class="sr-dot">·</span>one turn = 2π = 1 s</figcaption>
+      <canvas id="sr-phasor" role="img" aria-label="Unit circle with a point turning through 2 pi t radians, one full turn per second; dots on the rim mark the samples already taken"></canvas>
+    </figure>
+    <figure class="sr-panel">
+      <figcaption><i>x</i><sub>a</sub>(<i>t</i>) = sin(2π<i>t</i>)<span class="sr-dot">·</span><i>t</i> = <b id="sr-t">0.00</b> s<span class="sr-dot">·</span>samples taken: <b id="sr-k">1</b></figcaption>
+      <canvas id="sr-wave" role="img" aria-label="A fixed 1 Hz sine wave with sample stems appearing at multiples of the sampling period, and a dot marking the current time"></canvas>
+    </figure>
+  </div>
 
   <script>
     (() => {
@@ -257,10 +286,14 @@
       const playBtn = $('sr-play');
       const stepBtn = $('sr-step');
       const resetBtn = $('sr-reset');
+      const phasor = $('sr-phasor');
       const wave = $('sr-wave');
 
-      const WINDOW = 2;   /* seconds shown in the plot */
-      const FA = 1;       /* the analog wave, fixed: cos(2 pi FA t) */
+      const WINDOW = 4;   /* seconds shown in the plot */
+      const FA = 1;       /* the analog wave, fixed: sin(2 pi FA t) */
+      const RATE = 0.5;   /* slow motion: sim seconds per real second */
+      const M_TOP = 18;   /* plot margins shared with drawPhasor, so the */
+      const M_BOT = 52;   /* two panels keep one vertical scale and zero line */
 
       let t = 0;
       let playing = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -339,26 +372,88 @@
         ctx.fillText(str, x, y);
       }
 
+      /* The circle on the left: the same clock read as an angle.  The
+         point turns through 2 pi radians per second — one turn per
+         cycle of the fixed wave — and the samples already taken are
+         cut onto the rim, one per 1/fs of a turn. */
+      function drawPhasor(pal, theta, fs, t) {
+        const p = prepare(phasor);
+        if (!p) return;
+        const { ctx, w, h } = p;
+        /* Same vertical scale and zero line as the wave panel, so the
+           point's height reads as the wave's value at this instant. */
+        const ph = h - M_TOP - M_BOT;
+        const cx = w / 2;
+        const cy = M_TOP + ph / 2;
+        const r = ph / 2;
+
+        /* Axes and the unit circle: hairlines, like the page's rules. */
+        stroke(ctx, cx - r - 18, cy, cx + r + 18, cy, pal.axis, 1);
+        stroke(ctx, cx, cy - r - 18, cx, cy + r + 18, pal.axis, 1);
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, 2 * Math.PI);
+        ctx.lineWidth = 1.25;
+        ctx.strokeStyle = pal.axis;
+        ctx.stroke();
+
+        /* The quarter turns, so a full turn reads as 2 pi. */
+        label(ctx, pal, '0', cx + r + 9, cy - 9, 13, pal.muted, 'left', false);
+        label(ctx, pal, 'π/2', cx, cy - r - 6, 13, pal.muted, 'center', false);
+        label(ctx, pal, 'π', cx - r - 9, cy - 9, 13, pal.muted, 'right', false);
+        label(ctx, pal, '3π/2', cx, cy + r + 19, 13, pal.muted, 'center', false);
+
+        /* The angle swept within the current turn. */
+        const frac = ((theta % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+        if (frac > 1e-6) {
+          ctx.beginPath();
+          ctx.arc(cx, cy, r * 0.3, 0, -frac, true);
+          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = pal.accent;
+          ctx.stroke();
+        }
+
+        /* The samples already taken, cut onto the rim. */
+        const Ts = 1 / fs;
+        for (let n = 0; n * Ts <= t + 1e-9 && n * Ts < WINDOW - 1e-9; n++) {
+          const a = (2 * Math.PI * n * Ts) % (2 * Math.PI);
+          ctx.beginPath();
+          ctx.arc(cx + r * Math.cos(a), cy - r * Math.sin(a), 2.5, 0, 2 * Math.PI);
+          ctx.fillStyle = pal.accent;
+          ctx.fill();
+        }
+
+        /* The turning point and its radius. */
+        const px = cx + r * Math.cos(theta);
+        const py = cy - r * Math.sin(theta);
+        stroke(ctx, cx, cy, px, py, pal.accent, 2);
+        ctx.beginPath();
+        ctx.arc(px, py, 5, 0, 2 * Math.PI);
+        ctx.fillStyle = pal.mark;
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(cx, cy, 2, 0, 2 * Math.PI);
+        ctx.fillStyle = pal.accent;
+        ctx.fill();
+      }
+
       function drawScene(pal, fs) {
         const p = prepare(wave);
         if (!p) return;
         const { ctx, w, h } = p;
         const L = 48;
         const R = 20;
-        const T = 18;
-        const B = 52;
         const pw = w - L - R;
-        const ph = h - T - B;
+        const ph = h - M_TOP - M_BOT;
         if (pw <= 0 || ph <= 0) return;
 
         const Ts = 1 / fs;
         const xAt = (tt) => L + (tt / WINDOW) * pw;
-        const yAt = (v) => T + (ph * (1 - v)) / 2;
-        const value = (tt) => Math.cos(2 * Math.PI * FA * tt);
+        const yAt = (v) => M_TOP + (ph * (1 - v)) / 2;
+        const value = (tt) => Math.sin(2 * Math.PI * FA * tt);
 
         /* Axes and amplitude ticks: hairlines, like the page's rules. */
         stroke(ctx, L, yAt(0), L + pw, yAt(0), pal.ink, 1);
-        stroke(ctx, L, T, L, T + ph, pal.ink, 1);
+        stroke(ctx, L, M_TOP, L, M_TOP + ph, pal.ink, 1);
 
         for (const v of [1, 0, -1]) {
           stroke(ctx, L - 5, yAt(v), L, yAt(v), pal.ink, 1);
@@ -401,7 +496,7 @@
         /* One-sample-period bracket under the plot: from t = 0 to t = Ts. */
         const x0 = xAt(0);
         const x1 = xAt(Math.min(Ts, WINDOW));
-        const yb = T + ph + 20;
+        const yb = M_TOP + ph + 20;
         ctx.beginPath();
         ctx.moveTo(x0, yb - 5);
         ctx.lineTo(x0, yb);
@@ -436,7 +531,9 @@
         $('sr-t').textContent = num(t, 2);
         const taken = Math.min(Math.floor(t / Ts + 1e-9) + 1, Math.round(WINDOW * fs));
         $('sr-k').textContent = num(taken, 0);
+        $('sr-theta').textContent = num(2 * FA * t, 2) + 'π';
 
+        drawPhasor(pal, 2 * Math.PI * FA * t, fs, t);
         drawScene(pal, fs);
       }
 
@@ -467,18 +564,28 @@
 
       function tick(now) {
         if (playing && onScreen) {
-          /* Real time, clamped so a background tab does not jump. */
-          t = (t + Math.min(0.1, (now - last) / 1000)) % WINDOW;
+          /* Wall-clock advance.  The floor keeps the first frame (whose
+             rAF stamp can predate the click) from running time backwards;
+             the ceiling keeps a throttled or restored tab from jumping. */
+          const dt = Math.max(0, Math.min(0.5, (now - last) / 1000));
+          t = (t + RATE * dt) % WINDOW;
           last = now;
           render();
         }
         requestAnimationFrame(tick);
       }
 
+      /* Re-anchor the clock when the page comes back, so resuming does
+         not fast-forward through the whole window. */
+      document.addEventListener('visibilitychange', () => {
+        last = performance.now();
+      });
+
       /* Redraw whenever the figure gets its size (opening a lecture,
          resizing the window) or the page changes theme. */
       if ('ResizeObserver' in window) {
         const observer = new ResizeObserver(render);
+        observer.observe(phasor);
         observer.observe(wave);
       } else {
         window.addEventListener('resize', render);

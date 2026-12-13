@@ -36,6 +36,7 @@
     - [1.5.2 Unit Step $u(n)$](#152-unit-step-un)
     - [1.5.3 Real Exponential Sequence $\alpha^n u(n)$](#153-real-exponential-sequence-alphan-un)
     - [1.5.4 Complex Exponential Sequence $e^{j\omega_0 n}$](#154-complex-exponential-sequence-ejomega_0-n)
+    - [1.5.5 From Impulses to Convolution: LTI Systems, Causality, and Stability](#155-from-impulses-to-convolution-lti-systems-causality-and-stability)
 - [Part II: Transforms for Discrete-Time Signals](#part-ii-transforms-for-discrete-time-signals)
   - [2.1 Discrete-Time Fourier Transform (DTFT)](#21-discrete-time-fourier-transform-dtft)
     - [2.1.1 Definition and Physical Meaning](#211-definition-and-physical-meaning)
@@ -121,31 +122,31 @@ All symbols used in this chapter are collected below. Where one symbol carries d
 |--------|-----------|------|
 | $t$ | Continuous time | s |
 | $n$ | Discrete time index ($n \in \mathbb{Z}$) | sample |
-| $f$ | Analog cyclic frequency | Hz |
-| $f_s = 1/T_s$ | Sampling rate | Hz |
-| $f_c$ | Carrier frequency (§1.1.4, §1.3.4) | Hz |
-| $f_1,\, f_2$ | Lower/upper band edges of a bandpass signal | Hz |
-| $T_s = 1/f_s$ | Sampling period | s/sample |
-| $B$ | Signal bandwidth (one-sided baseband) | Hz |
-| $\Omega = 2\pi f \in [-\pi/T_s,\,\pi/T_s]$ | Analog angular frequency | rad/s |
-| $\omega = \Omega T_s \in [-\pi,\pi]$ | Digital angular frequency | rad/sample |
-| $\omega_k = 2\pi k/N$ | $k$-th DFT frequency bin | rad/sample |
-| $\omega_c$ | Digital cutoff frequency | rad/sample |
-| $\omega_p,\,\omega_s$ | Passband/stopband edge frequencies | rad/sample |
-| $\omega_0$ | Fixed oscillation frequency in exponential sequences | rad/sample |
-| $\Delta\omega = \omega_s - \omega_p$ | Filter transition bandwidth | rad/sample |
-| $k$ | DFT bin index; OFDM subcarrier index; summation index (context determines) | — |
-| $l$ | Multipath channel tap index | — |
-| $m$ | Image row index (§1.1.2); FIR coefficient index (§3.1.1) | — |
-| $q$ | Integer subsampling factor in bandpass sampling theorem (§1.3.3) | — |
+| $f$ | [Analog cyclic frequency](#sym-f) | Hz |
+| $f_s = 1/T_s$ | [Sampling rate](#sym-fs) | Hz |
+| $f_c$ | [Carrier frequency (§1.3.4)](#134-spectral-translation-up-conversion-and-the-apparent-doubling-of-bandwidth) | Hz |
+| $f_1,\, f_2$ | [Lower/upper band edges of a bandpass signal (§1.3.3)](#133-bandpass-signals-and-the-bandpass-sampling-theorem) | Hz |
+| $T_s = 1/f_s$ | [Sampling period](#sym-fs) | s/sample |
+| $B$ | [Signal bandwidth (one-sided baseband)](#sym-B) | Hz |
+| $\Omega = 2\pi f \in [-\pi/T_s,\,\pi/T_s]$ | [Analog angular frequency](#sym-Omega) | rad/s |
+| $\omega = \Omega T_s \in [-\pi,\pi]$ | [Digital angular frequency](#how-to-interpret-radsample) | rad/sample |
+| $\omega_k = 2\pi k/N$ | $k$-th [DFT frequency bin (§2.3.1)](#231-from-dtft-to-dft-uniform-frequency-sampling) | rad/sample |
+| $\omega_c$ | [Digital cutoff frequency (§3.3.1)](#331-ideal-and-practical-frequency-responses) | rad/sample |
+| $\omega_p,\,\omega_s$ | [Passband/stopband edge frequencies (§3.3.1)](#331-ideal-and-practical-frequency-responses) | rad/sample |
+| $\omega_0$ | [Fixed oscillation frequency in exponential sequences (§1.5.4)](#154-complex-exponential-sequence-ejomega_0-n) | rad/sample |
+| $\Delta\omega = \omega_s - \omega_p$ | [Filter transition bandwidth (§3.3.2)](#sym-delta-omega) | rad/sample |
+| $k$ | [DFT bin index (§2.3.1)](#231-from-dtft-to-dft-uniform-frequency-sampling); [OFDM subcarrier index (§1.1.4)](#sym-subcarrier); summation index (context determines) | — |
+| $l$ | [Multipath channel tap index (§1.1.4)](#how-to-interpret-a-multipath-channel-tap) | — |
+| $m$ | [Image row index (§1.1.2)](#112-image-signals); [FIR coefficient index (§3.1.1)](#311-direct-form--transversal-filter) | — |
+| $q$ | [Integer subsampling factor in bandpass sampling theorem (§1.3.3)](#133-bandpass-signals-and-the-bandpass-sampling-theorem) | — |
 
-**Interactive demonstration.** The analog cyclic frequency $f$ answers one simple question: *how many complete cycles of the sinusoid pass by each second?* $f$ hertz means $f$ cycles per second, and one cycle therefore lasts $T = 1/f$ seconds. Drag $f$, press Play, and watch the dot trace $x_a(t)=\cos(2\pi f t)$ across a 2-second window; the bracket under the plot marks one cycle.
+<a id="sym-f"></a>The analog cyclic frequency $f$ counts how many complete cycles of a sinusoid pass each second. $f$ hertz means $f$ cycles per second, so one cycle lasts $T = 1/f$ seconds. Drag $f$ and press Play: the dot traces $x_a(t)=\sin(2\pi f t)$ over 4 seconds, and the bracket under the plot marks one cycle. The circle at the left shows the same clock as a rotation: its point turns through $2\pi$ radians — one full turn — for every cycle of the wave, and its height is exactly the wave's value at that instant.
 
 {% include figures/analog-cyclic-frequency.html %}
 
-Since each cycle carries $2\pi$ radians, $f$ cycles per second is $\Omega = 2\pi f$ radians per second — the analog angular frequency in the table above.
+<a id="sym-Omega"></a>Since each cycle carries $2\pi$ radians, $f$ cycles per second is $\Omega = 2\pi f$ radians per second — the analog angular frequency in the table above.
 
-**Interactive demonstration.** Where $f$ counts cycles of the analog wave per second, the sampling rate $f_s$ counts how many samples are taken of that wave each second: $f_s$ hertz means $f_s$ samples per second, and consecutive samples sit $T_s = 1/f_s$ seconds apart. Drag $f_s$, press Play, and watch the stems appear along the fixed 1 Hz wave $x_a(t)=\cos(2\pi t)$; the bracket under the plot marks one sample period $T_s$.
+<a id="sym-fs"></a>The sampling rate $f_s$ counts how many samples are taken of the wave each second. $f_s$ hertz means $f_s$ samples per second, so consecutive samples sit $T_s = 1/f_s$ seconds apart. Drag $f_s$ and press Play: stems appear along a fixed 1 Hz wave $x_a(t)=\sin(2\pi t)$, and the bracket marks one sample period $T_s$. The circle at the left shows the same second as a rotation: its point turns through $2\pi$ radians each second, the dots on its rim are the samples — one turn cut into $f_s$ equal parts — and its height is exactly the wave's value at that instant.
 
 {% include figures/sampling-rate.html %}
 
@@ -203,7 +204,7 @@ $$\boxed{\omega=\frac{2\pi f}{f_s}}, \qquad
 
 so $\omega/(2\pi)$ is the fraction of a full cycle completed per sample.
 
-**Interactive demonstration.** Move the $\omega$ slider and use Play, Step, or Reset to see the rotating phasor and the discrete samples change together.
+Move the $\omega$ slider, then use Play, Step, or Reset: the rotating phasor on the left and the samples $x[n]=\cos(\omega n)$ on the right change together.
 
 {% include figures/digital-frequency.html %}
 
@@ -315,9 +316,13 @@ so $\omega/(2\pi)$ is the fraction of a full cycle completed per sample.
 
 ### Guiding Question
 
-An autonomous underwater vehicle records a short active-sonar echo at $f_s=8\,\text{kHz}$. The useful echo lasts $3.25\,\text{ms}$, and one calibrated range cell contains the discrete sequence $x(n)=[2,1,-1]$. A two-path propagation model has impulse response $h(n)=[1,0.5]$, where the second coefficient represents a one-sample-delayed seabed reflection. How many samples cover the useful echo? If the propagation path is treated as a causal LTI system, what complete output sequence is recorded for this range cell, at which sample does its largest value occur, and is this two-path system BIBO stable?
+An underwater vehicle samples a sonar echo at $f_s=8\,\text{kHz}$. The useful echo lasts $3.25\,\text{ms}$. One range cell holds $x(n)=[2,1,-1]$. The propagation path has two components, the direct path and a seabed reflection one sample later, so $h(n)=[1,0.5]$.
 
-The introductory material before Part I names the course but does not yet define sampling, discrete sequences, LTI response, convolution, causality, or stability. Part I supplies exactly those tools.
+1. How many samples cover the echo?
+2. What output $y(n)$ is recorded, and where is its peak?
+3. Is the path causal and BIBO stable?
+
+Part I builds the tools: sampling (§1.3), and the convolution sum, causality and stability (§1.5.5).
 
 ---
 
@@ -393,7 +398,7 @@ So the final goal is to recover the bits. Inside the OFDM receiver, the importan
 
 **From bits to symbols.** The complex number produced by QPSK or QAM mapping is called a **symbol**, and the set of all allowed symbols is called the **constellation**. The symbol $X(k)$ therefore carries the bits assigned to subcarrier $k$.
 
-In OFDM, a **carrier** is a sinusoidal wave used to carry information at a particular frequency. Instead of using one wide carrier, OFDM divides the available bandwidth into $N$ narrow frequency lanes called **subcarriers**. One symbol $X(k)$ is placed on each subcarrier $k = 0, 1, \ldots, N-1$.
+<a id="sym-subcarrier"></a>In OFDM, a **carrier** is a sinusoidal wave used to carry information at a particular frequency. Instead of using one wide carrier, OFDM divides the available bandwidth into $N$ narrow frequency lanes called **subcarriers**. One symbol $X(k)$ is placed on each subcarrier $k = 0, 1, \ldots, N-1$.
 
 The number $N$ is therefore both the number of DFT subcarriers and the FFT/IFFT length. It is a design parameter, not something determined by the IDFT formula alone. In practical systems, not every DFT bin must carry user data; some bins may be reserved for pilots, guard bands, or a DC null. But mathematically the length-$N$ OFDM block provides $N$ orthogonal frequency slots. If the available bandwidth is approximately $B$ and adjacent subcarriers are spaced by $\Delta f$, then roughly
 
@@ -565,7 +570,7 @@ This match depends on the guard samples being an **exact copy** of $x(N-1), x(N-
 | **Inter-symbol interference (ISI)** | Echoes carrying the *previous* symbol's tail bleed into the current symbol's receive window | *Guard time*: if $L_{cp} \geq$ the channel's maximum delay spread, the stale energy decays entirely within the discarded CP interval and never reaches the $N$ retained samples. Any guard interval, even zeros, would achieve this. |
 | **Inter-carrier interference (ICI) / loss of subcarrier orthogonality** | Within a single symbol, *linear* convolution lacks the periodic boundary condition that the complex exponentials $e^{j2\pi kn/N}$ need to remain eigenfunctions of the channel operator, so energy leaks between subcarriers | *Exact tail copy*: converts the in-block operation into a true circular convolution, under which each $e^{j2\pi kn/N}$ passes through unchanged in shape (only scaled by $H(k)$), so no energy crosses subcarriers. Zero-padding alone would not prevent this. |
 
-The two fixes are independent: sufficient *length* protects against ISI, while the exact *duplication* of the tail protects against ICI. Both are necessary. A long-enough zero guard band would still leave a linear-convolution boundary artifact inside the block, smearing the $N$ orthogonal subcarriers into each other even with no inter-symbol contamination at all. The combination of enough length and exact tail copying yields the clean model $Y(k)=H(k)X(k)+W(k)$ and the simple one-tap equalizer $\hat{X}(k) = Y(k)/H(k)$.
+The two fixes are independent and both are needed. Enough *length* stops ISI; the exact *copy* of the tail stops ICI. A zero guard of the same length would stop ISI but still leave ICI. Together they give the clean model $Y(k)=H(k)X(k)+W(k)$ and the one-tap equalizer $\hat{X}(k)=Y(k)/H(k)$.
 
 **Constellation diagrams**: The modulation alphabet is visualized as a constellation. Common examples:
 - **QPSK** ($M=4$): 4 points on a circle, 2 bits/symbol
@@ -585,9 +590,9 @@ Radar signals are specially designed waveforms transmitted and received after re
 
 $$x(t) = \text{rect}\!\left(\frac{t}{T}\right) e^{j\pi \mu t^2}, \quad \mu = B/T \text{ (chirp rate)}$$
 
-> **Notation — the rect function**: $\text{rect}(\cdot)$ is the *rectangular (boxcar) window function*,
+> **Notation — rect.** The rectangular window is
 > $$\text{rect}(u) = \begin{cases} 1, & \lvert u\rvert \le \tfrac{1}{2} \\ 0, & \lvert u\rvert \gt \tfrac{1}{2} \end{cases}$$
-> i.e. a "brick-wall" gate that is 1 inside $[-\tfrac12, \tfrac12]$ and 0 everywhere else (the value exactly at the edges, $u=\pm\tfrac12$, is a convention and is often taken as $1$, $0$, or $\tfrac12$ depending on the textbook — it doesn't matter physically since it's a single point). Substituting $u = t/T$ rescales the gate to width $T$: $\text{rect}(t/T) = 1$ for $-T/2 \le t \le T/2$ and $0$ outside it. Its role here is purely to *window* the otherwise infinite-duration chirp $e^{j\pi\mu t^2}$ down to one finite pulse of duration $T$ — i.e., it is the mathematical way of saying "the radar transmits this chirp for $T$ seconds, then stops." Without the rect factor, the formula would describe a chirp that exists for all time; with it, $x(t)$ is a single, time-limited radar pulse, which is what is actually transmitted.
+> (the value at the edges is a convention and does not matter). So $\text{rect}(t/T)$ is a gate of width $T$. It cuts the otherwise endless chirp $e^{j\pi\mu t^2}$ down to one pulse of duration $T$: the radar transmits for $T$ seconds, then stops.
 
 After sampling: $x(n) = e^{j\pi\mu(nT_s)^2}$. LFM enables pulse compression: a long pulse (high energy) is compressed to a short pulse (high resolution) via matched filtering.
 
@@ -649,21 +654,41 @@ $$x_a(t) \xrightarrow{\text{AAF}} \xrightarrow{\text{A/D},\; f_s} x(n) \xrightar
 
 1. **Anti-aliasing filter (AAF)**: Lowpass filter with cutoff $f_s/2$ — removes frequency components above $f_s/2$ to prevent aliasing.
 
-   > **Where do the periodic spectral copies come from?** Ideal sampling can be modeled as multiplying the continuous signal by a periodic train of unit impulses spaced $T_s$ apart (a "Dirac comb"), $p(t) = \sum_{n} \delta(t-nT_s)$, so that $x_s(t) = x_a(t)\,p(t) = \sum_n x_a(nT_s)\,\delta(t-nT_s)$ — this is exact, since "keep the value at $nT_s$, discard everything in between" is precisely what an impulse at each sampling instant encodes. Multiplication in time becomes *convolution* in frequency, so the spectrum of $x_s(t)$ is $X_a(f)$ convolved with $P(f)$, the Fourier transform of the impulse train. Impulse trains have a self-dual property: the Fourier transform of a period-$T_s$ impulse train is *itself* an impulse train, but in frequency, with spacing $f_s = 1/T_s$: $P(f) = f_s\sum_k \delta(f-kf_s)$ (teeth packed close together in time spread far apart in frequency, and vice versa — the same time/frequency reciprocity that makes short pulses wideband). Convolving $X_a(f)$ with a single impulse $\delta(f-kf_s)$ just slides a copy of $X_a(f)$ to be centered at $kf_s$ (by the sifting property of convolution with an impulse); convolving with the *entire* impulse train therefore stamps down a whole sequence of shifted copies, one at every integer multiple of $f_s$: $X_s(f) = f_s\sum_k X_a(f-kf_s)$ — exactly the periodic replication used below.
+   > **Where do the periodic spectral copies come from?** Model ideal sampling as multiplication by an impulse train (a Dirac comb):
    >
-   > *Equivalent intuition, without impulse trains:* a sequence of samples literally cannot tell a sinusoid at frequency $f$ apart from one at $f + kf_s$. At the sampling instants $t = nT_s$, $e^{j2\pi(f+kf_s)nT_s} = e^{j2\pi f nT_s}\cdot e^{j2\pi k(f_sT_s)n} = e^{j2\pi f nT_s}\cdot e^{j2\pi kn} = e^{j2\pi f nT_s}$, because $f_sT_s = 1$ and $kn$ is an integer (so $e^{j2\pi kn}=1$). Every analog frequency $f$ is therefore indistinguishable, once sampled, from "phantom" frequencies $f \pm f_s,\, f\pm 2f_s,\dots$ — they all produce identical sample values. The sampled signal's spectrum *must* be periodic with period $f_s$, simply because sampling itself cannot resolve frequencies that differ by a multiple of $f_s$.
+   > $$x_s(t)=x_a(t)\,p(t),\qquad p(t)=\sum_n\delta(t-nT_s).$$
    >
-   > **Why cutoff exactly at $f_s/2$?** Given that sampling at rate $f_s$ periodically *repeats* the analog spectrum, the discrete-time spectrum consists of shifted copies of the analog spectrum, $X_a(f - kf_s)$ for every integer $k$, spaced $f_s$ apart along the frequency axis. The baseband copy ($k=0$) occupies $[-f_s/2,\, f_s/2]$, and its nearest neighbor ($k=1$) occupies $[f_s/2,\, 3f_s/2]$ — so two adjacent replicas meet exactly at the midpoint between them, $f_s/2$. If the analog input still carries energy above $f_s/2$ at the moment it is sampled, that energy lands inside the span of the neighboring replica, and the two overlap. Once overlapped, the two contributions cannot be told apart by any downstream filter — this is aliasing, and it is irreversible by construction, not just inconvenient. So $f_s/2$ is not an arbitrary design choice; it is the largest frequency that can be let through *without guaranteeing overlap* with the next replica, i.e. it is the **Nyquist frequency** (also called the folding frequency, since this is the point about which spectral content "folds back" on top of itself). The AAF's role is to physically enforce — before sampling ever happens — the bandlimiting condition $B \le f_s/2$ that the Nyquist–Shannon theorem (§1.3.2 below) requires for perfect reconstruction, regardless of whether the original analog signal already happened to satisfy it.
+   > Multiplication in time is convolution in frequency. The Fourier transform of an impulse train with spacing $T_s$ is another impulse train, with spacing $f_s=1/T_s$:
+   >
+   > $$P(f)=f_s\sum_k\delta(f-kf_s).$$
+   >
+   > Convolving $X_a(f)$ with one impulse $\delta(f-kf_s)$ places a copy of $X_a(f)$ at $kf_s$. Summing over all $k$ gives the periodic spectrum
+   >
+   > $$X_s(f)=f_s\sum_k X_a(f-kf_s).$$
+   >
+   > *The same result without impulse trains.* At the sampling instants, frequencies $f$ and $f+kf_s$ produce identical samples, because $f_sT_s=1$:
+   >
+   > $$e^{j2\pi(f+kf_s)nT_s}=e^{j2\pi fnT_s}\,e^{j2\pi kn}=e^{j2\pi fnT_s}.$$
+   >
+   > The samples cannot tell these frequencies apart, so the sampled spectrum must repeat every $f_s$.
+   >
+   > **Why is the cutoff exactly $f_s/2$?** The baseband copy occupies $[-f_s/2,\,f_s/2]$ and the next copy occupies $[f_s/2,\,3f_s/2]$, so they meet at $f_s/2$. Any energy above $f_s/2$ that reaches the sampler falls into the neighbouring copy. After that, no digital filter can separate the two contributions: aliasing is irreversible. The frequency $f_s/2$ is called the **Nyquist frequency** (or folding frequency). The AAF enforces $B\le f_s/2$ *before* sampling, whether or not the input already satisfies it.
 
 2. **A/D conversion**: Samples $x_a(t)$ at rate $f_s \geq 2B$ and quantizes to $b$ bits.
 
-   > **Why $f_s \geq 2B$, and not $f_s \geq B$?** A common error is to assume that since the highest frequency component is $B$ Hz, sampling once per "half-cycle" — i.e. at rate $f_s = B$ — should suffice. This overlooks that any *real-valued* signal has a two-sided spectrum: writing $\cos(2\pi ft) = \tfrac12 e^{j2\pi ft} + \tfrac12 e^{-j2\pi ft}$ shows that a real sinusoid is built from a conjugate *pair* of complex exponentials at $+f$ and $-f$. Consequently $X_a(f) = 0$ for $\lvert f\rvert \gt B$ means the spectrum truly occupies $[-B,B]$ — a total width of $2B$, not $B$. The replication argument above already used this: the baseband copy spans $[-f_s/2, f_s/2]$, so avoiding overlap with the neighboring replica requires the *full* $2B$-wide occupied band to fit inside one period, i.e. $f_s \geq 2B$.
+   > **Why $f_s \geq 2B$, and not $f_s \geq B$?** A real signal's spectrum is two-sided: it occupies $[-B,B]$, a total width of $2B$ (see *Why can frequency be negative?* in §1.3.2). All of that width must fit inside one spectral period $f_s$.
    >
-   > A concrete failure mode at $f_s = B$: consider $x_a(t) = \cos(2\pi Bt)$, a signal sitting right at the band edge. Sampling at $t = n/B$ gives $x(n) = \cos(2\pi B \cdot n/B) = \cos(2\pi n) = 1$ for every $n$ — a constant sequence, regardless of the sinusoid's true amplitude or phase. One sample per cycle can never distinguish "the wave went up and came back down" from "the wave never moved"; at least two samples per cycle (two different phases within one period) are needed to pin down a sinusoid, which is exactly the origin of the factor of 2.
+   > A concrete failure at $f_s=B$: sample $x_a(t)=\cos(2\pi Bt)$ at $t=n/B$. Then
    >
-   > **Why "$b$" bits — a free parameter, not a derived constant.** Unlike $f_s \geq 2B$, which is a hard mathematical necessity (violating it causes irreversible aliasing), the number of quantization bits $b$ is an engineering *choice*: it sets the number of amplitude levels to $2^b$, trading quantization noise against bit rate/storage. The one quantitative rule of thumb is that each additional bit improves the signal-to-quantization-noise ratio by about 6 dB:
-   > $$\text{SQNR} \approx 6.02\,b + 1.76\ \text{(dB)}$$
-   > Typical choices reflect this trade-off rather than a derivation: $b=8$ for telephony (G.711), $b=16$ for CD audio, $b=24$ for studio recording.
+   > $$x(n)=\cos(2\pi n)=1\quad\text{for every } n.$$
+   >
+   > The samples are constant. One sample per cycle cannot tell an oscillation from a constant; at least two samples per cycle are needed.
+   >
+   > **Why "$b$" bits?** Unlike $f_s\ge 2B$, the bit depth $b$ is an engineering choice, not a mathematical requirement. It sets $2^b$ amplitude levels and trades quantization noise against bit rate. Each extra bit adds about 6 dB of signal-to-quantization-noise ratio:
+   >
+   > $$\text{SQNR}\approx 6.02\,b+1.76\ \text{dB}.$$
+   >
+   > Typical values: $b=8$ (telephony, G.711), $b=16$ (CD audio), $b=24$ (studio recording).
 
 3. **Discrete-time processing**: Convolution with $h(n)$, or more generally any digital signal processing algorithm.
 4. **D/A conversion and reconstruction filter**: Converts the discrete output back to a continuous signal.
@@ -674,27 +699,23 @@ $$x_a(t) \xrightarrow{\text{AAF}} \xrightarrow{\text{A/D},\; f_s} x(n) \xrightar
 
 ### 1.3.2 Sampling Theorem and Bandlimited Condition
 
-**Nyquist–Shannon Sampling Theorem**: A continuous-time signal $x_a(t)$ with bandwidth $B$ Hz (i.e., $X_a(f) = 0$ for $\lvert f\rvert \gt B$) can be perfectly reconstructed from its samples $x(n) = x_a(nT_s)$ if and only if:
+<a id="sym-B"></a>**Nyquist–Shannon Sampling Theorem**: A continuous-time signal $x_a(t)$ with bandwidth $B$ Hz (i.e., $X_a(f) = 0$ for $\lvert f\rvert \gt B$) can be perfectly reconstructed from its samples $x(n) = x_a(nT_s)$ if and only if:
 
 $$f_s = \frac{1}{T_s} \geq 2B$$
 
 The minimum sampling rate $f_s = 2B$ is the **Nyquist rate**.
 
-> **Why can frequency be negative?** Negative frequency is a by-product of representing real signals on a complex-exponential basis, not an independent physical quantity. By Euler's formula,
+> **Why can frequency be negative?** Negative frequency comes from writing real signals with complex exponentials. By Euler's formula,
 >
-> $$\cos(2\pi ft) = \tfrac12 e^{j2\pi ft} + \tfrac12 e^{-j2\pi ft}$$
+> $$\cos(2\pi ft) = \tfrac12 e^{j2\pi ft} + \tfrac12 e^{-j2\pi ft}.$$
 >
-> any real sinusoid is necessarily built from a *conjugate pair* of complex exponentials at $+f$ and $-f$, whose imaginary parts cancel. For a real signal $x_a(t)$, this forces Hermitian (conjugate) symmetry on its spectrum,
+> A real sinusoid needs both $+f$ and $-f$ so that the imaginary parts cancel. For any real signal this gives conjugate symmetry:
 >
-> $$X_a(-f) = X_a^{\ast}(f)$$
+> $$X_a(-f) = X_a^{\ast}(f).$$
 >
-> so the negative-frequency content has the same magnitude as its positive-frequency mirror and carries no independent information, but it is not optional: it must be present for the sum to come out real, and it occupies its own share of the frequency axis. This is precisely why "bandwidth $B$" in the theorem above means
+> The negative half carries no new information, but it still occupies the frequency axis. So "bandwidth $B$" means the spectrum occupies $[-B,B]$, a total width of $2B$. This one fact explains every factor of 2 in §1.3.
 >
-> $$X_a(f) = 0 \quad \text{for } \lvert f\rvert \gt B$$
->
-> the occupied spectrum is the *two-sided* interval $[-B,B]$, total width $2B$, not just $[0,B]$.
->
-> Geometrically, $e^{j2\pi ft}$ is a unit phasor in the complex (I/Q) plane rotating at angular rate $2\pi f$: positive $f$ means counter-clockwise rotation, negative $f$ means clockwise. A real signal is the projection of this rotating phasor onto the real axis, and that projection alone cannot distinguish a counter-clockwise rotation from a clockwise one — both project identically onto the real axis. Hence a real signal must carry both rotation directions ($\pm f$) to be represented faithfully. For a genuinely *complex*-valued signal (e.g. the I/Q baseband signal in a digital receiver, or an analytic signal), $+f$ and $-f$ are no longer forced to be conjugate partners — they become independent, physically meaningful quantities (e.g. the sign of a Doppler shift indicates approach vs. recession).
+> Geometrically, $e^{j2\pi ft}$ is a phasor that rotates counter-clockwise for $f>0$ and clockwise for $f<0$. A real signal is its projection onto the real axis, and the projection cannot tell the two directions apart. For a complex signal, such as I/Q baseband, $+f$ and $-f$ are independent. For example, the sign of a Doppler shift tells approach from recession.
 
 The relationship between analog frequency $f$ and digital frequency $\omega$ is:
 
@@ -718,13 +739,15 @@ $$\frac{2f_2}{q} \;\leq\; f_s \;\leq\; \frac{2f_1}{q-1}$$
 
 (for $q=1$ this reduces to the baseband condition $f_s \geq 2f_2$). When $f_2$ is an integer multiple of $B$ (the band is "harmonically aligned"), the theoretical minimum $f_s = 2B$ is achievable exactly — the *same* floor as for a baseband signal of bandwidth $B$.
 
-> **Why is the floor still $2B$, not $B$?** It is tempting to think that replicating a single band of width $B$ at spacing $f_s = B$ tiles it edge-to-edge with no gap, so $f_s = B$ should suffice. This overlooks the conjugate mirror band: a real bandpass signal occupies $[f_1, f_2]$ **and** $[-f_2, -f_1]$ — two separate intervals on the frequency axis, each of width $B$, total occupied measure $2B$ (exactly the two-sided argument from §1.3.2, now applied to a shifted band). Sampling at rate $f_s$ is equivalent to wrapping the frequency axis onto a circle of circumference $f_s$ (taking frequency modulo $f_s$); for alias-free recovery this wrap must be injective on the occupied support. If $f_s \lt 2B$, the occupied measure ($2B$) exceeds the circle's circumference ($f_s$), so by a simple pigeonhole argument the wrap **cannot** be injective — overlap is unavoidable no matter where the band sits.
+> **Why is the floor still $2B$, not $B$?** A real bandpass signal occupies two bands: $[f_1,f_2]$ and its mirror $[-f_2,-f_1]$, total width $2B$ (the two-sided argument of §1.3.2). Sampling wraps the frequency axis onto a circle of circumference $f_s$. If $f_s<2B$, the $2B$ of occupied spectrum cannot fit on the circle without overlap, wherever the band sits.
 >
-> Concretely, at $f_s = B$: the positive band's own replicas $[f_1+kB,\, f_2+kB]$ already tile the *entire* frequency axis with zero gaps (each replica has width exactly $B$, spaced exactly $B$ apart). The mirror band's replicas, sitting on that same comb, then have nowhere to land except squarely on top of the positive band's replicas — total, unavoidable overlap. At $f_s = 2B$ (achievable when $f_2 = nB$), the positive-band and mirror-band replicas instead tile the axis in a perfect alternating pattern — one period of width $2B$ holding exactly one positive-band replica plus one mirror-band replica, edge-to-edge, zero overlap. This is the tightest possible packing.
+> At $f_s=B$, the copies of the positive band alone already tile the whole axis, so the copies of the mirror band land directly on top of them. At $f_s=2B$ (possible when $f_2$ is an integer multiple of $B$), positive and mirror copies alternate edge to edge with no overlap.
 
-The general lesson: the Nyquist floor is set by the **total occupied measure of the signal's full (two-sided) spectral support**, $f_s \geq (\text{total occupied measure})$, regardless of where on the frequency axis that support sits. For baseband signals this measure is $2B$ (§1.3.2); for bandpass signals it is likewise $2B$, where $B = f_2-f_1$ is the one-sided occupied width. Equivalently: a real signal carrying $2B$ Hz of total spectral occupancy needs $2B$ real samples/second no matter how the carrier is chosen — or, if down-converted to a complex (I/Q) baseband representation first, $B$ complex samples/second, which is the same $2B$ real numbers/second once I and Q are counted separately.
+**General rule.** The minimum sampling rate equals the total width of the two-sided spectrum, wherever that spectrum sits: $2B$ for both baseband and bandpass signals. If the signal is first down-converted to complex I/Q baseband, $B$ complex samples per second suffice. That is still $2B$ real numbers per second.
 
 ### 1.3.4 Spectral Translation: Up-Conversion and the Apparent Doubling of Bandwidth
+
+*Extension — optional reading.*
 
 A natural follow-up question: if a baseband signal $x(t)$ of bandwidth $B$ is **up-converted** to a carrier frequency $f_c$ — e.g. by mixing with a real carrier, $s(t) = x(t)\cos(2\pi f_ct)$ — does the resulting bandpass signal's bandwidth grow?
 
@@ -732,18 +755,16 @@ By the modulation (frequency-shift) theorem,
 
 $$S(f) = \frac{1}{2}\big[X(f-f_c) + X(f+f_c)\big]$$
 
-Since $\cos(2\pi f_ct)$ itself has spectrum supported at $\pm f_c$ (Euler's formula again), multiplication produces **two** shifted copies of the *entire* original two-sided spectrum $X(f)$ — not half of it. $X(f)$ already spans $[-B,B]$ (total width $2B$, §1.3.2), so each shifted copy retains that full $2B$ width:
+Multiplying by $\cos(2\pi f_ct)$ creates two shifted copies of the whole two-sided spectrum $X(f)$, one at $+f_c$ and one at $-f_c$. Each copy keeps the full width $2B$:
 
-- Positive-frequency lobe: $[f_c - B,\, f_c + B]$, width $2B$
-- Mirror lobe at $-f_c$: $[-f_c - B,\, -f_c + B]$, width $2B$
+- Positive lobe: $[f_c - B,\, f_c + B]$
+- Mirror lobe: $[-f_c - B,\, -f_c + B]$
 
-In other words, each lobe is exactly as wide as the *entire* original baseband spectrum was — nothing has grown; the same $2B$-wide shape has simply been picked up and moved to sit at $\pm f_c$ instead of straddling $f=0$.
+Nothing has grown; the same shape has only moved. What changes is the label. A baseband signal's bandwidth is quoted as $B$, its highest frequency, because the negative half $[-B,0]$ is implied. A bandpass signal's bandwidth is quoted as its full one-sided width $f_2-f_1$ (§1.3.3), which here is $2B$. The physical spectrum is the same; only the convention differs.
 
-Using the bandpass-signal convention $B' = f_2-f_1$ from §1.3.3, the new one-sided bandwidth is $B' = 2B$ — numerically double the original baseband $B$. But note what changed and what did not: the physical spectral content is still exactly $2B$ Hz wide (it is literally the same shape, just translated); what changed is the *labeling convention*. For a baseband (lowpass) signal, "bandwidth $B$" by convention reports only the *radius* from the natural reference point $f=0$ — the highest frequency present — leaving the other half of the occupied span ($[-B,0]$) implicit. For a bandpass signal centered away from $0$, there is no natural "halving point" left to exploit, so the convention instead reports the *full* one-sided occupied width $f_2-f_1$. The same $2B$ Hz of physical spectrum is therefore reported as "$B$" under one convention and "$2B$" under the other — the doubling is a bookkeeping artifact of where the signal sits relative to $f=0$, not new information appearing out of nowhere.
+This is why **double-sideband (DSB)** modulation needs bandwidth $2B$: both sidebands are transmitted, and they are mirror images of each other. **Single-sideband (SSB)** modulation removes one of them, either by filtering or by mixing with a complex carrier $e^{j2\pi f_ct}$. It needs only $B$, at the cost of more complex hardware.
 
-This is the textbook fact that **double-sideband (DSB) modulation occupies transmission bandwidth $2B$** for a baseband message of bandwidth $B$, because both the upper and lower sidebands are transmitted, and they are conjugate mirror images of each other — carrying no independent information, exactly as in §1.3.2's negative-frequency discussion, only now the redundant pair sits at $f_c$ instead of at $0$. **Single-sideband (SSB)** modulation removes one sideband (by filtering, or by mixing with a complex carrier $e^{j2\pi f_ct}$ instead of a real $\cos$) and recovers the original $B$-Hz efficiency, at the cost of more complex transmit/receive hardware.
-
-The practical consequence for sampling: if this DSB signal is bandpass-sampled directly (§1.3.3) without first down-converting, the relevant bandwidth parameter is the doubled $2B$, so the minimum rate becomes $f_s \geq 2(2B) = 4B$ — twice what would be needed for the baseband signal or for an SSB-modulated version of it.
+For sampling, bandpass-sampling the DSB signal directly (§1.3.3) requires $f_s\ge 2(2B)=4B$. That is twice the rate needed for the baseband or SSB version.
 
 ### 1.3.5 The Two Fundamental Problems of DSP
 
@@ -808,7 +829,7 @@ This chapter reviews these foundations as preparation for the **stochastic signa
 
 ## 1.5 Elementary Sequences (Fundamental Building Blocks)
 
-Three sequences serve as the universal building blocks of discrete-time signal processing. Every other sequence and system property is ultimately expressed in terms of these.
+Four elementary sequences are the building blocks of discrete-time signal processing (§1.5.1–§1.5.4). §1.5.5 then uses the impulse to describe any LTI system.
 
 ### 1.5.1 Unit Impulse $\delta(n)$
 
@@ -886,21 +907,41 @@ $X(e^{j\omega})$ is the spectral weight — the amplitude and phase of each freq
 
 **The root cause of aliasing:**
 
-$e^{j\omega_0 n}$ is $2\pi$-periodic: $e^{j(\omega_0 + 2\pi)n} = e^{j\omega_0 n}$. Consequently, analog frequencies $f_0$ and $f_0 + kf_s$ (differing by any integer multiple of $f_s$) map to the same digital frequency $\omega_0$ and become indistinguishable after sampling. This is the fundamental cause of **aliasing**, and explains why an anti-aliasing lowpass filter with cutoff $f_c = f_s/2$ (i.e., $\omega_c = \pi$) must be applied before sampling.
+$e^{j\omega_0 n}$ is $2\pi$-periodic in $\omega_0$: $e^{j(\omega_0 + 2\pi)n} = e^{j\omega_0 n}$. So analog frequencies $f_0$ and $f_0+kf_s$ map to the same digital frequency and cannot be told apart after sampling (§1.3.1). This is why the anti-aliasing filter must cut off at $f_s/2$, that is $\omega=\pi$, before sampling.
+
+### 1.5.5 From Impulses to Convolution: LTI Systems, Causality, and Stability
+
+A system is **linear and time-invariant (LTI)** if two rules hold. Scaling and adding inputs scales and adds the outputs. Delaying the input only delays the output. The **impulse response** $h(n)$ is the output when the input is $\delta(n)$.
+
+Write the input as weighted, shifted impulses (§1.5.1). Each term $x(k)\delta(n-k)$ produces $x(k)h(n-k)$. Adding them gives the **convolution sum**:
+
+$$\boxed{y(n)=\sum_{k} x(k)\,h(n-k)=x(n)\ast h(n)}$$
+
+The multipath channel model of §1.1.4 is exactly this sum. If $x(n)$ has length $L_x$ and $h(n)$ has length $L_h$, then $y(n)$ has length $L_x+L_h-1$.
+
+**Causality.** The output never depends on future inputs. For an LTI system this holds if and only if
+
+$$h(n)=0 \quad\text{for } n<0.$$
+
+**BIBO stability.** Every bounded input gives a bounded output. For an LTI system this holds if and only if
+
+$$\sum_n \lvert h(n)\rvert<\infty.$$
+
+For example, $h(n)=\alpha^n u(n)$ (§1.5.3) is causal, and it is stable exactly when $\lvert\alpha\rvert<1$. §3.0.2 derives these results in full and links stability to pole locations.
 
 ---
 
 ### Answer to the Guiding Question
 
-**Question.** An autonomous underwater vehicle records a short active-sonar echo at $f_s=8\,\text{kHz}$. The useful echo lasts $3.25\,\text{ms}$, and one calibrated range cell contains the discrete sequence $x(n)=[2,1,-1]$. A two-path propagation model has impulse response $h(n)=[1,0.5]$, where the second coefficient represents a one-sample-delayed seabed reflection. How many samples cover the useful echo? If the propagation path is treated as a causal LTI system, what complete output sequence is recorded for this range cell, at which sample does its largest value occur, and is this two-path system BIBO stable?
+**Question.** $f_s=8\,\text{kHz}$, echo duration $3.25\,\text{ms}$, $x(n)=[2,1,-1]$, $h(n)=[1,0.5]$. (1) How many samples cover the echo? (2) What is $y(n)$, and where is its peak? (3) Is the path causal and BIBO stable?
 
-**Answer.**
-
-The sampling interval is $T_s=1/8000=0.125\,\text{ms}$. Hence the echo occupies
+**(1) Number of samples.** The sampling interval is $T_s=1/8000=0.125\,\text{ms}$, so the echo occupies
 
 $$N=f_sT=8000(3.25\times10^{-3})=26$$
 
-samples. For an LTI path, the recorded sequence is the linear convolution $y=x\ast h$. With samples outside the stated support equal to zero,
+samples.
+
+**(2) Output sequence.** For an LTI path the output is the convolution $y=x\ast h$ (§1.5.5). Its length is $3+2-1=4$. With samples outside the stated support equal to zero,
 
 $$
 \begin{aligned}
@@ -911,7 +952,9 @@ y(3)&=(-1)(0.5)=-0.5.
 \end{aligned}
 $$
 
-Thus $y(n)=[2,2,-0.5,-0.5]$. Its largest value is $2$, attained at both $n=0$ and $n=1$, corresponding to $0$ and $0.125\,\text{ms}$. The path is causal because $h(n)=0$ for $n<0$. It is BIBO stable because its absolute impulse-response sum is finite:
+Thus $y(n)=[2,2,-0.5,-0.5]$. The peak value $2$ occurs at both $n=0$ and $n=1$, that is, at $0$ and $0.125\,\text{ms}$.
+
+**(3) Causality and stability.** The path is causal because $h(n)=0$ for $n<0$. It is BIBO stable because its impulse response is absolutely summable:
 
 $$\sum_n|h(n)|=1+0.5=1.5<\infty.$$
 
@@ -2496,7 +2539,7 @@ $$h(n) = w(n) \cdot h_d(n), \qquad n = 0, 1, \ldots, M$$
 
 **Kaiser window**: $w(n) = I_0\!\left(\beta\sqrt{1-(1-2n/M)^2}\right) / I_0(\beta)$, where $I_0$ is the zeroth-order modified Bessel function of the first kind. The parameter $\beta$ controls the trade-off between main-lobe width and sidelobe level.
 
-**Kaiser formula** — given stopband attenuation $A_s = -20\log_{10}\delta_2$ (dB) and normalized transition bandwidth $\Delta\omega = \omega_s - \omega_p$ (rad/sample):
+<a id="sym-delta-omega"></a>**Kaiser formula** — given stopband attenuation $A_s = -20\log_{10}\delta_2$ (dB) and normalized transition bandwidth $\Delta\omega = \omega_s - \omega_p$ (rad/sample):
 
 $$\boxed{M \approx \frac{A_s - 7.95}{2.285\,\Delta\omega}} \qquad \text{(filter order)}$$
 
