@@ -478,7 +478,7 @@ The IFFT is the fast algorithm that computes this inverse DFT. Conceptually, $x(
 
 In discrete time, this means the received sample is a weighted sum of delayed copies of the transmitted samples:
 
-$$y(n) = \underbrace{h(0)x(n)}_{\text{path }0} + \underbrace{h(1)x(n-1)}_{\text{path }1} + \underbrace{h(2)x(n-2)}_{\text{path }2} + \cdots + w(n)$$
+$$y(n) = \underbrace{h(0)x(n)}_{\text{delay }0} + \underbrace{h(1)x(n-1)}_{\text{delay }1\text{ sample}} + \underbrace{h(2)x(n-2)}_{\text{delay }2\text{ samples}} + \cdots + w(n)$$
 
 or, more compactly,
 
@@ -503,28 +503,68 @@ If the sampling period is $T_s$, the delay represented by tap $l$ is
 
 $$\boxed{\tau_l=lT_s.}$$
 
-For example, when $T_s=0.25\,\mu\text{s}$, tap $l=4$ represents a discrete delay of $1\,\mu\text{s}$. A physical propagation path with continuous delay $\tau_p$ is mapped approximately to the nearest discrete delay bin:
+For example, when $T_s=0.25\,\mu\text{s}$, tap $l=4$ represents a discrete delay of $1\,\mu\text{s}$.
+
+**From physical paths to taps.** Where do the numbers $h(l)$ come from? Follow one transmission through the channel and into the receiver.
+
+*Step 1: the physical channel.* Path $p$ delivers a copy of the signal after a delay $\tau_p$, with complex gain $c_p=a_pe^{j\phi_p}$, where $a_p$ is its magnitude and $\phi_p$ its phase. Delays are continuous; nothing forces $\tau_p$ to be a multiple of $T_s$. As a continuous-time impulse response, the channel is a set of spikes:
+
+$$h(\tau)=\sum_p c_p\,\delta(\tau-\tau_p).$$
+
+*Step 2: the receiver band-limits.* The spikes in $h(\tau)$ are never observed directly, because both ends of the link filter the signal. The transmitter shapes each symbol into a pulse, and a receiver that samples at $f_s$ must low-pass filter to a bandwidth of about $f_s$ before sampling; otherwise sampling would alias.
+
+Define $g(\tau)$ as **what the receiver would observe if the channel were a single perfect path**, with gain $1$ and delay $0$. It is the transmit pulse after it has passed through the receive filter, so it is the end-to-end response of the two filters alone, with no channel in between. Because the receive filter passes only a bandwidth of about $f_s$, its output cannot change faster than about once per $1/f_s=T_s$. So $g(\tau)$ is a single pulse, peaked at $\tau=0$ and about one sample period wide, instead of a spike.
+
+A real channel delivers several paths. Path $p$ is the perfect path scaled by $c_p$ and delayed by $\tau_p$, so it produces the same pulse, scaled and shifted: $c_p\,g(\tau-\tau_p)$. The receiver observes the sum of these pulses:
+
+$$h_g(\tau)=\sum_p c_p\,g(\tau-\tau_p).$$
+
+In words: every spike of $h(\tau)$ is replaced by a copy of the pulse $g$, centred on that spike's delay.
+
+For an ideal low-pass filter of bandwidth $f_s$, the pulse is $g(\tau)=\operatorname{sinc}(\tau/T_s)$, with $\operatorname{sinc}(u)=\sin(\pi u)/(\pi u)$. It equals $1$ at $u=0$ and $0$ at every other integer. Practical systems use smoother pulses, such as the raised cosine, with the same width and shorter tails.
+
+*Step 3: the receiver samples.* The taps are the samples of this spread-out response at $\tau=lT_s$:
+
+$$\boxed{h(l)=h_g(lT_s)=\sum_p c_p\,g(lT_s-\tau_p)=\sum_p c_p\operatorname{sinc}\!\left(l-\frac{\tau_p}{T_s}\right).}$$
+
+This is the exact discrete-time channel. Nothing in the receiver assigns paths to taps. Every tap is simply a sample, and every path contributes to every tap, by the value $g$ takes at that distance.
+
+*Step 4: the nearest-bin approximation.* Because $g$ is sharply peaked, a path puts most of its weight on the sample nearest to it. Measure the delay in samples, $\tau_p/T_s$. In the demonstration below, path B has $\tau_p=0.55\,\mu\text{s}$ and $T_s=0.25\,\mu\text{s}$, so $\tau_p/T_s=2.2$, and its weights on the nearby taps are
+
+| tap $l$ | $1$ | $2$ | $3$ |
+|---|---|---|---|
+| $\operatorname{sinc}(l-2.2)$ | $-0.16$ | $\mathbf{0.94}$ | $0.23$ |
+
+with less than $0.11$ on every other tap. Keeping only the largest term credits the whole path to tap $2$:
 
 $$l_p\approx \operatorname{round}\!\left(\frac{\tau_p}{T_s}\right).$$
 
-A tap should not always be interpreted as exactly one physical path. If several paths have delays that are too close to be resolved at the current sampling rate, they enter the same delay bin. Their complex gains then add:
+This rounding is a simplification made when writing the model, not an operation performed by the receiver. Under it, tap $l$ collects every path whose delay falls in the interval $\big[(l-\tfrac12)T_s,\,(l+\tfrac12)T_s\big)$, called a **delay bin**, and their complex gains add:
 
-$$\boxed{h(l)=\sum_{p:\,l_p=l} a_p e^{j\phi_p}},$$
+$$\boxed{h(l)\approx\sum_{p:\,l_p=l} a_p e^{j\phi_p}}.$$
 
-where $a_p$, $\phi_p$, and $\tau_p$ are the magnitude, phase, and delay of physical path $p$. Consequently, one tap may contain a direct path, one reflected path, or the combined contribution of several nearly coincident paths. The most precise interpretation is:
+The approximation is good when $\tau_p/T_s$ is close to an integer and worst halfway between. At $\tau_p/T_s=2.5$, $\operatorname{sinc}(\pm0.5)\approx0.64$, so the path appears equally in taps $2$ and $3$, and rounding to either one is wrong.
+
+*Step 5: resolution.* Two paths whose delays differ by much less than $T_s$ produce almost the same samples. The receiver cannot tell them apart; it sees one tap whose gain is the sum of theirs. Depending on their phases the sum can be larger than either path (reinforcement) or nearly zero (cancellation). Raising $f_s$ shrinks $T_s$, narrows the pulse $g$, and eventually separates them. One tap may therefore contain a direct path, one reflected path, or the combined contribution of several nearly coincident paths. The most precise interpretation is:
 
 > A channel tap is one **resolvable discrete-delay component** of the sampled channel impulse response.
 
-The interactive demonstration below connects four views of the same process:
+**Reading the demonstration.** The figure below draws these steps on one shared delay axis.
 
-1. continuous-time physical propagation paths;
-2. quantization of path delays into discrete delay bins;
-3. the resulting channel impulse response $h(l)$;
-4. the tapped-delay-line computation of $y(n)=\sum_l h(l)x(n-l)+w(n)$.
+- **Upper half (step 1).** The physical paths A, B and C are spikes at their delays $\tau_p$, with height $\lvert a_p\rvert$. Each is labelled with its delay in samples, $\tau_p/T_s$.
+- **Lower half.** The taps $\lvert h(l)\rvert$, each drawn directly below its delay $lT_s$. The **model** switch chooses how they are computed:
+  - *band-limited sampling* (steps 2–3). The grey curve is $\lvert h_g(\tau)\rvert$; the taps are its samples, at the vertical hairlines.
+  - *nearest bin* (step 4). The hairlines are the bin edges, and each path's dashed guide shows the bin it is rounded into.
+- **Table.** Each tap as a complex number. Under band-limited sampling, each contributing path is listed with its weight $\operatorname{sinc}(l-\tau_p/T_s)$.
+- **Bottom.** The tapped delay line that computes $y(n)=\sum_l h(l)x(n-l)+w(n)$ from these taps.
 
-Change the sampling rate to see how the delay resolution changes. Move two paths into the same delay bin to observe that their complex coefficients combine; changing their phases can produce reinforcement or cancellation.
+Things to try:
 
-<iframe src="./CourseADSP2026/Fig/Chapter_1/multipath_channel_tap_interactive.html" width="100%" height="2200" style="border:0; border-radius:12px;" title="Interactive multipath channel tap demonstration"></iframe>
+1. **Half-sample delay.** Path B sits at $\tau_p/T_s=2.5$. Under band-limited sampling it splits evenly between taps $2$ and $3$. Switch to *nearest bin* to see what the approximation discards.
+2. **Constructive merge** and **Destructive merge.** B and C are $0.05\,\mu\text{s}$ apart, far less than $T_s=0.25\,\mu\text{s}$, so they share tap $2$. With equal phases the tap grows; with opposite phases it nearly vanishes.
+3. **Raise $f_s$** in either merge preset. At $f_s=6$ MHz, B and C fall into different bins ($3$ and $4$). At $7$ MHz they round into one bin again. That is an artefact of rounding: under band-limited sampling the two pulses pull apart gradually as $f_s$ grows.
+
+{% include figures/multipath-taps.html %}
 
 **Why OFDM helps.** Directly undoing the time-domain convolution $h(n)\ast x(n)$ can be difficult. OFDM is designed so that, after CP removal and an FFT, the channel becomes a simple per-subcarrier multiplication:
 
@@ -799,19 +839,28 @@ How do we characterize discrete-time systems and design them to perform desired 
 
 Undergraduate DSP courses are organized around two pillars:
 
-```
-Undergraduate DSP
-├── Transforms
-│   ├── DTFT — spectrum of infinite-length sequences
-│   ├── z-Transform — generalization to the complex plane
-│   ├── DFT — finite-length, numerical computation
-│   └── FFT — fast algorithm for the DFT
-│
-└── Filters
-    ├── FIR filter structures and design
-    ├── IIR filter structures and design
-    └── Special filter classes (allpass, minimum-phase, linear-phase)
-```
+<div class="course-tree">
+  <div class="tree-root">Undergraduate DSP</div>
+  <ul>
+    <li>
+      <span class="branch">Transforms</span>
+      <ul>
+        <li>DTFT <span class="note">— spectrum of infinite-length sequences</span></li>
+        <li>z-Transform <span class="note">— generalization to the complex plane</span></li>
+        <li>DFT <span class="note">— finite-length, numerical computation</span></li>
+        <li>FFT <span class="note">— fast algorithm for the DFT</span></li>
+      </ul>
+    </li>
+    <li>
+      <span class="branch">Filters</span>
+      <ul>
+        <li>FIR filter structures and design</li>
+        <li>IIR filter structures and design</li>
+        <li>Special filter classes (allpass, minimum-phase, linear-phase)</li>
+      </ul>
+    </li>
+  </ul>
+</div>
 
 This chapter reviews these foundations as preparation for the **stochastic signal processing** topics in subsequent chapters. The emphasis shifts from deterministic signals to **random signals** — signals characterized by statistical properties (mean, autocorrelation, power spectrum) rather than exact waveforms.
 
@@ -1682,21 +1731,17 @@ However, production systems use several different platforms depending on where t
 
 A typical real-time sensing chain is
 
-```text
-ADC
- ↓
-FPGA / DSP / ASIC
-  digital down-conversion
-  filtering and decimation
-  FFT or pulse compression
-  preliminary beamforming
- ↓
-CPU / GPU
-  visualization
-  tracking
-  detection and recognition
-  neural-network inference
-```
+1. **ADC**
+2. **FPGA / DSP / ASIC**
+   - digital down-conversion
+   - filtering and decimation
+   - FFT or pulse compression
+   - preliminary beamforming
+3. **CPU / GPU**
+   - visualization
+   - tracking
+   - detection and recognition
+   - neural-network inference
 
 Therefore, the most accurate practical summary is:
 
@@ -1769,22 +1814,11 @@ Thus, one large FFT can benefit from a GPU, but it does not always achieve the s
 
 GPU acceleration is most useful when the FFT is part of a longer GPU pipeline, for example:
 
-```text
-GPU-resident input
- → FFT
- → frequency-domain multiplication
- → inverse FFT
- → neural network or image reconstruction
-```
+<p class="flow-chain">GPU-resident input<span class="chain-arrow">→</span>FFT<span class="chain-arrow">→</span>frequency-domain multiplication<span class="chain-arrow">→</span>inverse FFT<span class="chain-arrow">→</span>neural network or image reconstruction</p>
 
 If the program instead performs
 
-```text
-CPU memory
- → copy to GPU
- → one small FFT
- → copy back to CPU
-```
+<p class="flow-chain">CPU memory<span class="chain-arrow">→</span>copy to GPU<span class="chain-arrow">→</span>one small FFT<span class="chain-arrow">→</span>copy back to CPU</p>
 
 PCIe transfer and kernel-launch overhead may dominate the actual FFT computation. A small CPU FFT may then be faster end to end.
 
@@ -1811,13 +1845,7 @@ It is incorrect to describe a GPU as one high-frequency execution path and an FP
 - a **DSP** provides programmable signal-processing cores with specialized multiply-accumulate and addressing instructions;
 - an **ASIC** fixes a custom design permanently for maximum efficiency at production scale.
 
-For a fixed streaming chain such as
-
-```text
-DDC → FIR → FFT → beamforming
-```
-
-an FPGA or ASIC can connect dedicated stages directly with on-chip FIFOs, use carefully selected fixed-point widths, and avoid repeated trips through general-purpose memory. This can give much lower and more predictable latency and power.
+For a fixed streaming chain such as DDC<span class="chain-arrow">→</span>FIR<span class="chain-arrow">→</span>FFT<span class="chain-arrow">→</span>beamforming, an FPGA or ASIC can connect dedicated stages directly with on-chip FIFOs, use carefully selected fixed-point widths, and avoid repeated trips through general-purpose memory. This can give much lower and more predictable latency and power.
 
 For a flexible offline pipeline with many frames, channels, or experiments, the GPU is often more practical because it combines high throughput with mature software libraries and easy reprogramming.
 
@@ -2056,16 +2084,6 @@ Even though the difference equation has only two terms, the impulse response is 
 >
 > The denominator $\lvert e^{j\omega} - a\rvert$ is the **Euclidean distance** in the complex plane from the unit-circle point $e^{j\omega}$ to the pole $z = a$. As $\omega$ sweeps from $0$ to $\pi$, this distance changes, and the magnitude response is **large wherever the unit circle passes closest to the pole** and small where it is farthest away.
 >
-> ```
->       Im
->        |         pole at z=a (positive real → near z=+1 → near ω=0)
->        |      ↑ large gain at ω=0 (DC)
->  ------+------●------------ Re
->        |   (a,0)    z=+1 is close to the pole → small distance → large magnitude
->        |
->        |       z=−1 is far from the pole → large distance → small magnitude
-> ```
->
 > **③ Lowpass filter: $0 < a < 1$ (pole on the positive real axis)**
 >
 > The pole sits close to the point $z = +1$ (which corresponds to DC, $\omega = 0$):
@@ -2091,6 +2109,8 @@ Even though the difference equation has only two terms, the impulse response is 
 > **⑤ Why more efficient than FIR**
 >
 > An FIR filter with $M$ taps achieves its frequency selectivity by choosing $M+1$ coefficients — more taps means sharper cutoff, but always at the cost of $M+1$ multiplications per sample. A single-pole IIR requires **exactly 1 multiplication and 1 addition per sample**, regardless of how sharp the desired rolloff is: sharpening is achieved by pushing $\lvert a\rvert$ closer to $1$ — a change to a single number, not an increase in computation. This is the fundamental computational advantage of poles over taps: a pole close to the unit circle creates a tall, narrow peak in $\lvert H(e^{j\omega})\rvert$ essentially for free.
+
+{% include figures/pole-zplane.html %}
 
 > ![Figure 3.0a](<./CourseADSP2026/Fig/Chapter_1/fig_3_0a.png>)
 >

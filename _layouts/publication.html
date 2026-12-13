@@ -355,205 +355,152 @@
         margin: 0 auto;
       }
 
-      /* Enhanced Code block styles with elegant design */
+      /* Code blocks — quiet ink on paper.  A flat tint and a hairline
+         rule are enough to set code apart from prose: no rainbow accent
+         bar, no gradient wash, no shadow, no hover lift. */
       pre {
-        background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
-        border-radius: 12px;
-        padding: 24px;
+        background: #f7f8fa;
+        border: 1px solid #e1e6ec;
+        border-radius: 10px;
+        padding: 18px 22px;
         overflow-x: auto;
-        margin: 1.5em 0;
-        border: 1px solid #e2e8f0;
-        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-        position: relative;
-        transition: all 0.3s ease;
+        margin: 1.4em 0;
       }
 
-      pre:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
-      }
-
-      /* Add a subtle top border accent */
-      pre::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        height: 3px;
-        background: linear-gradient(90deg, #3b82f6, #06b6d4, #10b981);
-        border-radius: 12px 12px 0 0;
-      }
-
+      /* One monospace face for real code: prefer faces that ship with
+         the OS and cover box-drawing glyphs at the mono advance, so
+         diagrams and indents never mix two fonts. */
       code {
-        font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Roboto Mono', 'Source Code Pro', Consolas, 'Liberation Mono', Menlo, Courier, monospace;
-        font-size: 15px;
-        line-height: 1.6;
+        font-family: 'SF Mono', 'Cascadia Mono', Consolas, Menlo, Monaco, 'Liberation Mono', 'DejaVu Sans Mono', monospace;
+        font-size: 14px;
+        line-height: 1.55;
+        letter-spacing: 0;
         color: #1e293b;
         font-weight: 400;
       }
 
-      /* Enhanced inline code styles */
+      /* Inline code chips — quiet ink-on-paper marks, not little cards.
+         One flat tint, no border, no shadow, no hover lift. Set in the
+         page's own serif so terms read as prose units; pre blocks keep
+         their monospace face for real code. */
       :not(pre) > code {
-        background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
-        border-radius: 6px;
-        padding: 0.25em 0.5em;
-        font-size: 0.875em;
+        background-color: rgba(100, 116, 139, 0.10);
+        border-radius: 0.35em;
+        padding: 0.16em 0.4em;
+        font-family: inherit;
+        font-size: 0.85em;
         font-weight: 500;
-        color: #475569;
-        border: 1px solid #cbd5e1;
-        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
-        transition: all 0.2s ease;
+        letter-spacing: 0;
+        color: #334155;
+        transition: background-color 150ms ease-out;
       }
 
       :not(pre) > code:hover {
-        background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%);
-        transform: translateY(-1px);
-        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        background-color: rgba(100, 116, 139, 0.17);
       }
 
-      /* Enhanced Table styles with rounded corners and hover effects */
+      /* A chip riding inside a link inherits the link's ink instead of
+         fighting it with its own box and color. */
+      a > code,
+      a code {
+        color: inherit;
+        background-color: rgba(37, 99, 235, 0.08);
+      }
+
+      a:hover code {
+        background-color: rgba(37, 99, 235, 0.15);
+      }
+
+      /* ============================================================
+         Tables — three-line (booktabs) style
+         ------------------------------------------------------------
+         Structure comes from rules alone: a heavy rule above the
+         header, a hairline under it, a heavy rule closing the table.
+         No fills, no vertical rules, no shadow, no rounded card —
+         the table belongs to the page's typography instead of
+         floating as a card inside a card.
+         ============================================================ */
       table {
-        border-collapse: separate;
+        --tbl-ink: #111827;
+        --tbl-text: #26364a;
+        --tbl-muted: #52647a;
+        --tbl-rule: #111827;
+        --tbl-hover: rgba(17, 24, 39, 0.04);
+        border-collapse: collapse;
         border-spacing: 0;
         width: 100%;
-        margin: 2em 0;
-        overflow: hidden;
-        border-radius: 12px;
-        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.1);
-        font-family: 'Crimson Pro', serif;
+        margin: 1.9em 0;
+        background: transparent;
+        box-shadow: none;
+        font-family: 'Crimson Pro', Georgia, 'Times New Roman', serif;
         font-size: 18px;
-        background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
-        transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-        position: relative;
+        line-height: 1.5;
+        color: var(--tbl-text);
       }
 
-      /* Table hover effect */
-      table:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12), 0 4px 10px rgba(0, 0, 0, 0.08);
-      }
-
-      /* Add subtle gradient border */
-      table::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        height: 3px;
-        background: linear-gradient(90deg, #3b82f6, #06b6d4, #10b981, #f59e0b);
-        border-radius: 12px 12px 0 0;
-        z-index: 1;
-      }
-      
-      th, td {
-        padding: 16px 20px;
+      caption {
+        caption-side: top;
+        padding-bottom: 0.6em;
         text-align: left;
-        border: none;
-        position: relative;
-        transition: all 0.2s ease;
+        font-size: 0.86em;
+        color: var(--tbl-muted);
       }
 
-      /* Table header styling */
-      th {
-        background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
-        font-weight: 700;
-        color: #1e293b;
-        font-size: 16px;
-        letter-spacing: 0.025em;
-        text-transform: uppercase;
-        border-bottom: 2px solid #cbd5e1;
-        position: relative;
+      th, td {
+        padding: 0.66em 1em;
+        border: 0;
+        background: transparent;
+        text-align: left;
+        /* Figures line up by place value, not by glyph width. */
+        font-variant-numeric: tabular-nums;
       }
 
-      /* First header cell rounded corner */
-      th:first-child {
-        border-top-left-radius: 12px;
+      /* Header: same size and case as the body, set in semibold.
+         The rules above and below carry the hierarchy. */
+      thead th {
+        padding-top: 0.6em;
+        padding-bottom: 0.55em;
+        border-top: 2px solid var(--tbl-rule);
+        border-bottom: 1px solid var(--tbl-rule);
+        color: var(--tbl-ink);
+        font-size: 1em;
+        font-weight: 600;
+        letter-spacing: 0;
+        text-transform: none;
       }
 
-      /* Last header cell rounded corner */
-      th:last-child {
-        border-top-right-radius: 12px;
+      tbody tr:last-child td,
+      tfoot tr:last-child td {
+        border-bottom: 2px solid var(--tbl-rule);
       }
 
-      /* Table body styling */
+      /* Reading aid for wide rows: a whisper of ink and nothing else. */
       tbody tr {
-        transition: all 0.2s ease;
-        border-bottom: 1px solid rgba(226, 232, 240, 0.5);
+        transition: background-color 120ms ease-out;
       }
 
       tbody tr:hover {
-        background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
-        transform: scale(1.002);
-        box-shadow: inset 0 0 0 1px rgba(59, 130, 246, 0.1);
+        background-color: var(--tbl-hover);
       }
 
-      tbody tr:nth-child(even) {
-        background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
-      }
-
-      tbody tr:nth-child(even):hover {
-        background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
-      }
-
-      /* Last row rounded corners */
-      tbody tr:last-child td:first-child {
-        border-bottom-left-radius: 12px;
-      }
-
-      tbody tr:last-child td:last-child {
-        border-bottom-right-radius: 12px;
-      }
-
-      /* Cell hover effect */
-      td {
-        color: #374151;
-        line-height: 1.6;
-      }
-
-      td:hover {
-        background-color: rgba(59, 130, 246, 0.05);
-        color: #1e293b;
-      }
-
-/* 论文标题背景框样式 - 完全仿照itemize列表项 */
+      /* Paper titles — set by weight and ink alone, like a bibliography
+         head: no tinted bar, no colored rule, no shadow, no hover slide.
+         The entry's own structure (title / authors / venue / links)
+         carries the hierarchy. */
       .title {
-        position: relative;
-        margin-bottom: 0.3em;
-        padding: 2px 3px;
-        background: linear-gradient(135deg, #f0f9ff 0%, #bae6fd 100%);
-        border-radius: 3px;
-        border-left: 4px solid #3b82f6;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-        transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-        line-height: 1.6;
-        color: #000000 !important;
+        margin-bottom: 0.18em;
+        line-height: 1.45;
+        color: #111827 !important;
+        font-weight: 600;
+        letter-spacing: -0.006em;
       }
 
-      .title:hover {
-        transform: translateX(8px);
-        background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
-        border-left-color: #2563eb;
-        box-shadow: 0 4px 16px rgba(59, 130, 246, 0.15);
-        color: #1e3a8a !important;
-      }
-
-      /* 确保标题内的链接样式正确 */
+      /* A linked title keeps the entry's ink: navy and semibold, with
+         the site-wide underline on hover — no filled wash of its own. */
       .title a {
-        color: #1e40af !important;
+        color: #1e3a8a !important;
         font-weight: 600;
         text-decoration: none;
-        display: block;
-        border-radius: 4px;
-        padding: 2px 4px;
-        margin: -2px -4px;
-        transition: all 0.2s ease;
-      }
-
-      .title a:hover {
-        background-color: rgba(30, 64, 175, 0.1);
-        color: #1e3a8a !important;
       }
 
 /* Enhanced Lists styling */
@@ -666,26 +613,21 @@
         width: 100%;
       }
 
-      /* Blockquote styling */
+      /* Blockquote styling
+         A quotation is a voice change, not a box: a quiet hairline rule,
+         no fill, no blanket italic, no hover recolor. */
       blockquote {
-        border-left: 4px solid #ddeafc;
-        margin: 1.5em 0;
-        padding: 1em 1.5em;
-        background-color: #f8fbff;
-        font-style: italic;
-        color: #000000;
-        transition: border-left-color 0.3s ease, background-color 0.3s ease;
+        border-left: 2px solid #d6dce4;
+        margin: 1.4em 0;
+        padding: 0.05em 0 0.05em 1.1em;
+        background-color: transparent;
+        color: #364152;
       }
 
-      /* Drop the trailing margin of the last inner element so the box
+      /* Drop the trailing margin of the last inner element so the block
          hugs its text instead of leaving a blank band at the bottom. */
       blockquote > :last-child {
         margin-bottom: 0;
-      }
-
-      blockquote:hover {
-        border-left-color: #4da6ff;
-        background-color: #f0f8ff;
       }
 
       @media screen and (max-width: 768px) {
@@ -769,16 +711,10 @@
         /* Mobile table adjustments */
         table {
           font-size: 16px;
-          border-radius: 8px;
-        }
-        
-        th, td {
-          padding: 10px 12px;
-          font-size: 0.9rem;
         }
 
-        th {
-          font-size: 0.85rem;
+        th, td {
+          padding: 0.5em 0.6em;
         }
 
       }
@@ -786,28 +722,12 @@
       /* Dark mode support */
       @media (prefers-color-scheme: dark) {
 
-  /* 在这里添加标题的暗色模式样式 */
         .title {
-          background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
-          border-left-color: #60a5fa;
-          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-          color: #cbd5e1 !important;
-        }
-
-        .title:hover {
-          background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
-          border-left-color: #93c5fd;
-          box-shadow: 0 4px 16px rgba(96, 165, 250, 0.25);
-          color: #cbd5e1 !important;
+          color: #f3f4f6 !important;
         }
 
         .title a {
           color: #93c5fd !important;
-        }
-
-        .title a:hover {
-          background-color: rgba(147, 197, 253, 0.15);
-          color: #dbeafe !important;
         }
 
 /* Dark mode list adjustments */
@@ -930,29 +850,15 @@
         }
 
         blockquote {
-          background-color: #2d3748;
-          border-left-color: #4a5568;
-          color: #cbd5e0;
+          background-color: transparent;
+          border-left-color: #3a424d;
+          color: #c3ccd8;
         }
 
-        blockquote:hover {
-          border-left-color: #4da6ff;
-          background-color: #1a2332;
-        }
-
-        /* Dark mode code blocks */
+        /* Dark mode code blocks — same flat surface, drawn in dark ink. */
         pre {
-          background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-          border-color: #334155;
-          box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.2);
-        }
-
-        pre:hover {
-          box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.4), 0 4px 6px -2px rgba(0, 0, 0, 0.3);
-        }
-
-        pre::before {
-          background: linear-gradient(90deg, #60a5fa, #34d399, #fbbf24);
+          background: #1f242c;
+          border-color: #333a45;
         }
 
         code {
@@ -960,59 +866,30 @@
         }
 
         :not(pre) > code {
-          background: linear-gradient(135deg, #334155 0%, #475569 100%);
+          background-color: rgba(148, 163, 184, 0.14);
           color: #cbd5e1;
-          border-color: #475569;
         }
 
         :not(pre) > code:hover {
-          background: linear-gradient(135deg, #475569 0%, #64748b 100%);
+          background-color: rgba(148, 163, 184, 0.22);
         }
-        
-        /* Dark mode enhanced table styles */
+
+        a > code,
+        a code {
+          background-color: rgba(96, 165, 250, 0.14);
+        }
+
+        a:hover code {
+          background-color: rgba(96, 165, 250, 0.22);
+        }
+
+        /* Dark mode: the same three rules, drawn in light ink. */
         table {
-          background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-          box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4), 0 1px 3px rgba(0, 0, 0, 0.3);
-        }
-
-        table:hover {
-          box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5), 0 4px 10px rgba(0, 0, 0, 0.4);
-        }
-
-        table::before {
-          background: linear-gradient(90deg, #60a5fa, #34d399, #fbbf24, #f472b6);
-        }
-        
-        th {
-          background: linear-gradient(135deg, #334155 0%, #475569 100%);
-          color: #f1f5f9;
-          border-bottom-color: #64748b;
-        }
-
-        tbody tr {
-          border-bottom-color: rgba(100, 116, 139, 0.3);
-        }
-
-        tbody tr:hover {
-          background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%);
-          box-shadow: inset 0 0 0 1px rgba(96, 165, 250, 0.2);
-        }
-
-        tbody tr:nth-child(even) {
-          background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-        }
-
-        tbody tr:nth-child(even):hover {
-          background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%);
-        }
-        
-        td {
-          color: #cbd5e1;
-        }
-
-        td:hover {
-          background-color: rgba(96, 165, 250, 0.1);
-          color: #f1f5f9;
+          --tbl-ink: #f3f4f6;
+          --tbl-text: #dbe5f0;
+          --tbl-muted: #afbdcc;
+          --tbl-rule: #e5e7eb;
+          --tbl-hover: rgba(255, 255, 255, 0.05);
         }
       }
 
@@ -1034,74 +911,69 @@
         padding-left: 0;
       }
 
-      /* 美化venue标注 */
+      /* Venue ribbon on a teaser image — a quiet stamp, not a sticker:
+         one solid ink-navy, no glow, no hover scale. */
       .badge {
         position: absolute;
         top: 0px;
         left: 0px;
-        background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+        background: #1e3a8a;
         color: white;
-        padding: 6px 12px;
-        font-size: 16px;
+        padding: 4px 9px;
+        font-size: 12px;
         font-weight: 600;
-        border-radius: 0 0 12px 0;
-        box-shadow: 0 2px 8px rgba(0, 123, 255, 0.3);
+        border-radius: 0 0 8px 0;
+        box-shadow: none;
         text-transform: uppercase;
-        letter-spacing: 0.5px;
-        transition: all 0.3s ease;
-        border: 1px solid rgba(255, 255, 255, 0.2);
+        letter-spacing: 0.07em;
+        border: 0;
       }
 
-      .badge:hover {
-        transform: scale(1.05);
-        box-shadow: 0 4px 16px rgba(0, 123, 255, 0.4);
-      }
-
-
-      /* 美化PDF和Code按钮 */
+      /* PDF / Code buttons — quiet outline chips: a hairline and ink,
+         no gradient fill, no glow, no lift.  Press feedback lives on
+         pointer-down as a deeper wash. */
       .btn {
         display: inline-block;
-        padding: 2px 6px;
+        padding: 2px 8px;
         margin-right: 6px;
-        background: linear-gradient(135deg, #f0f8ff 0%, #e6f3ff 100%);
-        color: #4a90e2;
+        background: #ffffff;
+        color: #1e3a8a;
         text-decoration: none;
-        border-radius: 8px;
+        border-radius: 6px;
         font-size: 12px;
-        font-weight: 400;
-        transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-        box-shadow: 0 1px 4px rgba(74, 144, 226, 0.15);
-        border: 1px solid rgba(74, 144, 226, 0.2);
-        backdrop-filter: blur(10px);
+        font-weight: 500;
+        letter-spacing: 0.01em;
+        transition: background-color 140ms ease-out, border-color 140ms ease-out, color 140ms ease-out;
+        border: 1px solid #cdd6e0;
       }
 
       .btn:hover {
-        transform: translateY(-1px);
-        box-shadow: 0 2px 8px rgba(74, 144, 226, 0.25);
-        background: linear-gradient(135deg, #e6f3ff 0%, #d6eaff 100%);
-        color: #3a7bc8;
-        border-color: rgba(74, 144, 226, 0.3);
+        background: #f2f5f9;
+        color: #172554;
+        border-color: #aebccc;
       }
 
       .btn:active {
-        transform: translateY(0);
-        transition: transform 0.1s ease;
+        background: #e9eef4;
+        transition-duration: 60ms;
       }
 
       /* Dark mode adjustments for buttons */
       @media (prefers-color-scheme: dark) {
         .btn {
-          background: linear-gradient(135deg, rgba(30, 58, 138, 0.6) 0%, rgba(59, 130, 246, 0.6) 100%);
+          background: transparent;
           color: #93c5fd;
-          border-color: rgba(147, 197, 253, 0.3);
-          box-shadow: 0 1px 4px rgba(59, 130, 246, 0.2);
+          border-color: #3d4652;
         }
 
         .btn:hover {
-          background: linear-gradient(135deg, rgba(59, 130, 246, 0.7) 0%, rgba(96, 165, 250, 0.7) 100%);
-          color: #dbeafe;
-          box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
-          border-color: rgba(147, 197, 253, 0.4);
+          background: rgba(147, 197, 253, 0.1);
+          color: #bfdbfe;
+          border-color: #4d5866;
+        }
+
+        .btn:active {
+          background: rgba(147, 197, 253, 0.16);
         }
       }
 

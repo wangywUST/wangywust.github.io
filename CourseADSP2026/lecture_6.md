@@ -2607,9 +2607,7 @@ A clear teaching sequence is:
 
 All figures displayed in this lecture are screenshots extracted from the textbook PDF and stored in:
 
-```text
-./CourseADSP2026/Fig/Chapter_6/
-```
+`./CourseADSP2026/Fig/Chapter_6/`
 
 | Lecture Figure | Textbook Figure | File |
 |----------------|-----------------|------|

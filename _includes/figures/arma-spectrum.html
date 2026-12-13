@@ -1,0 +1,589 @@
+<!--
+  Interactive figure — AR / MA / ARMA power spectra and their pole-zero
+  diagrams, driven by one conjugate pole pair and one conjugate zero pair.
+
+  Included inline with Jekyll's include tag, so it lives in the page's own
+  typography and scrolls with the page: no iframe, no card of its own, no
+  second scrollbar.  Everything is scoped under .as-figure, and the script
+  finds its own figure through document.currentScript, so the same fragment
+  also serves the standalone page arma_spectrum_explorer_interactive.html.
+-->
+<style>
+  .as-figure {
+    --as-ink: #111827;
+    --as-text: #26364a;
+    --as-muted: #52647a;
+    --as-rule: #d6dce4;
+    --as-axis: #9aa5b4;
+    --as-accent: #2563eb;
+    --as-link: #1e40af;
+    --as-surface: #ffffff;
+    --as-ar: #d34f4f;
+    --as-ma: #2869c7;
+    --as-arma: #34835b;
+    --as-plot-h: 300px;
+
+    margin: 1.8em 0 1.4em;
+    font-size: 18px;
+    line-height: 1.5;
+    color: var(--as-text);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  .as-figure *,
+  .as-figure *::before,
+  .as-figure *::after {
+    box-sizing: border-box;
+  }
+
+  /* Control strip: the four model parameters between two hairlines, and
+     the model choice for the pole-zero panel as quiet text actions. */
+  .as-controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.3em 2em;
+    padding: 0.55em 0;
+    border-top: 1px solid var(--as-rule);
+    border-bottom: 1px solid var(--as-rule);
+  }
+
+  .as-field {
+    display: flex;
+    align-items: center;
+    gap: 0.7em;
+    min-width: 0;
+    margin: 0;
+    color: var(--as-muted);
+  }
+
+  .as-field b {
+    flex: 0 0 3.6em;
+    font-weight: 600;
+    color: var(--as-text);
+    text-align: right;
+  }
+
+  .as-figure input[type='range'] {
+    -webkit-appearance: none;
+    appearance: none;
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 24px;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .as-figure input[type='range']::-webkit-slider-runnable-track {
+    height: 2px;
+    border-radius: 1px;
+    background: linear-gradient(
+      to right,
+      var(--as-ink) var(--as-fill, 50%),
+      var(--as-rule) var(--as-fill, 50%)
+    );
+  }
+
+  .as-figure input[type='range']::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    margin-top: -6px;
+    border: 1.5px solid var(--as-ink);
+    border-radius: 50%;
+    background: var(--as-surface);
+    box-shadow: 0 1px 2px rgba(17, 24, 39, 0.18);
+  }
+
+  .as-figure input[type='range']::-moz-range-track {
+    height: 2px;
+    border-radius: 1px;
+    background: var(--as-rule);
+  }
+
+  .as-figure input[type='range']::-moz-range-progress {
+    height: 2px;
+    border-radius: 1px;
+    background: var(--as-ink);
+  }
+
+  .as-figure input[type='range']::-moz-range-thumb {
+    width: 11px;
+    height: 11px;
+    border: 1.5px solid var(--as-ink);
+    border-radius: 50%;
+    background: var(--as-surface);
+  }
+
+  .as-figure input[type='range']:focus-visible {
+    outline: 2px solid var(--as-accent);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  .as-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    margin-top: 0.6em;
+  }
+
+  .as-actions button {
+    position: relative;
+    margin: 0;
+    padding: 0.2em 0.6em;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    color: var(--as-link);
+    font: inherit;
+    cursor: pointer;
+    transition: background-color 140ms ease-out;
+  }
+
+  .as-actions button + button::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 24%;
+    bottom: 24%;
+    width: 1px;
+    background: var(--as-rule);
+  }
+
+  .as-actions button:hover {
+    background-color: rgba(30, 64, 175, 0.08);
+  }
+
+  .as-actions button:active {
+    background-color: rgba(30, 64, 175, 0.15);
+  }
+
+  .as-actions button:focus-visible {
+    outline: 2px solid var(--as-accent);
+    outline-offset: 1px;
+  }
+
+  /* The chosen model is set in the page's ink, not a filled button. */
+  .as-actions button[aria-pressed='true'] {
+    color: var(--as-ink);
+    font-weight: 600;
+  }
+
+  .as-state {
+    margin: 0.8em 0 0;
+    text-align: left;
+    color: var(--as-muted);
+  }
+
+  .as-figure b {
+    font-weight: 600;
+    color: var(--as-text);
+  }
+
+  .as-dot {
+    padding: 0 0.45em;
+  }
+
+  .as-panels {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0 2.4em;
+    align-items: start;
+    margin-top: 1.3em;
+  }
+
+  .as-panel {
+    margin: 0;
+    min-width: 0;
+  }
+
+  .as-panel figcaption {
+    margin-bottom: 0.45em;
+    text-align: center;
+    color: var(--as-muted);
+  }
+
+  .as-panel canvas {
+    display: block;
+  }
+
+  #as-pz {
+    width: var(--as-plot-h);
+    max-width: 100%;
+    height: var(--as-plot-h);
+    margin: 0 auto;
+  }
+
+  #as-spectrum {
+    width: 100%;
+    height: var(--as-plot-h);
+  }
+
+  .as-key {
+    display: inline-block;
+    width: 16px;
+    height: 2px;
+    margin: 0 0.45em 0.25em 0.9em;
+    vertical-align: middle;
+  }
+
+  .as-key-ar { background: var(--as-ar); }
+  .as-key-ma { background: var(--as-ma); }
+  .as-key-arma { background: var(--as-arma); height: 3px; }
+
+  /* The three difference equations, as one ruled block of text. */
+  .as-eqs {
+    margin-top: 1.2em;
+    border-top: 1px solid var(--as-rule);
+  }
+
+  .as-eqs p {
+    margin: 0;
+    padding: 0.45em 0;
+    border-bottom: 1px solid var(--as-rule);
+    color: var(--as-text);
+  }
+
+  .as-eqname {
+    display: inline-block;
+    min-width: 7em;
+    color: var(--as-muted);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .as-figure {
+      --as-ink: #f3f4f6;
+      --as-text: #dbe5f0;
+      --as-muted: #afbdcc;
+      --as-rule: #343a43;
+      --as-axis: #6b7684;
+      --as-accent: #60a5fa;
+      --as-link: #93c5fd;
+      --as-surface: #181c22;
+      --as-ar: #ff7770;
+      --as-ma: #69a8ff;
+      --as-arma: #62cf91;
+    }
+
+    .as-actions button:hover {
+      background-color: rgba(147, 197, 253, 0.12);
+    }
+
+    .as-actions button:active {
+      background-color: rgba(147, 197, 253, 0.2);
+    }
+  }
+
+  @media screen and (max-width: 780px) {
+    .as-figure {
+      --as-plot-h: 240px;
+    }
+
+    .as-controls {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .as-panels {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.3em;
+    }
+  }
+</style>
+<figure class="as-figure">
+  <div class="as-controls">
+    <label class="as-field">r<sub>p</sub> <input id="as-rp" type="range" min="0.05" max="0.98" step="0.01" value="0.88" aria-label="Pole radius"><b id="as-rp-v">0.88</b></label>
+    <label class="as-field">θ<sub>p</sub> <input id="as-tp" type="range" min="0.03" max="0.97" step="0.01" value="0.30" aria-label="Pole angle, in units of pi"><b id="as-tp-v">0.30π</b></label>
+    <label class="as-field">r<sub>z</sub> <input id="as-rz" type="range" min="0.05" max="1.00" step="0.01" value="0.95" aria-label="Zero radius"><b id="as-rz-v">0.95</b></label>
+    <label class="as-field">θ<sub>z</sub> <input id="as-tz" type="range" min="0.03" max="0.97" step="0.01" value="0.68" aria-label="Zero angle, in units of pi"><b id="as-tz-v">0.68π</b></label>
+  </div>
+  <div class="as-actions" aria-label="Pole-zero diagram model">
+    <button type="button" data-as-model="ar" aria-pressed="false">AR(2)</button>
+    <button type="button" data-as-model="ma" aria-pressed="false">MA(2)</button>
+    <button type="button" data-as-model="arma" aria-pressed="true">ARMA(2,2)</button>
+  </div>
+
+  <p class="as-state">
+    pole-controlled peak near <b id="as-peak">0.30π</b><span class="as-dot">·</span>zero-controlled notch near <b id="as-notch">0.68π</b><span class="as-dot">·</span>moving either radius toward 1 strengthens its effect
+  </p>
+
+  <div class="as-panels">
+    <figure class="as-panel">
+      <figcaption>
+        <span class="as-key as-key-ar"></span>AR(2): poles only<span class="as-dot">·</span><span class="as-key as-key-ma"></span>MA(2): zeros only<span class="as-dot">·</span><span class="as-key as-key-arma"></span>ARMA(2,2): poles + zeros
+      </figcaption>
+      <canvas id="as-spectrum" role="img" aria-label="Power spectral density in dB over 0 to pi radians per sample for the AR, MA, and ARMA models"></canvas>
+    </figure>
+    <figure class="as-panel">
+      <figcaption><span id="as-pzname">ARMA(2,2)</span> pole-zero diagram<span class="as-dot">·</span>× poles<span class="as-dot">·</span>○ zeros<span class="as-dot">·</span>dashed |z| = 1</figcaption>
+      <canvas id="as-pz" role="img" aria-label="Pole-zero diagram in the z-plane for the selected model"></canvas>
+    </figure>
+  </div>
+
+  <div class="as-eqs">
+    <p><span class="as-eqname">AR(2)</span><span id="as-eq-ar"></span></p>
+    <p><span class="as-eqname">MA(2)</span><span id="as-eq-ma"></span></p>
+    <p><span class="as-eqname">ARMA(2,2)</span><span id="as-eq-arma"></span></p>
+  </div>
+
+  <script>
+    (() => {
+      const script = document.currentScript;
+      const root = script && script.closest('.as-figure');
+      if (!root || root.dataset.asReady) return;
+      root.dataset.asReady = 'true';
+
+      const $ = (id) => root.querySelector('#' + id);
+      const rp = $('as-rp');
+      const tp = $('as-tp');
+      const rz = $('as-rz');
+      const tz = $('as-tz');
+      const spectrum = $('as-spectrum');
+      const pz = $('as-pz');
+
+      let selected = 'arma';
+
+      /* A conjugate pair at radius r, angle t: A(z) = 1 + c1 z^-1 + c2 z^-2. */
+      const coeffs = (r, t) => [-2 * r * Math.cos(t), r * r];
+      const mag2 = (r, t, w) => {
+        const a = coeffs(r, t);
+        const re = 1 + a[0] * Math.cos(w) + a[1] * Math.cos(2 * w);
+        const im = -a[0] * Math.sin(w) - a[1] * Math.sin(2 * w);
+        return re * re + im * im;
+      };
+
+      /* −0.000 reads as 0.000, and a hyphen as a minus sign. */
+      const num = (value, digits) => {
+        let text = value.toFixed(digits);
+        if (/^-0(\.0+)?$/.test(text)) text = text.slice(1);
+        return text.replace('-', '−');
+      };
+
+      function palette() {
+        const style = getComputedStyle(root);
+        const read = (name) => style.getPropertyValue(name).trim();
+        return {
+          ink: read('--as-ink'),
+          text: read('--as-text'),
+          muted: read('--as-muted'),
+          rule: read('--as-rule'),
+          axis: read('--as-axis'),
+          surface: read('--as-surface'),
+          ar: read('--as-ar'),
+          ma: read('--as-ma'),
+          arma: read('--as-arma'),
+          font: style.fontFamily
+        };
+      }
+
+      /* Draw in CSS pixels at device resolution, so a hairline stays a
+         hairline on any display.  Returns null while the figure has no
+         layout yet (a closed lecture); the ResizeObserver below draws it
+         as soon as it does. */
+      function prepare(canvas) {
+        const w = canvas.clientWidth;
+        const h = canvas.clientHeight;
+        if (!w || !h) return null;
+        const dpr = Math.max(1, window.devicePixelRatio || 1);
+        const pw = Math.round(w * dpr);
+        const ph = Math.round(h * dpr);
+        if (canvas.width !== pw || canvas.height !== ph) {
+          canvas.width = pw;
+          canvas.height = ph;
+        }
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+        return { ctx, w, h };
+      }
+
+      function stroke(ctx, x1, y1, x2, y2, color, width) {
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.lineWidth = width;
+        ctx.strokeStyle = color;
+        ctx.stroke();
+      }
+
+      function label(ctx, pal, str, x, y, size, color, align, italic) {
+        ctx.font = (italic ? 'italic ' : '') + size + 'px ' + pal.font;
+        ctx.textAlign = align;
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillStyle = color;
+        ctx.fillText(str, x, y);
+      }
+
+      const params = () => ({
+        pr: parseFloat(rp.value),
+        pt: parseFloat(tp.value) * Math.PI,
+        zr: parseFloat(rz.value),
+        zt: parseFloat(tz.value) * Math.PI
+      });
+
+      function drawSpectrum(pal) {
+        const p = prepare(spectrum);
+        if (!p) return;
+        const { ctx, w, h } = p;
+        const L = 52;
+        const R = 16;
+        const T = 24;
+        const B = 40;
+        const pw = w - L - R;
+        const ph = h - T - B;
+        if (pw <= 0 || ph <= 0) return;
+
+        const { pr, pt, zr, zt } = params();
+        const ymin = -40;
+        const ymax = 40;
+        const xp = (omega) => L + (omega / Math.PI) * pw;
+        const yp = (db) => T + ((ymax - db) / (ymax - ymin)) * ph;
+
+        for (let db = ymin; db <= ymax; db += 20) {
+          stroke(ctx, L, yp(db), L + pw, yp(db), pal.rule, 1);
+          label(ctx, pal, num(db, 0) + ' dB', L - 9, yp(db) + 4.5, 13, pal.muted, 'right', false);
+        }
+        for (const [text, frac] of [['0', 0], ['0.25π', 0.25], ['0.5π', 0.5], ['0.75π', 0.75], ['π', 1]]) {
+          stroke(ctx, xp(frac * Math.PI), T, xp(frac * Math.PI), T + ph, pal.rule, 1);
+          label(ctx, pal, text, xp(frac * Math.PI), T + ph + 18, 13, pal.muted, 'center', false);
+        }
+        stroke(ctx, L, T + ph, L + pw, T + ph, pal.ink, 1);
+        stroke(ctx, L, T, L, T + ph, pal.ink, 1);
+        label(ctx, pal, 'PSD (dB, σ_w² = 1)', L, T - 8, 13, pal.muted, 'left', false);
+        /* One row below the tick labels, so the π tick never collides. */
+        label(ctx, pal, 'ω (rad/sample)', L + pw, T + ph + 34, 13, pal.muted, 'right', false);
+
+        const clampDb = (db) => Math.max(ymin, Math.min(ymax, db));
+        const curves = { ar: [], ma: [], arma: [] };
+        for (let i = 0; i <= 500; i++) {
+          const omega = (i / 500) * Math.PI;
+          const den = mag2(pr, pt, omega);
+          const numr = mag2(zr, zt, omega);
+          curves.ar.push([xp(omega), yp(clampDb(10 * Math.log10(1 / den)))]);
+          curves.ma.push([xp(omega), yp(clampDb(10 * Math.log10(numr)))]);
+          curves.arma.push([xp(omega), yp(clampDb(10 * Math.log10(numr / den)))]);
+        }
+        const line = (pts, color, width) => {
+          ctx.beginPath();
+          pts.forEach((pt2, i) => (i ? ctx.lineTo(pt2[0], pt2[1]) : ctx.moveTo(pt2[0], pt2[1])));
+          ctx.strokeStyle = color;
+          ctx.lineWidth = width;
+          ctx.stroke();
+        };
+        line(curves.ar, pal.ar, 1.5);
+        line(curves.ma, pal.ma, 1.5);
+        line(curves.arma, pal.arma, 2.5);
+      }
+
+      function drawPz(pal) {
+        const p = prepare(pz);
+        if (!p) return;
+        const { ctx, w, h } = p;
+        const cx = w / 2;
+        const cy = h / 2;
+        const rad = Math.min(w, h) / 2 - 40;
+        const { pr, pt, zr, zt } = params();
+
+        stroke(ctx, 24, cy, w - 24, cy, pal.axis, 1);
+        stroke(ctx, cx, 24, cx, h - 24, pal.axis, 1);
+
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.arc(cx, cy, rad, 0, 2 * Math.PI);
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = pal.axis;
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        const marker = (x, y, kind, color) => {
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 2.5;
+          if (kind === 'pole') {
+            ctx.beginPath();
+            ctx.moveTo(x - 6, y - 6);
+            ctx.lineTo(x + 6, y + 6);
+            ctx.moveTo(x + 6, y - 6);
+            ctx.lineTo(x - 6, y + 6);
+            ctx.stroke();
+          } else {
+            ctx.beginPath();
+            ctx.arc(x, y, 6.5, 0, 2 * Math.PI);
+            ctx.stroke();
+          }
+        };
+        const pair = (r, t, kind, color) => {
+          [t, -t].forEach((a) => marker(cx + rad * r * Math.cos(a), cy - rad * r * Math.sin(a), kind, color));
+        };
+
+        if (selected !== 'ma') pair(pr, pt, 'pole', pal.ar);
+        if (selected !== 'ar') pair(zr, zt, 'zero', pal.ma);
+
+        label(ctx, pal, 'Re{z}', w - 26, cy - 8, 13, pal.muted, 'right', false);
+        label(ctx, pal, 'Im{z}', cx + 8, 34, 13, pal.muted, 'left', false);
+        label(ctx, pal, '1', cx + rad + 5, cy + 17, 13, pal.muted, 'left', false);
+      }
+
+      const signed = (n) => (n >= 0 ? '+ ' : '− ') + Math.abs(n).toFixed(3);
+
+      function render() {
+        const pal = palette();
+        const p = coeffs(parseFloat(rp.value), parseFloat(tp.value) * Math.PI);
+        const z = coeffs(parseFloat(rz.value), parseFloat(tz.value) * Math.PI);
+
+        [['as-rp', rp], ['as-tp', tp], ['as-rz', rz], ['as-tz', tz]].forEach(([id, el]) => {
+          const span = parseFloat(el.max) - parseFloat(el.min);
+          el.style.setProperty('--as-fill', (((parseFloat(el.value) - parseFloat(el.min)) / span) * 100).toFixed(1) + '%');
+        });
+        $('as-rp-v').textContent = num(parseFloat(rp.value), 2);
+        $('as-tp-v').textContent = num(parseFloat(tp.value), 2) + 'π';
+        $('as-rz-v').textContent = num(parseFloat(rz.value), 2);
+        $('as-tz-v').textContent = num(parseFloat(tz.value), 2) + 'π';
+        $('as-peak').textContent = num(parseFloat(tp.value), 2) + 'π';
+        $('as-notch').textContent = num(parseFloat(tz.value), 2) + 'π';
+        $('as-pzname').textContent = selected === 'ar' ? 'AR(2)' : selected === 'ma' ? 'MA(2)' : 'ARMA(2,2)';
+
+        /* A(z) X = W reads x[n] + c1 x[n−1] + c2 x[n−2] = …, so the
+           coefficients enter with their own signs. */
+        $('as-eq-ar').textContent =
+          'x[n] ' + signed(p[0]) + 'x[n−1] ' + signed(p[1]) + 'x[n−2] = w[n]';
+        $('as-eq-ma').textContent =
+          'x[n] = w[n] ' + signed(z[0]) + 'w[n−1] ' + signed(z[1]) + 'w[n−2]';
+        $('as-eq-arma').textContent =
+          'x[n] ' + signed(p[0]) + 'x[n−1] ' + signed(p[1]) + 'x[n−2] = w[n] ' +
+          signed(z[0]) + 'w[n−1] ' + signed(z[1]) + 'w[n−2]';
+
+        drawSpectrum(pal);
+        drawPz(pal);
+      }
+
+      [rp, tp, rz, tz].forEach((el) => el.addEventListener('input', render));
+
+      root.querySelectorAll('[data-as-model]').forEach((button) => {
+        button.addEventListener('click', () => {
+          selected = button.dataset.asModel;
+          root.querySelectorAll('[data-as-model]').forEach((b) => {
+            b.setAttribute('aria-pressed', String(b === button));
+          });
+          render();
+        });
+      });
+
+      if ('ResizeObserver' in window) {
+        const observer = new ResizeObserver(render);
+        observer.observe(spectrum);
+        observer.observe(pz);
+      } else {
+        window.addEventListener('resize', render);
+      }
+
+      const dark = window.matchMedia('(prefers-color-scheme: dark)');
+      if (dark.addEventListener) dark.addEventListener('change', render);
+
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);
+
+      render();
+    })();
+  </script>
+</figure>

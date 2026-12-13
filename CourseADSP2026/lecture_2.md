@@ -2166,7 +2166,7 @@ Having derived all three model classes, we can now compare their spectral behavi
 - **MA(2):** only the zero pair is present, producing a spectral notch near the zero angle;
 - **ARMA(2,2):** both pairs are present, so peaks and notches can be controlled independently.
 
-<iframe src="./CourseADSP2026/Fig/Chapter_2/arma_spectrum_interactive.html" width="100%" height="1080" style="border:0; border-radius:12px;" title="Interactive comparison of AR, MA, and ARMA power spectra"></iframe>
+{% include figures/arma-spectrum.html %}
 
 ---
 

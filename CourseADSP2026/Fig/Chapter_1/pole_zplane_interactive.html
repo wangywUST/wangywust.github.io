@@ -1,0 +1,64 @@
+---
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One pole on the real axis: the geometry of |H(e^jw)|</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  body {
+    margin: 0;
+    padding: 36px 20px 56px;
+    background: #ffffff;
+    color: #000000;
+    font-family: 'Crimson Pro', Georgia, 'Times New Roman', Times, serif;
+    font-size: 22px;
+    line-height: 1.7;
+  }
+
+  main {
+    max-width: 1040px;
+    margin: 0 auto;
+  }
+
+  h1 {
+    margin: 0 0 0.5em;
+    font-size: 1.8rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  p {
+    margin: 0 0 1.2em;
+    text-align: justify;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    body {
+      background: #111418;
+      color: #e5e7eb;
+    }
+  }
+</style>
+</head>
+<body>
+<!--
+  Standalone copy of the figure that lecture 1 embeds inline.  The figure
+  itself lives in _includes/figures/pole-zplane.html; this page only gives
+  it the page's typeface and a short introduction, so the two can never
+  drift apart.
+-->
+<main>
+  <h1>One pole on the real axis: why distance shapes the response</h1>
+  <p>The first-order recursive filter has a single pole at <i>z</i> = <i>a</i>. Evaluating <i>H</i>(<i>z</i>) on the unit circle turns its magnitude into a distance: wherever the circle passes closest to the pole, |<i>H</i>| is largest there. Drag <b><i>a</i></b> — or press Play — and watch the pole slide toward <i>z</i> = +1 (lowpass) or <i>z</i> = −1 (highpass).</p>
+
+  {% include figures/pole-zplane.html %}
+
+  <p>The two dashed segments are the distances that matter: from <i>z</i> = +1 (DC) and <i>z</i> = −1 (Nyquist) to the pole. Whichever end the pole approaches becomes the passband, and pushing |<i>a</i>| toward 1 sharpens it.</p>
+</main>
+</body>
+</html>

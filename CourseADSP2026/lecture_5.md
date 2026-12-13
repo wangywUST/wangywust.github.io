@@ -2728,9 +2728,7 @@ A good lecture sequence is:
 
 All figures used in this chapter are screenshots from the textbook and are stored in:
 
-```text
-./CourseADSP2026/Fig/Chapter_5/
-```
+`./CourseADSP2026/Fig/Chapter_5/`
 
 | Lecture Figure | Textbook Figure | File |
 |----------------|-----------------|------|

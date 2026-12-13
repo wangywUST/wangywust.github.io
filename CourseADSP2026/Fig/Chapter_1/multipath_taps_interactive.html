@@ -1,0 +1,64 @@
+---
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multipath channel taps: from physical echoes to discrete delay bins</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  body {
+    margin: 0;
+    padding: 36px 20px 56px;
+    background: #ffffff;
+    color: #000000;
+    font-family: 'Crimson Pro', Georgia, 'Times New Roman', Times, serif;
+    font-size: 22px;
+    line-height: 1.7;
+  }
+
+  main {
+    max-width: 1040px;
+    margin: 0 auto;
+  }
+
+  h1 {
+    margin: 0 0 0.5em;
+    font-size: 1.8rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  p {
+    margin: 0 0 1.2em;
+    text-align: justify;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    body {
+      background: #111418;
+      color: #e5e7eb;
+    }
+  }
+</style>
+</head>
+<body>
+<!--
+  Standalone copy of the figure that lecture 1 embeds inline.  The figure
+  itself lives in _includes/figures/multipath-taps.html; this page only
+  gives it the page's typeface and a short introduction, so the two
+  can never drift apart.
+-->
+<main>
+  <h1>Multipath channel taps: from physical echoes to discrete delay bins</h1>
+  <p>Physical paths arrive at continuous delays <i>τ</i><sub>p</sub>. The receiver band-limits the signal, which spreads each arrival into a pulse about one sample period <i>T</i><sub>s</sub> wide, and then samples it; the samples at <i>τ</i> = <i>lT</i><sub>s</sub> are the channel taps <i>h</i>(<i>l</i>). Switch the model to compare this with the usual approximation, which credits each path wholly to its nearest sample, <i>l</i> = round(<i>τ</i><sub>p</sub>/<i>T</i><sub>s</sub>). Change the sampling rate to see the delay resolution change, and move two paths within one sample period to see their complex gains combine.</p>
+
+  {% include figures/multipath-taps.html %}
+
+  <p>A channel tap is one <b>resolvable discrete-delay component</b> of the sampled channel impulse response — not automatically one unique physical propagation path.</p>
+</main>
+</body>
+</html>

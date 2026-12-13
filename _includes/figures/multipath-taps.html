@@ -1,0 +1,1020 @@
+<!--
+  Interactive figure — multipath channel taps: physical echoes mapped onto
+  discrete delay bins or samples, h(l), and the tapped delay line.
+
+  Included inline with Jekyll's include tag, so it lives in the page's own
+  typography and scrolls with the page: no iframe, no card of its own, no
+  second scrollbar.  Everything is scoped under .mt-figure, and the script
+  finds its own figure through document.currentScript, so the same fragment
+  also serves the standalone page multipath_taps_interactive.html.
+-->
+<style>
+  .mt-figure {
+    --mt-ink: #111827;
+    --mt-text: #26364a;
+    --mt-muted: #52647a;
+    --mt-rule: #d6dce4;
+    --mt-axis: #9aa5b4;
+    --mt-accent: #2563eb;
+    --mt-mark: #d32f2f;
+    --mt-link: #1e40af;
+    --mt-surface: #ffffff;
+    --mt-p1: #2563eb;
+    --mt-p2: #d97706;
+    --mt-p3: #0f9f76;
+
+    margin: 1.8em 0 1.4em;
+    font-size: 18px;
+    line-height: 1.5;
+    color: var(--mt-text);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  .mt-figure *,
+  .mt-figure *::before,
+  .mt-figure *::after {
+    box-sizing: border-box;
+  }
+
+  /* Control strip: the sampling rate and the four example configurations,
+     between two hairlines, the way the page's tables are ruled. */
+  .mt-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5em 1.6em;
+    padding: 0.55em 0;
+    border-top: 1px solid var(--mt-rule);
+    border-bottom: 1px solid var(--mt-rule);
+  }
+
+  .mt-slider {
+    flex: 1 1 260px;
+    max-width: 520px;
+    display: flex;
+    align-items: center;
+    gap: 0.8em;
+    min-width: 0;
+  }
+
+  .mt-figure input[type='range'] {
+    -webkit-appearance: none;
+    appearance: none;
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 24px;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .mt-figure input[type='range']::-webkit-slider-runnable-track {
+    height: 2px;
+    border-radius: 1px;
+    background: linear-gradient(
+      to right,
+      var(--mt-ink) var(--mt-fill, 0%),
+      var(--mt-rule) var(--mt-fill, 0%)
+    );
+  }
+
+  .mt-figure input[type='range']::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    margin-top: -6px;
+    border: 1.5px solid var(--mt-ink);
+    border-radius: 50%;
+    background: var(--mt-surface);
+    box-shadow: 0 1px 2px rgba(17, 24, 39, 0.18);
+  }
+
+  .mt-figure input[type='range']::-moz-range-track {
+    height: 2px;
+    border-radius: 1px;
+    background: var(--mt-rule);
+  }
+
+  .mt-figure input[type='range']::-moz-range-progress {
+    height: 2px;
+    border-radius: 1px;
+    background: var(--mt-ink);
+  }
+
+  .mt-figure input[type='range']::-moz-range-thumb {
+    width: 11px;
+    height: 11px;
+    border: 1.5px solid var(--mt-ink);
+    border-radius: 50%;
+    background: var(--mt-surface);
+  }
+
+  .mt-figure input[type='range']:focus-visible {
+    outline: 2px solid var(--mt-accent);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  .mt-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .mt-actions button {
+    position: relative;
+    margin: 0;
+    padding: 0.2em 0.6em;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    color: var(--mt-link);
+    font: inherit;
+    cursor: pointer;
+    transition: background-color 140ms ease-out;
+  }
+
+  .mt-actions button + button::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 24%;
+    bottom: 24%;
+    width: 1px;
+    background: var(--mt-rule);
+  }
+
+  .mt-actions button:hover {
+    background-color: rgba(30, 64, 175, 0.08);
+  }
+
+  .mt-actions button:active {
+    background-color: rgba(30, 64, 175, 0.15);
+  }
+
+  .mt-actions button:focus-visible {
+    outline: 2px solid var(--mt-accent);
+    outline-offset: 1px;
+  }
+
+  /* The three paths, as one ruled block: name, delay, gain, phase. */
+  .mt-paths {
+    margin-top: 0.9em;
+    border-top: 1px solid var(--mt-rule);
+  }
+
+  .mt-path {
+    display: grid;
+    grid-template-columns: 9.5em repeat(3, minmax(0, 1fr));
+    gap: 0.4em 1.4em;
+    align-items: center;
+    padding: 0.5em 0;
+    border-bottom: 1px solid var(--mt-rule);
+  }
+
+  .mt-row-a { --mt-c: var(--mt-p1); }
+  .mt-row-b { --mt-c: var(--mt-p2); }
+  .mt-row-c { --mt-c: var(--mt-p3); }
+
+  .mt-name {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    color: var(--mt-muted);
+  }
+
+  .mt-name::before {
+    content: '';
+    flex: 0 0 12px;
+    height: 2px;
+    background: var(--mt-c);
+  }
+
+  .mt-name i {
+    color: var(--mt-text);
+  }
+
+  .mt-field {
+    display: flex;
+    align-items: center;
+    gap: 0.6em;
+    min-width: 0;
+    margin: 0;
+    color: var(--mt-muted);
+  }
+
+  .mt-field b {
+    flex: 0 0 4.6em;
+    font-weight: 600;
+    color: var(--mt-text);
+    text-align: right;
+  }
+
+  /* The model switch: the active model reads as ink, the other as a link. */
+  .mt-model {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: center;
+    gap: 0.2em 0;
+    margin: 1.4em 0 0;
+    color: var(--mt-muted);
+  }
+
+  .mt-model span {
+    margin-right: 0.5em;
+  }
+
+  .mt-model button {
+    position: relative;
+    margin: 0;
+    padding: 0.1em 0.6em;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    color: var(--mt-link);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .mt-model button + button::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 24%;
+    bottom: 24%;
+    width: 1px;
+    background: var(--mt-rule);
+  }
+
+  .mt-model button[aria-pressed='true'] {
+    color: var(--mt-text);
+    font-weight: 600;
+    cursor: default;
+  }
+
+  .mt-model button[aria-pressed='false']:hover {
+    background-color: rgba(30, 64, 175, 0.08);
+  }
+
+  .mt-model button:focus-visible {
+    outline: 2px solid var(--mt-accent);
+    outline-offset: 1px;
+  }
+
+  .mt-model + .mt-panel {
+    margin-top: 0.3em;
+  }
+
+  /* The live summary, stated in words under the controls. */
+  .mt-state {
+    margin: 0.8em 0 0;
+    text-align: left;
+    color: var(--mt-muted);
+  }
+
+  .mt-figure b {
+    font-weight: 600;
+    color: var(--mt-text);
+  }
+
+  .mt-dot {
+    padding: 0 0.45em;
+  }
+
+  .mt-panel {
+    margin: 1.2em 0 0;
+  }
+
+  .mt-panel figcaption {
+    margin-bottom: 0.45em;
+    text-align: center;
+    color: var(--mt-muted);
+  }
+
+  .mt-panel canvas {
+    display: block;
+    width: 100%;
+  }
+
+  #mt-bins {
+    height: 324px;
+  }
+
+  #mt-delayline {
+    height: 210px;
+  }
+
+  .mt-table {
+    width: 100%;
+    margin-top: 1.2em;
+    border-collapse: collapse;
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  .mt-table th,
+  .mt-table td {
+    padding: 0.35em 0.8em;
+    border-bottom: 1px solid var(--mt-rule);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .mt-table th {
+    color: var(--mt-muted);
+    font-weight: 600;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .mt-figure {
+      --mt-ink: #f3f4f6;
+      --mt-text: #dbe5f0;
+      --mt-muted: #afbdcc;
+      --mt-rule: #343a43;
+      --mt-axis: #6b7684;
+      --mt-accent: #60a5fa;
+      --mt-mark: #f87171;
+      --mt-link: #93c5fd;
+      --mt-surface: #181c22;
+      --mt-p1: #60a5fa;
+      --mt-p2: #f2a94a;
+      --mt-p3: #4fd1a8;
+    }
+
+    .mt-actions button:hover {
+      background-color: rgba(147, 197, 253, 0.12);
+    }
+
+    .mt-actions button:active {
+      background-color: rgba(147, 197, 253, 0.2);
+    }
+  }
+
+  @media screen and (max-width: 780px) {
+    .mt-path {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.3em;
+    }
+  }
+</style>
+<figure class="mt-figure">
+  <div class="mt-controls">
+    <div class="mt-slider">
+      <label for="mt-fs">f<sub>s</sub></label>
+      <input id="mt-fs" type="range" min="1" max="12" step="1" value="4" aria-label="Sampling rate in megahertz">
+    </div>
+    <div class="mt-actions">
+      <button type="button" id="mt-preset-separate">Resolvable paths</button>
+      <button type="button" id="mt-preset-constructive">Constructive merge</button>
+      <button type="button" id="mt-preset-destructive">Destructive merge</button>
+      <button type="button" id="mt-preset-half">Half-sample delay</button>
+      <button type="button" id="mt-reset">Reset</button>
+    </div>
+  </div>
+
+  <div class="mt-paths">
+    <div class="mt-path mt-row-a">
+      <span class="mt-name"><i>A</i> · direct</span>
+      <label class="mt-field">τ <input id="mt-delayA" type="range" min="0" max="2" step="0.05" value="0" aria-label="Path A delay, in microseconds"><b id="mt-delayA-v">0.00 μs</b></label>
+      <label class="mt-field">|a| <input id="mt-gainA" type="range" min="0" max="1" step="0.05" value="1" aria-label="Path A magnitude"><b id="mt-gainA-v">1.00</b></label>
+      <label class="mt-field">∠φ <input id="mt-phaseA" type="range" min="-180" max="180" step="15" value="0" aria-label="Path A phase, in degrees"><b id="mt-phaseA-v">0°</b></label>
+    </div>
+    <div class="mt-path mt-row-b">
+      <span class="mt-name"><i>B</i> · first reflection</span>
+      <label class="mt-field">τ <input id="mt-delayB" type="range" min="0" max="2" step="0.05" value="0.55" aria-label="Path B delay, in microseconds"><b id="mt-delayB-v">0.55 μs</b></label>
+      <label class="mt-field">|a| <input id="mt-gainB" type="range" min="0" max="1" step="0.05" value="0.6" aria-label="Path B magnitude"><b id="mt-gainB-v">0.60</b></label>
+      <label class="mt-field">∠φ <input id="mt-phaseB" type="range" min="-180" max="180" step="15" value="45" aria-label="Path B phase, in degrees"><b id="mt-phaseB-v">45°</b></label>
+    </div>
+    <div class="mt-path mt-row-c">
+      <span class="mt-name"><i>C</i> · second reflection</span>
+      <label class="mt-field">τ <input id="mt-delayC" type="range" min="0" max="2" step="0.05" value="1.3" aria-label="Path C delay, in microseconds"><b id="mt-delayC-v">1.30 μs</b></label>
+      <label class="mt-field">|a| <input id="mt-gainC" type="range" min="0" max="1" step="0.05" value="0.3" aria-label="Path C magnitude"><b id="mt-gainC-v">0.30</b></label>
+      <label class="mt-field">∠φ <input id="mt-phaseC" type="range" min="-180" max="180" step="15" value="-60" aria-label="Path C phase, in degrees"><b id="mt-phaseC-v">−60°</b></label>
+    </div>
+  </div>
+
+  <p class="mt-state">
+    <i>f</i><sub>s</sub> = <b id="mt-fs-v">4</b> MHz<span class="mt-dot">·</span><i>T</i><sub>s</sub> = 1/<i>f</i><sub>s</sub> = <b id="mt-ts">0.250</b> μs<span class="mt-dot">·</span><span id="mt-count-label">nonzero taps</span> <b id="mt-count">3</b><span class="mt-dot">·</span>largest index <b id="mt-max">5</b>
+  </p>
+
+  <p class="mt-model">
+    <span>model</span>
+    <button type="button" id="mt-model-sampled" aria-pressed="false">band-limited sampling</button>
+    <button type="button" id="mt-model-bin" aria-pressed="true">nearest bin (approximation)</button>
+  </p>
+
+  <figure class="mt-panel">
+    <figcaption id="mt-bins-cap"></figcaption>
+    <canvas id="mt-bins" role="img" aria-label="Physical arrivals on a continuous delay axis, above, and the discrete taps they fall into, below, on the same axis"></canvas>
+  </figure>
+
+  <table class="mt-table">
+    <thead>
+      <tr><th>tap l</th><th>contributing paths</th><th>h(l)</th><th>|h(l)|</th><th>∠h(l)</th></tr>
+    </thead>
+    <tbody id="mt-tbody"></tbody>
+  </table>
+
+  <figure class="mt-panel">
+    <figcaption>the tapped delay line: y(n) = Σ<sub>l</sub> h(l) x(n−l) + w(n)</figcaption>
+    <canvas id="mt-delayline" role="img" aria-label="Tapped delay line realization of the multipath channel"></canvas>
+  </figure>
+
+  <script>
+    (() => {
+      const script = document.currentScript;
+      const root = script && script.closest('.mt-figure');
+      if (!root || root.dataset.mtReady) return;
+      root.dataset.mtReady = 'true';
+
+      const $ = (id) => root.querySelector('#' + id);
+      const fsSlider = $('mt-fs');
+      const binsCanvas = $('mt-bins');
+      const delayLine = $('mt-delayline');
+      const tbody = $('mt-tbody');
+
+      const MAX_US = 2;   /* the delay axis, in microseconds */
+      const PATHS = [
+        { key: 'A', delay: 'mt-delayA', gain: 'mt-gainA', phase: 'mt-phaseA', color: '--mt-p1' },
+        { key: 'B', delay: 'mt-delayB', gain: 'mt-gainB', phase: 'mt-phaseB', color: '--mt-p2' },
+        { key: 'C', delay: 'mt-delayC', gain: 'mt-gainC', phase: 'mt-phaseC', color: '--mt-p3' }
+      ];
+
+      /* −0.000 reads as 0.000, and a hyphen as a minus sign. */
+      const num = (value, digits) => {
+        let text = value.toFixed(digits);
+        if (/^-0(\.0+)?$/.test(text)) text = text.slice(1);
+        return text.replace('-', '−');
+      };
+
+      function palette() {
+        const style = getComputedStyle(root);
+        const read = (name) => style.getPropertyValue(name).trim();
+        return {
+          ink: read('--mt-ink'),
+          text: read('--mt-text'),
+          muted: read('--mt-muted'),
+          rule: read('--mt-rule'),
+          axis: read('--mt-axis'),
+          accent: read('--mt-accent'),
+          mark: read('--mt-mark'),
+          surface: read('--mt-surface'),
+          p1: read('--mt-p1'),
+          p2: read('--mt-p2'),
+          p3: read('--mt-p3'),
+          font: style.fontFamily
+        };
+      }
+
+      /* Draw in CSS pixels at device resolution, so a hairline stays a
+         hairline on any display.  Returns null while the figure has no
+         layout yet (a closed lecture); the ResizeObserver below draws it
+         as soon as it does. */
+      function prepare(canvas) {
+        const w = canvas.clientWidth;
+        const h = canvas.clientHeight;
+        if (!w || !h) return null;
+        const dpr = Math.max(1, window.devicePixelRatio || 1);
+        const pw = Math.round(w * dpr);
+        const ph = Math.round(h * dpr);
+        if (canvas.width !== pw || canvas.height !== ph) {
+          canvas.width = pw;
+          canvas.height = ph;
+        }
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+        return { ctx, w, h };
+      }
+
+      function stroke(ctx, x1, y1, x2, y2, color, width) {
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.lineWidth = width;
+        ctx.strokeStyle = color;
+        ctx.stroke();
+      }
+
+      function label(ctx, pal, str, x, y, size, color, align, italic, halo) {
+        ctx.font = (italic ? 'italic ' : '') + size + 'px ' + pal.font;
+        ctx.textAlign = align;
+        ctx.textBaseline = 'alphabetic';
+        if (halo) {
+          ctx.lineWidth = 4;
+          ctx.lineJoin = 'round';
+          ctx.strokeStyle = halo;
+          ctx.strokeText(str, x, y);
+        }
+        ctx.fillStyle = color;
+        ctx.fillText(str, x, y);
+      }
+
+      const complexFromPolar = (mag, deg) => ({
+        re: mag * Math.cos((deg * Math.PI) / 180),
+        im: mag * Math.sin((deg * Math.PI) / 180)
+      });
+      const magnitude = (z) => Math.hypot(z.re, z.im);
+      const phaseDeg = (z) => (Math.atan2(z.im, z.re) * 180) / Math.PI;
+
+      function complexText(z) {
+        const re = Math.abs(z.re) < 0.005 ? 0 : z.re;
+        const im = Math.abs(z.im) < 0.005 ? 0 : z.im;
+        if (im === 0) return num(re, 2);
+        if (re === 0) return num(im, 2) + 'j';
+        return num(re, 2) + ' ' + (im >= 0 ? '+' : '−') + ' ' + num(Math.abs(im), 2) + 'j';
+      }
+
+      function getState() {
+        const fsMHz = parseFloat(fsSlider.value);
+        const tsUs = 1 / fsMHz;
+        const paths = PATHS.map((meta) => {
+          const delayUs = parseFloat($('' + meta.delay).value);
+          const gain = parseFloat($('' + meta.gain).value);
+          const phase = parseFloat($('' + meta.phase).value);
+          return {
+            ...meta,
+            delayUs,
+            gain,
+            phase,
+            exactIndex: delayUs / tsUs,
+            tapIndex: Math.round(delayUs / tsUs),
+            coefficient: complexFromPolar(gain, phase)
+          };
+        });
+        return { fsMHz, tsUs, paths };
+      }
+
+      const sinc = (v) => (Math.abs(v) < 1e-9 ? 1 : Math.sin(Math.PI * v) / (Math.PI * v));
+      const SIGNIFICANT = 0.05;   /* a sampled tap below this is not listed */
+      let model = 'bin';
+
+      /* The two models of how continuous delays become taps.
+         'sampled': what a receiver actually does.  Band-limiting turns each
+           arrival into a pulse g(τ − τp) = sinc((τ − τp)/Ts); sampling at
+           τ = l·Ts gives h(l) = Σp cp · sinc(l − τp/Ts).
+         'bin': the textbook approximation.  Each arrival is credited wholly
+           to its nearest sample, l = round(τp/Ts). */
+      function buildTaps(state) {
+        const taps = new Map();
+        const active = state.paths.filter((q) => q.gain > 0);
+        if (model === 'bin') {
+          active.forEach((path) => {
+            if (!taps.has(path.tapIndex)) taps.set(path.tapIndex, { coefficient: { re: 0, im: 0 }, paths: [] });
+            const entry = taps.get(path.tapIndex);
+            entry.coefficient.re += path.coefficient.re;
+            entry.coefficient.im += path.coefficient.im;
+            entry.paths.push(path);
+          });
+          return taps;
+        }
+        const last = Math.round(MAX_US / state.tsUs);
+        for (let l = 0; l <= last; l++) {
+          const entry = { coefficient: { re: 0, im: 0 }, paths: [], weights: [] };
+          active.forEach((path) => {
+            const g = sinc(l - path.exactIndex);
+            entry.coefficient.re += path.coefficient.re * g;
+            entry.coefficient.im += path.coefficient.im * g;
+            if (Math.abs(path.gain * g) >= SIGNIFICANT) {
+              entry.paths.push(path);
+              entry.weights.push(g);
+            }
+          });
+          if (magnitude(entry.coefficient) >= SIGNIFICANT) taps.set(l, entry);
+        }
+        return taps;
+      }
+
+      /* The band-limited continuous response |Σp cp · sinc((τ − τp)/Ts)|. */
+      function bandlimited(state, tauUs) {
+        let re = 0;
+        let im = 0;
+        state.paths.forEach((path) => {
+          if (path.gain <= 0) return;
+          const g = sinc((tauUs - path.delayUs) / state.tsUs);
+          re += path.coefficient.re * g;
+          im += path.coefficient.im * g;
+        });
+        return Math.hypot(re, im);
+      }
+
+      /* A tap fed by one path keeps that path's colour; a mixture is ink. */
+      function tapColor(pal, entry) {
+        if (entry.paths.length === 1) return pathColor(pal, entry.paths[0].key);
+        return pal.ink;
+      }
+
+      const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+      const sup = (n) => String(n).split('').map((d) => SUP[+d]).join('');
+      const pathColor = (pal, key) => pal[key === 'A' ? 'p1' : key === 'B' ? 'p2' : 'p3'];
+
+      function dashed(ctx, x1, y1, x2, y2, color) {
+        ctx.save();
+        ctx.setLineDash([3, 3]);
+        stroke(ctx, x1, y1, x2, y2, color, 1);
+        ctx.restore();
+      }
+
+      function dot(ctx, x, y, r, color) {
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, 2 * Math.PI);
+        ctx.fillStyle = color;
+        ctx.fill();
+      }
+
+      function arrowHead(ctx, x, y, dir, color) {
+        /* dir: 'right' or 'down'; the tip sits at (x, y). */
+        ctx.beginPath();
+        if (dir === 'right') {
+          ctx.moveTo(x, y);
+          ctx.lineTo(x - 7, y - 3.5);
+          ctx.lineTo(x - 7, y + 3.5);
+        } else {
+          ctx.moveTo(x, y);
+          ctx.lineTo(x - 3.5, y - 7);
+          ctx.lineTo(x + 3.5, y - 7);
+        }
+        ctx.closePath();
+        ctx.fillStyle = color;
+        ctx.fill();
+      }
+
+      /* One panel, one horizontal axis.  Above: the physical arrivals
+         a·δ(τ − τp) on the continuous delay axis.  Below: the taps |h(l)|,
+         each at l·Ts on the same axis.  In the 'bin' model each arrival
+         falls (dashed guide) into the bin it is rounded to; in the
+         'sampled' model the faint curve is the band-limited response and
+         the taps are its samples. */
+      function drawBins(pal, state, taps) {
+        const p = prepare(binsCanvas);
+        if (!p) return;
+        const { ctx, w, h } = p;
+        const L = 52;
+        const R = 16;
+        const pw = w - L - R;
+        if (pw <= 0) return;
+
+        const sampled = model === 'sampled';
+        const tsUs = state.tsUs;
+        const indices = [...taps.keys()].sort((a, b) => a - b);
+        const lastBin = Math.max(Math.round(MAX_US / tsUs), ...indices);
+        const spanUs = (lastBin + 0.5) * tsUs;
+        const x = (us) => L + (us / spanUs) * pw;
+        const toUs = (px) => ((px - L) / pw) * spanUs;
+
+        const topY = 34;            /* tallest arrival */
+        const topBase = 112;        /* the τ axis */
+        const botTop = 176;         /* tallest tap */
+        const botBase = h - 46;     /* the l axis */
+
+        /* The band-limited curve, one value per pixel (sampled model only). */
+        const curve = [];
+        if (sampled) {
+          for (let px = L; px <= L + pw; px += 1) curve.push(bandlimited(state, toUs(px)));
+        }
+        const maxGain = Math.max(1, ...state.paths.map((q) => q.gain));
+        const maxMag = Math.max(1, ...curve, ...indices.map((l) => magnitude(taps.get(l).coefficient)));
+        const yTop = (v) => topBase - (v / maxGain) * (topBase - topY);
+        const yBot = (v) => botBase - (v / maxMag) * (botBase - botTop);
+        const binLeft = (l) => x(Math.max(0, (l - 0.5) * tsUs));
+        const binRight = (l) => x(Math.min(spanUs, (l + 0.5) * tsUs));
+
+        if (!sampled) {
+          /* The bins.  Edges at (l ± ½)Ts are hairlines; only a bin that
+             received an arrival is tinted, in that path's colour (ink when
+             several paths share it), so the tint means "this τ landed here". */
+          indices.forEach((l) => {
+            ctx.save();
+            ctx.globalAlpha = 0.1;
+            ctx.fillStyle = tapColor(pal, taps.get(l));
+            ctx.fillRect(binLeft(l), topY - 8, binRight(l) - binLeft(l), botBase - topY + 8);
+            ctx.restore();
+          });
+          for (let l = 0; l <= lastBin; l++) {
+            const e = x((l + 0.5) * tsUs);
+            if (e < L + pw - 1) stroke(ctx, e, topY - 8, e, botBase, pal.rule, 1);
+          }
+        } else {
+          /* The sampling instants τ = l·Ts, as hairlines through both halves. */
+          for (let l = 0; l <= lastBin; l++) {
+            stroke(ctx, x(l * tsUs), topY - 8, x(l * tsUs), botBase, pal.rule, 1);
+          }
+        }
+
+        /* A width marker, |← Ts →|, over the first interval that is clear
+           of every arrival and its label. */
+        const occupied = state.paths.map((q) => [x(q.delayUs) - 10, x(q.delayUs) + 80]);
+        const span = (l) => sampled ? [x(l * tsUs) + 2, x((l + 1) * tsUs) - 2] : [binLeft(l) + 2, binRight(l) - 2];
+        let free = -1;
+        for (let l = 0; l < lastBin && free < 0; l++) {
+          const [a0, b0] = span(l);
+          if (!occupied.some(([c, d]) => c < b0 && d > a0)) free = l;
+        }
+        const [ma, mb] = free >= 0 ? span(free) : [0, 0];
+        if (free >= 0 && mb - ma > 22) {
+          const my = topY - 14;
+          stroke(ctx, ma, my, mb, my, pal.muted, 1);
+          stroke(ctx, ma, my - 4, ma, my + 4, pal.muted, 1);
+          stroke(ctx, mb, my - 4, mb, my + 4, pal.muted, 1);
+          label(ctx, pal, 'Tₛ', (ma + mb) / 2, my - 4, 13, pal.muted, 'center', true, pal.surface);
+        }
+
+        /* Axes. */
+        stroke(ctx, L, topBase, L + pw, topBase, pal.axis, 1);
+        stroke(ctx, L, botBase, L + pw, botBase, pal.ink, 1);
+        label(ctx, pal, '|a|', L - 10, topBase - 4, 13, pal.muted, 'right', false);
+        label(ctx, pal, '|h(l)|', L - 10, botBase - 4, 13, pal.muted, 'right', false);
+
+        /* τ ticks in μs, under the upper axis. */
+        const usStep = spanUs / pw * 60 > 0.5 ? 1 : 0.5;
+        for (let t = 0; t <= spanUs + 1e-9; t += usStep) {
+          stroke(ctx, x(t), topBase, x(t), topBase + 4, pal.axis, 1);
+          label(ctx, pal, num(t, usStep < 1 ? 1 : 0), x(t), topBase + 18, 12, pal.muted, 'center', false, pal.surface);
+        }
+
+        /* l ticks under the lower axis; thin them out when bins are narrow. */
+        const binPx = (tsUs / spanUs) * pw;
+        const every = binPx >= 26 ? 1 : binPx >= 13 ? 2 : 5;
+        for (let l = 0; l <= lastBin; l++) {
+          stroke(ctx, x(l * tsUs), botBase, x(l * tsUs), botBase + 4, pal.axis, 1);
+          if (l % every === 0 || taps.has(l)) {
+            label(ctx, pal, String(l), x(l * tsUs), botBase + 19, 13, taps.has(l) ? pal.text : pal.muted, 'center', false, pal.surface);
+          }
+        }
+
+        if (sampled) {
+          /* The band-limited response the receiver actually sees. */
+          ctx.beginPath();
+          curve.forEach((v, i) => {
+            const yy = yBot(v);
+            if (i === 0) ctx.moveTo(L + i, yy);
+            else ctx.lineTo(L + i, yy);
+          });
+          ctx.lineWidth = 1.25;
+          ctx.strokeStyle = pal.axis;
+          ctx.stroke();
+          /* Each arrival's own position, carried straight down. */
+          state.paths.forEach((path) => {
+            if (path.gain <= 0) return;
+            dashed(ctx, x(path.delayUs), topBase + 26, x(path.delayUs), botBase, pathColor(pal, path.key));
+          });
+        } else {
+          /* Guides: from each arrival down to the bin it is rounded to. */
+          state.paths.forEach((path) => {
+            if (path.gain <= 0) return;
+            const mag = magnitude(taps.get(path.tapIndex).coefficient);
+            dashed(ctx, x(path.delayUs), topBase + 26, x(path.tapIndex * tsUs), Math.max(topBase + 40, yBot(mag) - 26), pathColor(pal, path.key));
+          });
+        }
+
+        /* Arrivals, each with its delay in samples, τ/Ts. */
+        const placed = [];
+        state.paths.forEach((path) => {
+          const color = pathColor(pal, path.key);
+          const px = x(path.delayUs);
+          ctx.globalAlpha = path.gain > 0 ? 1 : 0.3;
+          stroke(ctx, px, topBase, px, yTop(path.gain), color, 2);
+          dot(ctx, px, yTop(path.gain), 3.5, color);
+          let ly = yTop(path.gain) - 8;
+          placed.forEach((q) => { if (Math.abs(q.x - px) < 70 && Math.abs(q.y - ly) < 14) ly = q.y - 15; });
+          placed.push({ x: px, y: ly });
+          label(ctx, pal, path.key, px, ly, 14, color, 'center', true, pal.surface);
+          label(ctx, pal, 'τ/Tₛ = ' + num(path.exactIndex, 2), px + 9, ly, 12, pal.muted, 'left', false, pal.surface);
+          ctx.globalAlpha = 1;
+        });
+
+        /* Taps.  One path keeps its colour; a mixture is drawn in ink. */
+        indices.forEach((l) => {
+          const entry = taps.get(l);
+          const mag = magnitude(entry.coefficient);
+          const color = tapColor(pal, entry);
+          const xc = x(l * tsUs);
+          stroke(ctx, xc, botBase, xc, yBot(mag), color, 2.5);
+          dot(ctx, xc, yBot(mag), 4, color);
+          if (sampled && (binPx < 30 || mag < 0.1)) return;
+          const tag = !sampled && entry.paths.length > 1 ? entry.paths.map((q) => q.key).join('+') + ' = ' : '';
+          label(ctx, pal, tag + num(mag, 2), xc, yBot(mag) - 9, 13, pal.text, 'center', false, pal.surface);
+        });
+
+        /* Axis titles last, over everything, so nothing strikes them out. */
+        label(ctx, pal, 'physical delay τ (μs), continuous', L + pw, topBase + 36, 13, pal.muted, 'right', false, pal.surface);
+        label(ctx, pal, 'tap index l, drawn at τ = l·Tₛ', L + pw, botBase + 38, 13, pal.muted, 'right', false, pal.surface);
+      }
+
+      /* The transversal filter: x(n) runs through delays along the top, a
+         tap drops from each nonzero index through its gain h(l) into a sum
+         bus, and Σ adds the noise w(n).  The whole drawing is centred and
+         its pitch adapts to the width, so it never trails off into space. */
+      function drawDelayLine(pal, taps) {
+        const p = prepare(delayLine);
+        if (!p) return;
+        const { ctx, w, h } = p;
+        const indices = [...taps.keys()].sort((a, b) => a - b);
+        if (!indices.length) {
+          label(ctx, pal, 'no nonzero taps', w / 2, h / 2, 14, pal.muted, 'center', false);
+          return;
+        }
+
+        const lineY = 44;
+        const gainY = 108;
+        const busY = 168;
+        const boxH = 28;
+
+        /* How many branches fit at a pitch of at least 120 px. */
+        const lead = indices[0] > 0 ? 1 : 0;
+        const fixed = 70 + 100 + 90;   /* input label, Σ, output */
+        let n = indices.length;
+        while (n > 1 && (n - 1 + lead) * 120 + fixed > w - 20) n--;
+        const shown = indices.slice(0, n);
+        const pitch = Math.min(210, (w - 20 - fixed) / Math.max(1, n - 1 + lead + 0.6));
+        const total = 70 + (n - 1 + lead) * pitch + 100 + 90;
+        const x0 = Math.max(10, (w - total) / 2);
+        const inX = x0 + 40;
+        const tapX = (i) => inX + 30 + (i + lead) * pitch;
+        const sumX = tapX(n - 1) + 100;
+        const outX = sumX + 90;
+
+        /* Input and the delay chain. */
+        label(ctx, pal, 'x(n)', inX - 6, lineY + 5, 15, pal.text, 'right', true);
+        stroke(ctx, inX, lineY, tapX(n - 1), lineY, pal.axis, 1.25);
+        const delayBox = (cx, k) => {
+          const text = 'z' + '⁻' + sup(k);
+          ctx.font = '14px ' + pal.font;
+          const bw = Math.max(40, ctx.measureText(text).width + 18);
+          ctx.fillStyle = pal.surface;
+          ctx.fillRect(cx - bw / 2, lineY - boxH / 2, bw, boxH);
+          ctx.lineWidth = 1;
+          ctx.strokeStyle = pal.ink;
+          ctx.strokeRect(cx - bw / 2, lineY - boxH / 2, bw, boxH);
+          label(ctx, pal, text, cx, lineY + 5, 14, pal.text, 'center', false);
+        };
+        if (lead) delayBox((inX + tapX(0)) / 2, shown[0]);
+        for (let i = 1; i < n; i++) delayBox((tapX(i - 1) + tapX(i)) / 2, shown[i] - shown[i - 1]);
+
+        /* Branches: tap point, gain, drop into the bus. */
+        stroke(ctx, tapX(0), busY, sumX - 15, busY, pal.axis, 1.25);
+        shown.forEach((l, i) => {
+          const tx = tapX(i);
+          const entry = taps.get(l);
+          dot(ctx, tx, lineY, 3, pal.ink);
+          stroke(ctx, tx, lineY, tx, gainY - 13, pal.axis, 1.25);
+          stroke(ctx, tx, gainY + 13, tx, busY - 1, pal.axis, 1.25);
+          arrowHead(ctx, tx, busY, 'down', pal.axis);
+
+          const text = 'h(' + l + ')';
+          ctx.font = '14px ' + pal.font;
+          const bw = Math.max(48, ctx.measureText(text).width + 18);
+          ctx.fillStyle = pal.surface;
+          ctx.fillRect(tx - bw / 2, gainY - 13, bw, 26);
+          ctx.lineWidth = 1.25;
+          ctx.strokeStyle = pal.accent;
+          ctx.strokeRect(tx - bw / 2, gainY - 13, bw, 26);
+          label(ctx, pal, text, tx, gainY + 5, 14, pal.accent, 'center', false);
+          if (pitch >= 130) {
+            label(ctx, pal, complexText(entry.coefficient), tx + 8, busY - 14, 12, pal.muted, 'left', false, pal.surface);
+          }
+        });
+        arrowHead(ctx, sumX - 15, busY, 'right', pal.axis);
+
+        /* Σ, the noise, the output. */
+        ctx.beginPath();
+        ctx.arc(sumX, busY, 15, 0, 2 * Math.PI);
+        ctx.fillStyle = pal.surface;
+        ctx.fill();
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = pal.ink;
+        ctx.stroke();
+        label(ctx, pal, 'Σ', sumX, busY + 5, 16, pal.text, 'center', false);
+        stroke(ctx, sumX, busY - 52, sumX, busY - 16, pal.axis, 1.25);
+        arrowHead(ctx, sumX, busY - 15, 'down', pal.axis);
+        label(ctx, pal, 'w(n)', sumX, busY - 58, 15, pal.text, 'center', true);
+        stroke(ctx, sumX + 15, busY, outX - 36, busY, pal.ink, 1.5);
+        arrowHead(ctx, outX - 34, busY, 'right', pal.ink);
+        label(ctx, pal, 'y(n)', outX - 28, busY + 5, 15, pal.text, 'left', true);
+
+        if (indices.length > n) {
+          label(ctx, pal, '+ ' + (indices.length - n) + ' more branch' + (indices.length - n > 1 ? 'es' : '') + ' (see the table)', w / 2, h - 6, 13, pal.muted, 'center', false);
+        }
+      }
+
+      function renderTable(taps) {
+        const indices = [...taps.keys()].sort((a, b) => a - b);
+        if (!indices.length) {
+          tbody.innerHTML = '<tr><td colspan="5">all path magnitudes are zero</td></tr>';
+          return;
+        }
+        tbody.innerHTML = indices
+          .map((l) => {
+            const entry = taps.get(l);
+            const z = entry.coefficient;
+            return (
+              '<tr><td>' + l + '</td><td>' + entry.paths.map((q, i) => 'Path ' + q.key + (entry.weights ? ' × ' + num(entry.weights[i], 2) : '')).join(', ') +
+              '</td><td>' + complexText(z) + '</td><td>' + num(magnitude(z), 2) +
+              '</td><td>' + (magnitude(z) < 0.005 ? '—' : num(phaseDeg(z), 1) + '°') + '</td></tr>'
+            );
+          })
+          .join('');
+      }
+
+      function render() {
+        const pal = palette();
+        const state = getState();
+        const taps = buildTaps(state);
+
+        root.querySelectorAll('input[type="range"]').forEach((input) => {
+          const lo = parseFloat(input.min);
+          const hi = parseFloat(input.max);
+          input.style.setProperty('--mt-fill', (((parseFloat(input.value) - lo) / (hi - lo)) * 100).toFixed(1) + '%');
+        });
+        $('mt-model-bin').setAttribute('aria-pressed', String(model === 'bin'));
+        $('mt-model-sampled').setAttribute('aria-pressed', String(model === 'sampled'));
+        $('mt-bins-cap').innerHTML = model === 'bin'
+          ? 'approximation: each arrival is credited to its nearest sample, bin l = round(τ/T<sub>s</sub>); arrivals in one bin add as complex gains'
+          : 'what the receiver does: band-limiting spreads each arrival into a pulse (grey curve), and the taps are its samples at τ = l·T<sub>s</sub>';
+        $('mt-count-label').textContent = model === 'bin' ? 'nonzero taps' : 'taps with |h(l)| ≥ ' + SIGNIFICANT;
+        $('mt-fs-v').textContent = num(state.fsMHz, 0);
+        $('mt-ts').textContent = num(state.tsUs, 3);
+        const indices = [...taps.keys()].sort((a, b) => a - b);
+        $('mt-count').textContent = num(indices.filter((l) => magnitude(taps.get(l).coefficient) >= 0.005).length, 0);
+        $('mt-max').textContent = num(indices.length ? Math.max(...indices) : 0, 0);
+
+        PATHS.forEach((meta) => {
+          $('' + meta.delay + '-v').textContent = num(parseFloat($('' + meta.delay).value), 2) + ' μs';
+          $('' + meta.gain + '-v').textContent = num(parseFloat($('' + meta.gain).value), 2);
+          $('' + meta.phase + '-v').textContent = num(parseFloat($('' + meta.phase).value), 0) + '°';
+        });
+
+        renderTable(taps);
+        drawBins(pal, state, taps);
+        drawDelayLine(pal, taps);
+      }
+
+      PATHS.forEach((meta) => {
+        ['' + meta.delay, '' + meta.gain, '' + meta.phase].forEach((id) => {
+          $(id).addEventListener('input', render);
+        });
+      });
+      fsSlider.addEventListener('input', render);
+
+      const DEFAULTS = {
+        'mt-fs': 4,
+        'mt-delayA': 0, 'mt-gainA': 1, 'mt-phaseA': 0,
+        'mt-delayB': 0.55, 'mt-gainB': 0.6, 'mt-phaseB': 45,
+        'mt-delayC': 1.3, 'mt-gainC': 0.3, 'mt-phaseC': -60
+      };
+
+      function setPreset(values) {
+        Object.entries(values).forEach(([id, value]) => {
+          $(id).value = String(value);
+        });
+        render();
+      }
+
+      $('mt-preset-separate').addEventListener('click', () => setPreset(DEFAULTS));
+      $('mt-preset-constructive').addEventListener('click', () => setPreset({
+        'mt-fs': 4,
+        'mt-delayA': 0, 'mt-gainA': 1, 'mt-phaseA': 0,
+        'mt-delayB': 0.55, 'mt-gainB': 0.6, 'mt-phaseB': 20,
+        'mt-delayC': 0.6, 'mt-gainC': 0.3, 'mt-phaseC': 20
+      }));
+      $('mt-preset-destructive').addEventListener('click', () => setPreset({
+        'mt-fs': 4,
+        'mt-delayA': 0, 'mt-gainA': 1, 'mt-phaseA': 0,
+        'mt-delayB': 0.55, 'mt-gainB': 0.6, 'mt-phaseB': 0,
+        'mt-delayC': 0.6, 'mt-gainC': 0.6, 'mt-phaseC': 180
+      }));
+      $('mt-preset-half').addEventListener('click', () => {
+        model = 'sampled';
+        setPreset({
+          'mt-fs': 2,
+          'mt-delayA': 0, 'mt-gainA': 1, 'mt-phaseA': 0,
+          'mt-delayB': 1.25, 'mt-gainB': 0.6, 'mt-phaseB': 45,
+          'mt-delayC': 2, 'mt-gainC': 0.3, 'mt-phaseC': -60
+        });
+      });
+      $('mt-reset').addEventListener('click', () => {
+        model = 'bin';
+        setPreset(DEFAULTS);
+      });
+      $('mt-model-bin').addEventListener('click', () => { model = 'bin'; render(); });
+      $('mt-model-sampled').addEventListener('click', () => { model = 'sampled'; render(); });
+
+      if ('ResizeObserver' in window) {
+        const observer = new ResizeObserver(render);
+        observer.observe(binsCanvas);
+        observer.observe(delayLine);
+      } else {
+        window.addEventListener('resize', render);
+      }
+
+      const dark = window.matchMedia('(prefers-color-scheme: dark)');
+      if (dark.addEventListener) dark.addEventListener('change', render);
+
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);
+
+      render();
+    })();
+  </script>
+</figure>

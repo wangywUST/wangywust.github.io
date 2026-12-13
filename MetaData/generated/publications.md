@@ -497,7 +497,7 @@
 <div class="pub-row" style="display: flex; align-items: center;"> <!-- Center-align the content -->
   <div class="image-container" style="flex: 0 0 auto; margin-right: 25px; position: relative;">
     <img src="Image/bi2026parametersvscontext.png" class="teaser img-fluid z-depth-1" style="width: 240px; height: 170px; object-fit: cover; margin-bottom: 0;">
-    <abbr class="badge" style="position: absolute; top: 0px; left: 0px; background-color: #007bff; color: white; padding: 5px;">ICLR</abbr>
+    <abbr class="badge" style="position: absolute; top: 0px; left: 0px; background-color: #1e3a8a; color: white; padding: 5px;">ICLR</abbr>
   </div>
   <div class="text-container" style="flex: 1; display: flex; flex-direction: column; justify-content: center;">
       <div class="title">Parameters vs. Context: Fine-Grained Control of Knowledge Reliance in Language Models</div>
@@ -515,7 +515,7 @@
 <div class="pub-row" style="display: flex; align-items: center;"> <!-- Center-align the content -->
   <div class="image-container" style="flex: 0 0 auto; margin-right: 25px; position: relative;">
     <img src="Image/fu2026contextnav.png" class="teaser img-fluid z-depth-1" style="width: 240px; height: 170px; object-fit: cover; margin-bottom: 0;">
-    <abbr class="badge" style="position: absolute; top: 0px; left: 0px; background-color: #007bff; color: white; padding: 5px;">ICLR</abbr>
+    <abbr class="badge" style="position: absolute; top: 0px; left: 0px; background-color: #1e3a8a; color: white; padding: 5px;">ICLR</abbr>
   </div>
   <div class="text-container" style="flex: 1; display: flex; flex-direction: column; justify-content: center;">
       <div class="title">ContextNav: Towards Agentic Multimodal In-Context Learning</div>
@@ -533,7 +533,7 @@
 <div class="pub-row" style="display: flex; align-items: center;"> <!-- Center-align the content -->
   <div class="image-container" style="flex: 0 0 auto; margin-right: 25px; position: relative;">
     <img src="Image/shen2026fastcar.png" class="teaser img-fluid z-depth-1" style="width: 240px; height: 170px; object-fit: cover; margin-bottom: 0;">
-    <abbr class="badge" style="position: absolute; top: 0px; left: 0px; background-color: #007bff; color: white; padding: 5px;">ICLR</abbr>
+    <abbr class="badge" style="position: absolute; top: 0px; left: 0px; background-color: #1e3a8a; color: white; padding: 5px;">ICLR</abbr>
   </div>
   <div class="text-container" style="flex: 1; display: flex; flex-direction: column; justify-content: center;">
       <div class="title">Fastcar: Cache Attentive Replay for Fast Auto-Regressive Video Generation on the Edge</div>
@@ -551,7 +551,7 @@
 <div class="pub-row" style="display: flex; align-items: center;"> <!-- Center-align the content -->
   <div class="image-container" style="flex: 0 0 auto; margin-right: 25px; position: relative;">
     <img src="Image/tao2026arellmsknowledgeable.png" class="teaser img-fluid z-depth-1" style="width: 240px; height: 170px; object-fit: cover; margin-bottom: 0;">
-    <abbr class="badge" style="position: absolute; top: 0px; left: 0px; background-color: #007bff; color: white; padding: 5px;">ICLR</abbr>
+    <abbr class="badge" style="position: absolute; top: 0px; left: 0px; background-color: #1e3a8a; color: white; padding: 5px;">ICLR</abbr>
   </div>
   <div class="text-container" style="flex: 1; display: flex; flex-direction: column; justify-content: center;">
       <div class="title">Are LLMs Really Not Knowledgeable? Mining the Submerged Knowledge in LLMs'  Memory</div>
@@ -569,7 +569,7 @@
 <div class="pub-row" style="display: flex; align-items: center;"> <!-- Center-align the content -->
   <div class="image-container" style="flex: 0 0 auto; margin-right: 25px; position: relative;">
     <img src="Image/wu2026chainmpq.png" class="teaser img-fluid z-depth-1" style="width: 240px; height: 170px; object-fit: cover; margin-bottom: 0;">
-    <abbr class="badge" style="position: absolute; top: 0px; left: 0px; background-color: #007bff; color: white; padding: 5px;">ICLR</abbr>
+    <abbr class="badge" style="position: absolute; top: 0px; left: 0px; background-color: #1e3a8a; color: white; padding: 5px;">ICLR</abbr>
   </div>
   <div class="text-container" style="flex: 1; display: flex; flex-direction: column; justify-content: center;">
       <div class="title">ChainMPQ: Interleaved Text-Image Reasoning Chains for Mitigating Relation Hallucinations</div>
@@ -587,7 +587,7 @@
 <div class="pub-row" style="display: flex; align-items: center;"> <!-- Center-align the content -->
   <div class="image-container" style="flex: 0 0 auto; margin-right: 25px; position: relative;">
     <img src="Image/xiong2026diffusionllm.png" class="teaser img-fluid z-depth-1" style="width: 240px; height: 170px; object-fit: cover; margin-bottom: 0;">
-    <abbr class="badge" style="position: absolute; top: 0px; left: 0px; background-color: #007bff; color: white; padding: 5px;">ICLR</abbr>
+    <abbr class="badge" style="position: absolute; top: 0px; left: 0px; background-color: #1e3a8a; color: white; padding: 5px;">ICLR</abbr>
   </div>
   <div class="text-container" style="flex: 1; display: flex; flex-direction: column; justify-content: center;">
       <div class="title">Unveiling the Potential of Diffusion Large Language Model in Controllable Generation</div>
@@ -605,7 +605,7 @@
 <div class="pub-row" style="display: flex; align-items: center;"> <!-- Center-align the content -->
   <div class="image-container" style="flex: 0 0 auto; margin-right: 25px; position: relative;">
     <img src="Image/yang2026wavefrontdiffusion.png" class="teaser img-fluid z-depth-1" style="width: 240px; height: 170px; object-fit: cover; margin-bottom: 0;">
-    <abbr class="badge" style="position: absolute; top: 0px; left: 0px; background-color: #007bff; color: white; padding: 5px;">ICLR</abbr>
+    <abbr class="badge" style="position: absolute; top: 0px; left: 0px; background-color: #1e3a8a; color: white; padding: 5px;">ICLR</abbr>
   </div>
   <div class="text-container" style="flex: 1; display: flex; flex-direction: column; justify-content: center;">
       <div class="title">WavefrontDiffusion: Dynamic Decoding Schedule for Improved Reasoning</div>
@@ -623,7 +623,7 @@
 <div class="pub-row" style="display: flex; align-items: center;"> <!-- Center-align the content -->
   <div class="image-container" style="flex: 0 0 auto; margin-right: 25px; position: relative;">
     <img src="Image/yuan2026videostar.png" class="teaser img-fluid z-depth-1" style="width: 240px; height: 170px; object-fit: cover; margin-bottom: 0;">
-    <abbr class="badge" style="position: absolute; top: 0px; left: 0px; background-color: #007bff; color: white; padding: 5px;">ICLR</abbr>
+    <abbr class="badge" style="position: absolute; top: 0px; left: 0px; background-color: #1e3a8a; color: white; padding: 5px;">ICLR</abbr>
   </div>
   <div class="text-container" style="flex: 1; display: flex; flex-direction: column; justify-content: center;">
       <div class="title">Video-STAR: Reinforcing Open-Vocabulary Action Recognition with Tools</div>
@@ -641,7 +641,7 @@
 <div class="pub-row" style="display: flex; align-items: center;"> <!-- Center-align the content -->
   <div class="image-container" style="flex: 0 0 auto; margin-right: 25px; position: relative;">
     <img src="Image/shen2025oida.png" class="teaser img-fluid z-depth-1" style="width: 240px; height: 170px; object-fit: cover; margin-bottom: 0;">
-    <abbr class="badge" style="position: absolute; top: 0px; left: 0px; background-color: #007bff; color: white; padding: 5px;">AAAI</abbr>
+    <abbr class="badge" style="position: absolute; top: 0px; left: 0px; background-color: #1e3a8a; color: white; padding: 5px;">AAAI</abbr>
   </div>
   <div class="text-container" style="flex: 1; display: flex; flex-direction: column; justify-content: center;">
       <div class="title">OIDA-QA: A Multimodal Benchmark for Analyzing the Opioid Industry Documents Archive</div>
@@ -897,7 +897,7 @@
 <div class="pub-row" style="display: flex; align-items: center;"> <!-- Center-align the content -->
   <div class="image-container" style="flex: 0 0 auto; margin-right: 25px; position: relative;">
     <img src="Image/bi2025context.png" class="teaser img-fluid z-depth-1" style="width: 240px; height: 170px; object-fit: cover; margin-bottom: 0;">
-    <abbr class="badge" style="position: absolute; top: 0px; left: 0px; background-color: #007bff; color: white; padding: 5px;">ACL</abbr>
+    <abbr class="badge" style="position: absolute; top: 0px; left: 0px; background-color: #1e3a8a; color: white; padding: 5px;">ACL</abbr>
   </div>
   <div class="text-container" style="flex: 1; display: flex; flex-direction: column; justify-content: center;">
       <div class="title">Context-DPO: Aligning Language Models for Context-Faithfulness</div>
@@ -1027,7 +1027,7 @@
 <div class="pub-row" style="display: flex; align-items: center;"> <!-- Center-align the content -->
   <div class="image-container" style="flex: 0 0 auto; margin-right: 25px; position: relative;">
     <img src="Image/bi2025is.png" class="teaser img-fluid z-depth-1" style="width: 240px; height: 170px; object-fit: cover; margin-bottom: 0;">
-    <abbr class="badge" style="position: absolute; top: 0px; left: 0px; background-color: #007bff; color: white; padding: 5px;">ICLR</abbr>
+    <abbr class="badge" style="position: absolute; top: 0px; left: 0px; background-color: #1e3a8a; color: white; padding: 5px;">ICLR</abbr>
   </div>
   <div class="text-container" style="flex: 1; display: flex; flex-direction: column; justify-content: center;">
       <div class="title">Is Factuality Enhancement a Free Lunch For LLMs? Better Factuality Can Lead to Worse Context-Faithfulness</div>
@@ -1045,7 +1045,7 @@
 <div class="pub-row" style="display: flex; align-items: center;"> <!-- Center-align the content -->
   <div class="image-container" style="flex: 0 0 auto; margin-right: 25px; position: relative;">
     <img src="Image/yang2025optibench.png" class="teaser img-fluid z-depth-1" style="width: 240px; height: 170px; object-fit: cover; margin-bottom: 0;">
-    <abbr class="badge" style="position: absolute; top: 0px; left: 0px; background-color: #007bff; color: white; padding: 5px;">ICLR</abbr>
+    <abbr class="badge" style="position: absolute; top: 0px; left: 0px; background-color: #1e3a8a; color: white; padding: 5px;">ICLR</abbr>
   </div>
   <div class="text-container" style="flex: 1; display: flex; flex-direction: column; justify-content: center;">
       <div class="title">OptiBench meets ReSocratic: Measure and improve LLMs for optimization modeling</div>
@@ -1063,7 +1063,7 @@
 <div class="pub-row" style="display: flex; align-items: center;"> <!-- Center-align the content -->
   <div class="image-container" style="flex: 0 0 auto; margin-right: 25px; position: relative;">
     <img src="Image/zhong2025mquake.png" class="teaser img-fluid z-depth-1" style="width: 240px; height: 170px; object-fit: cover; margin-bottom: 0;">
-    <abbr class="badge" style="position: absolute; top: 0px; left: 0px; background-color: #007bff; color: white; padding: 5px;">ICLR</abbr>
+    <abbr class="badge" style="position: absolute; top: 0px; left: 0px; background-color: #1e3a8a; color: white; padding: 5px;">ICLR</abbr>
   </div>
   <div class="text-container" style="flex: 1; display: flex; flex-direction: column; justify-content: center;">
       <div class="title">MQuAKE-Remastered: Multi-Hop Knowledge Editing Can Only Be Advanced With Reliable Evaluations</div>
@@ -1081,7 +1081,7 @@
 <div class="pub-row" style="display: flex; align-items: center;"> <!-- Center-align the content -->
   <div class="image-container" style="flex: 0 0 auto; margin-right: 25px; position: relative;">
     <img src="Image/wang2025tricking.png" class="teaser img-fluid z-depth-1" style="width: 240px; height: 170px; object-fit: cover; margin-bottom: 0;">
-    <abbr class="badge" style="position: absolute; top: 0px; left: 0px; background-color: #007bff; color: white; padding: 5px;">NAACL</abbr>
+    <abbr class="badge" style="position: absolute; top: 0px; left: 0px; background-color: #1e3a8a; color: white; padding: 5px;">NAACL</abbr>
   </div>
   <div class="text-container" style="flex: 1; display: flex; flex-direction: column; justify-content: center;">
       <div class="title">Tricking Retrievers with Influential Tokens: An Efficient Black-Box Corpus Poisoning Attack</div>
@@ -1099,7 +1099,7 @@
 <div class="pub-row" style="display: flex; align-items: center;"> <!-- Center-align the content -->
   <div class="image-container" style="flex: 0 0 auto; margin-right: 25px; position: relative;">
     <img src="Image/wang2025vulnerability.png" class="teaser img-fluid z-depth-1" style="width: 240px; height: 170px; object-fit: cover; margin-bottom: 0;">
-    <abbr class="badge" style="position: absolute; top: 0px; left: 0px; background-color: #007bff; color: white; padding: 5px;">NAACL</abbr>
+    <abbr class="badge" style="position: absolute; top: 0px; left: 0px; background-color: #1e3a8a; color: white; padding: 5px;">NAACL</abbr>
   </div>
   <div class="text-container" style="flex: 1; display: flex; flex-direction: column; justify-content: center;">
       <div class="title">Vulnerability of Large Language Models to Output Prefix Jailbreaks: Impact of Positions on Safety</div>
@@ -1117,7 +1117,7 @@
 <div class="pub-row" style="display: flex; align-items: center;"> <!-- Center-align the content -->
   <div class="image-container" style="flex: 0 0 auto; margin-right: 25px; position: relative;">
     <img src="Image/mei2025not.png" class="teaser img-fluid z-depth-1" style="width: 240px; height: 170px; object-fit: cover; margin-bottom: 0;">
-    <abbr class="badge" style="position: absolute; top: 0px; left: 0px; background-color: #007bff; color: white; padding: 5px;">COLING</abbr>
+    <abbr class="badge" style="position: absolute; top: 0px; left: 0px; background-color: #1e3a8a; color: white; padding: 5px;">COLING</abbr>
   </div>
   <div class="text-container" style="flex: 1; display: flex; flex-direction: column; justify-content: center;">
       <div class="title">"Not Aligned" is Not" Malicious": Being Careful about Hallucinations of Large Language Models'  Jailbreak</div>
@@ -1135,7 +1135,7 @@
 <div class="pub-row" style="display: flex; align-items: center;"> <!-- Center-align the content -->
   <div class="image-container" style="flex: 0 0 auto; margin-right: 25px; position: relative;">
     <img src="Image/wang2025recall.png" class="teaser img-fluid z-depth-1" style="width: 240px; height: 170px; object-fit: cover; margin-bottom: 0;">
-    <abbr class="badge" style="position: absolute; top: 0px; left: 0px; background-color: #007bff; color: white; padding: 5px;">COLING</abbr>
+    <abbr class="badge" style="position: absolute; top: 0px; left: 0px; background-color: #1e3a8a; color: white; padding: 5px;">COLING</abbr>
   </div>
   <div class="text-container" style="flex: 1; display: flex; flex-direction: column; justify-content: center;">
       <div class="title">Con-ReCall: Detecting Pre-training Data in LLMs via Contrastive Decoding</div>
@@ -1167,7 +1167,7 @@
 <div class="pub-row" style="display: flex; align-items: center;"> <!-- Center-align the content -->
   <div class="image-container" style="flex: 0 0 auto; margin-right: 25px; position: relative;">
     <img src="Image/li2024control.png" class="teaser img-fluid z-depth-1" style="width: 240px; height: 170px; object-fit: cover; margin-bottom: 0;">
-    <abbr class="badge" style="position: absolute; top: 0px; left: 0px; background-color: #007bff; color: white; padding: 5px;">EMNLP</abbr>
+    <abbr class="badge" style="position: absolute; top: 0px; left: 0px; background-color: #1e3a8a; color: white; padding: 5px;">EMNLP</abbr>
   </div>
   <div class="text-container" style="flex: 1; display: flex; flex-direction: column; justify-content: center;">
       <div class="title">Control Large Language Models via Divide-and-Conquer</div>
@@ -1199,7 +1199,7 @@
 <div class="pub-row" style="display: flex; align-items: center;"> <!-- Center-align the content -->
   <div class="image-container" style="flex: 0 0 auto; margin-right: 25px; position: relative;">
     <img src="Image/meng2024llm.png" class="teaser img-fluid z-depth-1" style="width: 240px; height: 170px; object-fit: cover; margin-bottom: 0;">
-    <abbr class="badge" style="position: absolute; top: 0px; left: 0px; background-color: #007bff; color: white; padding: 5px;">EMNLP</abbr>
+    <abbr class="badge" style="position: absolute; top: 0px; left: 0px; background-color: #1e3a8a; color: white; padding: 5px;">EMNLP</abbr>
   </div>
   <div class="text-container" style="flex: 1; display: flex; flex-direction: column; justify-content: center;">
       <div class="title">LLM-A* : Large Language Model Enhanced Incremental Heuristic Search on Path Planning</div>
@@ -1231,7 +1231,7 @@
 <div class="pub-row" style="display: flex; align-items: center;"> <!-- Center-align the content -->
   <div class="image-container" style="flex: 0 0 auto; margin-right: 25px; position: relative;">
     <img src="Image/bi2024lpnl.png" class="teaser img-fluid z-depth-1" style="width: 240px; height: 170px; object-fit: cover; margin-bottom: 0;">
-    <abbr class="badge" style="position: absolute; top: 0px; left: 0px; background-color: #007bff; color: white; padding: 5px;">ACL</abbr>
+    <abbr class="badge" style="position: absolute; top: 0px; left: 0px; background-color: #1e3a8a; color: white; padding: 5px;">ACL</abbr>
   </div>
   <div class="text-container" style="flex: 1; display: flex; flex-direction: column; justify-content: center;">
       <div class="title">Lpnl: Scalable link prediction with large language models</div>
@@ -1277,7 +1277,7 @@
 <div class="pub-row" style="display: flex; align-items: center;"> <!-- Center-align the content -->
   <div class="image-container" style="flex: 0 0 auto; margin-right: 25px; position: relative;">
     <img src="Image/wang2023primacy.png" class="teaser img-fluid z-depth-1" style="width: 240px; height: 170px; object-fit: cover; margin-bottom: 0;">
-    <abbr class="badge" style="position: absolute; top: 0px; left: 0px; background-color: #007bff; color: white; padding: 5px;">EMNLP</abbr>
+    <abbr class="badge" style="position: absolute; top: 0px; left: 0px; background-color: #1e3a8a; color: white; padding: 5px;">EMNLP</abbr>
   </div>
   <div class="text-container" style="flex: 1; display: flex; flex-direction: column; justify-content: center;">
       <div class="title">Primacy Effect of ChatGPT</div>
@@ -1617,7 +1617,7 @@
 <div class="pub-row" style="display: flex; align-items: center;"> <!-- Center-align the content -->
   <div class="image-container" style="flex: 0 0 auto; margin-right: 25px; position: relative;">
     <img src="Image/wang2020nodeaug.png" class="teaser img-fluid z-depth-1" style="width: 240px; height: 170px; object-fit: cover; margin-bottom: 0;">
-    <abbr class="badge" style="position: absolute; top: 0px; left: 0px; background-color: #007bff; color: white; padding: 5px;">KDD</abbr>
+    <abbr class="badge" style="position: absolute; top: 0px; left: 0px; background-color: #1e3a8a; color: white; padding: 5px;">KDD</abbr>
   </div>
   <div class="text-container" style="flex: 1; display: flex; flex-direction: column; justify-content: center;">
       <div class="title">NodeAug: Semi-supervised node classification with data augmentation</div>

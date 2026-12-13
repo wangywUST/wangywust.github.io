@@ -374,41 +374,136 @@
         margin: 0 auto;
       }
 
-      /* Enhanced Code block styles with elegant design */
+      /* Code blocks — quiet ink on paper.  A flat tint and a hairline
+         rule are enough to set code apart from prose: no rainbow accent
+         bar, no gradient wash, no shadow, no hover lift. */
       pre {
-        background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
-        border-radius: 12px;
-        padding: 24px;
+        background: #f7f8fa;
+        border: 1px solid #e1e6ec;
+        border-radius: 10px;
+        padding: 18px 22px;
         overflow-x: auto;
-        margin: 1.5em 0;
-        border: 1px solid #e2e8f0;
-        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        margin: 1.4em 0;
+      }
+
+      /* One monospace face for real code: prefer faces that ship with
+         the OS and cover box-drawing glyphs at the mono advance, so
+         diagrams and indents never mix two fonts. */
+      code {
+        font-family: 'SF Mono', 'Cascadia Mono', Consolas, Menlo, Monaco, 'Liberation Mono', 'DejaVu Sans Mono', monospace;
+        font-size: 14px;
+        line-height: 1.55;
+        letter-spacing: 0;
+        color: #1e293b;
+        font-weight: 400;
+      }
+
+      /* ============================================================
+         Course-structure tree
+         ------------------------------------------------------------
+         A small exhibit for conceptual structure ("two pillars"):
+         hairline connectors drawn with two pseudo-elements per row,
+         labels set in the page's own serif, annotations in a quieter
+         ink.  No monospace, no grey field — the structure is the
+         design.  Connectors anchor to the first line of each row, so
+         a wrapped item still lines up.  Scoped under .main-content so
+         the Markdown list styling below cannot re-introduce markers,
+         tints, or muted text into the exhibit.
+         ============================================================ */
+      .main-content .course-tree {
+        --tree-line: #d3dae3;
+        --tree-elbow: 1.06em; /* vertical centre of a single-line row */
+        margin: 1.5em 0 1.7em;
+        font-size: 0.98em;
+        line-height: 1.55;
+      }
+
+      .main-content .course-tree .tree-root {
+        color: #111827;
+        font-weight: 600;
+        letter-spacing: -0.006em;
+        margin-bottom: 0.55em;
+      }
+
+      .main-content .course-tree ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+
+      .main-content .course-tree li {
         position: relative;
-        transition: all 0.3s ease;
+        margin: 0;
+        padding: 0.28em 0 0.28em 1.75em;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+        color: #26364a !important;
+        font-size: 1em;
+        font-weight: 400;
+        line-height: 1.55;
       }
 
-      pre:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
-      }
-
-      /* Add a subtle top border accent */
-      pre::before {
+      /* Vertical rail: one full-height segment per row, so consecutive
+         rows join into a continuous line … */
+      .main-content .course-tree li::before {
         content: '';
         position: absolute;
+        left: 0.42em;
         top: 0;
-        left: 0;
-        right: 0;
-        height: 3px;
-        background: linear-gradient(90deg, #3b82f6, #06b6d4, #10b981);
-        border-radius: 12px 12px 0 0;
+        bottom: 0;
+        width: 1px;
+        background: var(--tree-line);
       }
 
-      code {
-        font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Roboto Mono', 'Source Code Pro', Consolas, 'Liberation Mono', Menlo, Courier, monospace;
-        font-size: 15px;
-        line-height: 1.6;
-        color: #1e293b;
+      /* … trimmed so the rail starts and ends at the first/last elbow
+         instead of trailing half a row above or below. */
+      .main-content .course-tree li:first-child::before { top: var(--tree-elbow); }
+      .main-content .course-tree li:last-child::before { bottom: auto; height: var(--tree-elbow); }
+
+      /* Horizontal elbow from the rail to the label. */
+      .main-content .course-tree li::after {
+        content: '';
+        position: absolute;
+        left: 0.42em;
+        top: var(--tree-elbow);
+        width: 1.33em;
+        height: 1px;
+        background: var(--tree-line);
+      }
+
+      .main-content .course-tree li > ul {
+        margin: 0.1em 0 0;
+        padding: 0;
+      }
+
+      .main-content .course-tree .branch {
+        color: #1f2937;
+        font-weight: 600;
+      }
+
+      .main-content .course-tree .note {
+        color: #52647a;
+      }
+
+      /* ============================================================
+         Typeset flow chains
+         ------------------------------------------------------------
+         A pipeline written as one airy line of type: the stages stay
+         in the page's serif and the arrows are the only decoration,
+         in a muted ink.  Replaces monospace fences that hand-drew
+         boxes and arrows out of spaces.
+         ============================================================ */
+      .main-content .flow-chain {
+        margin: 1.3em 0;
+        text-align: center;
+        line-height: 2.05;
+      }
+
+      .main-content .chain-arrow {
+        padding: 0 0.5em;
+        color: #8a97a8;
         font-weight: 400;
       }
 
@@ -517,43 +612,24 @@
         background-color: var(--tbl-hover);
       }
 
-/* 论文标题背景框样式 - 完全仿照itemize列表项 */
+      /* Paper titles — set by weight and ink alone, like a bibliography
+         head: no tinted bar, no colored rule, no shadow, no hover slide.
+         The entry's own structure (title / authors / venue / links)
+         carries the hierarchy. */
       .title {
-        position: relative;
-        margin-bottom: 0.3em;
-        padding: 2px 3px;
-        background: linear-gradient(135deg, #f0f9ff 0%, #bae6fd 100%);
-        border-radius: 3px;
-        border-left: 4px solid #3b82f6;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-        transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-        line-height: 1.6;
-        color: #000000 !important;
+        margin-bottom: 0.18em;
+        line-height: 1.45;
+        color: #111827 !important;
+        font-weight: 600;
+        letter-spacing: -0.006em;
       }
 
-      .title:hover {
-        transform: translateX(8px);
-        background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
-        border-left-color: #2563eb;
-        box-shadow: 0 4px 16px rgba(59, 130, 246, 0.15);
-        color: #1e3a8a !important;
-      }
-
-      /* 确保标题内的链接样式正确 */
+      /* A linked title keeps the entry's ink: navy and semibold, with
+         the site-wide underline on hover — no filled wash of its own. */
       .title a {
-        color: #1e40af !important;
+        color: #1e3a8a !important;
         font-weight: 600;
         text-decoration: none;
-        display: block;
-        border-radius: 4px;
-        padding: 2px 4px;
-        margin: -2px -4px;
-        transition: all 0.2s ease;
-      }
-
-      .title a:hover {
-        background-color: rgba(30, 64, 175, 0.1);
-        color: #1e3a8a !important;
       }
 
 /* ========== 多级列表优化样式 ========== */
@@ -966,28 +1042,12 @@
       /* Dark mode support */
       @media (prefers-color-scheme: dark) {
 
-  /* 在这里添加标题的暗色模式样式 */
         .title {
-          background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
-          border-left-color: #60a5fa;
-          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-          color: #cbd5e1 !important;
-        }
-
-        .title:hover {
-          background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
-          border-left-color: #93c5fd;
-          box-shadow: 0 4px 16px rgba(96, 165, 250, 0.25);
-          color: #cbd5e1 !important;
+          color: #f3f4f6 !important;
         }
 
         .title a {
           color: #93c5fd !important;
-        }
-
-        .title a:hover {
-          background-color: rgba(147, 197, 253, 0.15);
-          color: #dbeafe !important;
         }
 
 /* Dark mode list adjustments */
@@ -1195,19 +1255,34 @@
           color: #8d98a6;
         }
 
-        /* Dark mode code blocks */
+        .main-content .course-tree {
+          --tree-line: #333a45;
+        }
+
+        .main-content .course-tree .tree-root {
+          color: #f3f4f6;
+        }
+
+        .main-content .course-tree li {
+          color: #dbe5f0 !important;
+        }
+
+        .main-content .course-tree .branch {
+          color: #e5e7eb;
+        }
+
+        .main-content .course-tree .note {
+          color: #9fb0c3;
+        }
+
+        .main-content .chain-arrow {
+          color: #7f9bb9;
+        }
+
+        /* Dark mode code blocks — same flat surface, drawn in dark ink. */
         pre {
-          background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-          border-color: #334155;
-          box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.2);
-        }
-
-        pre:hover {
-          box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.4), 0 4px 6px -2px rgba(0, 0, 0, 0.3);
-        }
-
-        pre::before {
-          background: linear-gradient(90deg, #60a5fa, #34d399, #fbbf24);
+          background: #1f242c;
+          border-color: #333a45;
         }
 
         code {
@@ -1276,74 +1351,69 @@
         padding-left: 0;
       }
 
-      /* 美化venue标注 */
+      /* Venue ribbon on a teaser image — a quiet stamp, not a sticker:
+         one solid ink-navy, no glow, no hover scale. */
       .badge {
         position: absolute;
         top: 0px;
         left: 0px;
-        background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+        background: #1e3a8a;
         color: white;
-        padding: 6px 12px;
-        font-size: 16px;
+        padding: 4px 9px;
+        font-size: 12px;
         font-weight: 600;
-        border-radius: 0 0 12px 0;
-        box-shadow: 0 2px 8px rgba(0, 123, 255, 0.3);
+        border-radius: 0 0 8px 0;
+        box-shadow: none;
         text-transform: uppercase;
-        letter-spacing: 0.5px;
-        transition: all 0.3s ease;
-        border: 1px solid rgba(255, 255, 255, 0.2);
+        letter-spacing: 0.07em;
+        border: 0;
       }
 
-      .badge:hover {
-        transform: scale(1.05);
-        box-shadow: 0 4px 16px rgba(0, 123, 255, 0.4);
-      }
-
-
-      /* 美化PDF和Code按钮 */
+      /* PDF / Code buttons — quiet outline chips: a hairline and ink,
+         no gradient fill, no glow, no lift.  Press feedback lives on
+         pointer-down as a deeper wash. */
       .btn {
         display: inline-block;
-        padding: 2px 6px;
+        padding: 2px 8px;
         margin-right: 6px;
-        background: linear-gradient(135deg, #f0f8ff 0%, #e6f3ff 100%);
-        color: #4a90e2;
+        background: #ffffff;
+        color: #1e3a8a;
         text-decoration: none;
-        border-radius: 8px;
+        border-radius: 6px;
         font-size: 12px;
-        font-weight: 400;
-        transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-        box-shadow: 0 1px 4px rgba(74, 144, 226, 0.15);
-        border: 1px solid rgba(74, 144, 226, 0.2);
-        backdrop-filter: blur(10px);
+        font-weight: 500;
+        letter-spacing: 0.01em;
+        transition: background-color 140ms ease-out, border-color 140ms ease-out, color 140ms ease-out;
+        border: 1px solid #cdd6e0;
       }
 
       .btn:hover {
-        transform: translateY(-1px);
-        box-shadow: 0 2px 8px rgba(74, 144, 226, 0.25);
-        background: linear-gradient(135deg, #e6f3ff 0%, #d6eaff 100%);
-        color: #3a7bc8;
-        border-color: rgba(74, 144, 226, 0.3);
+        background: #f2f5f9;
+        color: #172554;
+        border-color: #aebccc;
       }
 
       .btn:active {
-        transform: translateY(0);
-        transition: transform 0.1s ease;
+        background: #e9eef4;
+        transition-duration: 60ms;
       }
 
       /* Dark mode adjustments for buttons */
       @media (prefers-color-scheme: dark) {
         .btn {
-          background: linear-gradient(135deg, rgba(30, 58, 138, 0.6) 0%, rgba(59, 130, 246, 0.6) 100%);
+          background: transparent;
           color: #93c5fd;
-          border-color: rgba(147, 197, 253, 0.3);
-          box-shadow: 0 1px 4px rgba(59, 130, 246, 0.2);
+          border-color: #3d4652;
         }
 
         .btn:hover {
-          background: linear-gradient(135deg, rgba(59, 130, 246, 0.7) 0%, rgba(96, 165, 250, 0.7) 100%);
-          color: #dbeafe;
-          box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
-          border-color: rgba(147, 197, 253, 0.4);
+          background: rgba(147, 197, 253, 0.1);
+          color: #bfdbfe;
+          border-color: #4d5866;
+        }
+
+        .btn:active {
+          background: rgba(147, 197, 253, 0.16);
         }
       }
 

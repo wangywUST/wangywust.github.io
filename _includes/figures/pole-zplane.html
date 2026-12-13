@@ -1,0 +1,578 @@
+<!--
+  Interactive figure — one pole on the real axis, seen geometrically.
+
+  Included inline with Jekyll's include tag, so it lives in the page's own
+  typography and scrolls with the page: no iframe, no card of its own, no
+  second scrollbar.  Everything is scoped under .pz-figure, and the script
+  finds its own figure through document.currentScript.
+
+  Left panel: the z-plane — the unit circle, the pole at z = a, and the two
+  reference distances to z = +1 (DC) and z = -1 (Nyquist).  Right panel:
+  the magnitude response |H(e^jw)| = 1/|e^jw - a| that those distances
+  imply.  One slider moves the pole; Play sweeps it across the axis so the
+  lowpass-to-highpass morph plays out live.
+-->
+<style>
+  .pz-figure {
+    --pz-ink: #111827;
+    --pz-text: #26364a;
+    --pz-muted: #52647a;
+    --pz-rule: #d6dce4;
+    --pz-axis: #9aa5b4;
+    --pz-accent: #2563eb;
+    --pz-mark: #d32f2f;
+    --pz-link: #1e40af;
+    --pz-surface: #ffffff;
+    --pz-plot-h: 340px;
+
+    margin: 1.8em 0 1.4em;
+    font-family: 'Crimson Pro', Georgia, 'Times New Roman', Times, serif;
+    font-size: 18px;
+    line-height: 1.5;
+    color: var(--pz-text);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  .pz-figure *,
+  .pz-figure *::before,
+  .pz-figure *::after {
+    box-sizing: border-box;
+  }
+
+  /* The control strip: a slider and three quiet actions between two
+     hairlines, the way the page's tables are ruled. */
+  .pz-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5em 1.6em;
+    padding: 0.55em 0;
+    border-top: 1px solid var(--pz-rule);
+    border-bottom: 1px solid var(--pz-rule);
+  }
+
+  .pz-slider {
+    flex: 1 1 280px;
+    max-width: 560px;
+    display: flex;
+    align-items: center;
+    gap: 0.8em;
+    min-width: 0;
+  }
+
+  .pz-slider label {
+    font-style: italic;
+  }
+
+  /* A typeset line with a marker on it, not a system widget. */
+  .pz-figure input[type='range'] {
+    -webkit-appearance: none;
+    appearance: none;
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 24px;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .pz-figure input[type='range']::-webkit-slider-runnable-track {
+    height: 2px;
+    border-radius: 1px;
+    background: linear-gradient(
+      to right,
+      var(--pz-ink) var(--pz-fill, 50%),
+      var(--pz-rule) var(--pz-fill, 50%)
+    );
+  }
+
+  .pz-figure input[type='range']::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    margin-top: -6px;
+    border: 1.5px solid var(--pz-ink);
+    border-radius: 50%;
+    background: var(--pz-surface);
+    box-shadow: 0 1px 2px rgba(17, 24, 39, 0.18);
+  }
+
+  .pz-figure input[type='range']::-moz-range-track {
+    height: 2px;
+    border-radius: 1px;
+    background: var(--pz-rule);
+  }
+
+  .pz-figure input[type='range']::-moz-range-progress {
+    height: 2px;
+    border-radius: 1px;
+    background: var(--pz-ink);
+  }
+
+  .pz-figure input[type='range']::-moz-range-thumb {
+    width: 11px;
+    height: 11px;
+    border: 1.5px solid var(--pz-ink);
+    border-radius: 50%;
+    background: var(--pz-surface);
+  }
+
+  .pz-figure input[type='range']:focus-visible {
+    outline: 2px solid var(--pz-accent);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  .pz-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  /* Actions read as links in the page's own ink; a hairline keeps them
+     apart without turning them into buttons. */
+  .pz-actions button {
+    position: relative;
+    margin: 0;
+    padding: 0.2em 0.6em;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    color: var(--pz-link);
+    font: inherit;
+    cursor: pointer;
+    transition: background-color 140ms ease-out;
+  }
+
+  .pz-actions button + button::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 24%;
+    bottom: 24%;
+    width: 1px;
+    background: var(--pz-rule);
+  }
+
+  .pz-actions button:hover {
+    background-color: rgba(30, 64, 175, 0.08);
+  }
+
+  .pz-actions button:active {
+    background-color: rgba(30, 64, 175, 0.15);
+  }
+
+  .pz-actions button:focus-visible {
+    outline: 2px solid var(--pz-accent);
+    outline-offset: 1px;
+  }
+
+  /* The live setting, stated in words under the controls. */
+  .pz-state {
+    margin: 0.8em 0 0;
+    text-align: left;
+    color: var(--pz-muted);
+  }
+
+  .pz-figure b {
+    font-weight: 600;
+    color: var(--pz-text);
+  }
+
+  .pz-dot {
+    padding: 0 0.45em;
+  }
+
+  .pz-panels {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0 2.4em;
+    align-items: start;
+    margin-top: 1.3em;
+  }
+
+  .pz-panel {
+    margin: 0;
+    min-width: 0;
+  }
+
+  .pz-panel figcaption {
+    margin-bottom: 0.45em;
+    text-align: center;
+    color: var(--pz-muted);
+  }
+
+  .pz-panel canvas {
+    display: block;
+    height: var(--pz-plot-h);
+  }
+
+  #pz-plane {
+    width: var(--pz-plot-h);
+    max-width: 100%;
+    margin: 0 auto;
+  }
+
+  #pz-response {
+    width: 100%;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .pz-figure {
+      --pz-ink: #f3f4f6;
+      --pz-text: #dbe5f0;
+      --pz-muted: #afbdcc;
+      --pz-rule: #343a43;
+      --pz-axis: #6b7684;
+      --pz-accent: #60a5fa;
+      --pz-mark: #f87171;
+      --pz-link: #93c5fd;
+      --pz-surface: #181c22;
+    }
+
+    .pz-actions button:hover {
+      background-color: rgba(147, 197, 253, 0.12);
+    }
+
+    .pz-actions button:active {
+      background-color: rgba(147, 197, 253, 0.2);
+    }
+  }
+
+  @media screen and (max-width: 780px) {
+    .pz-figure {
+      --pz-plot-h: 260px;
+    }
+
+    .pz-panels {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.3em;
+    }
+  }
+</style>
+<figure class="pz-figure">
+  <div class="pz-controls">
+    <div class="pz-slider">
+      <label for="pz-a">a</label>
+      <input id="pz-a" type="range" min="-0.95" max="0.95" step="0.01" value="0.8" aria-label="Pole location a on the real axis, from -0.95 to 0.95">
+    </div>
+    <div class="pz-actions">
+      <button type="button" id="pz-play">Pause</button>
+      <button type="button" id="pz-low">Lowpass</button>
+      <button type="button" id="pz-high">Highpass</button>
+    </div>
+  </div>
+
+  <p class="pz-state">
+    <i>a</i> = <b id="pz-a-val">0.80</b><span class="pz-dot">·</span>pole at (<b id="pz-pole-x">0.80</b>, 0)<span class="pz-dot">·</span>distance to <i>z</i> = +1: <b id="pz-d0">0.20</b><span class="pz-dot">·</span>to <i>z</i> = −1: <b id="pz-dpi">1.80</b><span class="pz-dot">·</span>peak |<i>H</i>| = <b id="pz-peak">5.000</b> at <i>ω</i> = <b id="pz-peak-w">0</b><span class="pz-dot">·</span><b id="pz-regime">lowpass</b>
+  </p>
+
+  <div class="pz-panels">
+    <figure class="pz-panel">
+      <figcaption>The <i>z</i>-plane: one pole on the real axis, measured against <i>z</i> = ±1</figcaption>
+      <canvas id="pz-plane" role="img" aria-label="Complex plane with the unit circle, a pole at z equals a on the real axis, and dashed distances to z plus 1 and z minus 1"></canvas>
+    </figure>
+    <figure class="pz-panel">
+      <figcaption>|<i>H</i>(e<sup><i>jω</i></sup>)| = 1 / |e<sup><i>jω</i></sup> − <i>a</i>| for <i>ω</i> from 0 to π</figcaption>
+      <canvas id="pz-response" role="img" aria-label="Magnitude response of the one-pole filter over omega from 0 to pi"></canvas>
+    </figure>
+  </div>
+
+  <script>
+    (() => {
+      const script = document.currentScript;
+      const root = script && script.closest('.pz-figure');
+      if (!root || root.dataset.pzReady) return;
+      root.dataset.pzReady = 'true';
+
+      const $ = (id) => root.querySelector('#' + id);
+      const slider = $('pz-a');
+      const playBtn = $('pz-play');
+      const lowBtn = $('pz-low');
+      const highBtn = $('pz-high');
+      const plane = $('pz-plane');
+      const response = $('pz-response');
+
+      const LIMIT = 0.95;   /* slider bounds, kept off the unit circle */
+      const SPEED = 0.35;   /* pole units per second while sweeping */
+
+      let playing = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let direction = 1;
+      let last = performance.now();
+      let onScreen = true;
+
+      const poleAt = () => parseFloat(slider.value);
+
+      /* −0.000 reads as 0.000, and a hyphen as a minus sign. */
+      const num = (value, digits) => {
+        let text = value.toFixed(digits);
+        if (/^-0(\.0+)?$/.test(text)) text = text.slice(1);
+        return text.replace('-', '−');
+      };
+
+      /* Round an upper bound up to 1/2/5 × 10^k, so the response axis
+         jumps in steps a reader can guess. */
+      const niceMax = (v) => {
+        const pow = Math.pow(10, Math.floor(Math.log10(v)));
+        const n = v / pow;
+        const nice = n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10;
+        return nice * pow;
+      };
+
+      /* The figure takes its colors from its own CSS, so it follows the
+         page into dark mode without a second palette in here. */
+      function palette() {
+        const style = getComputedStyle(root);
+        const read = (name) => style.getPropertyValue(name).trim();
+        return {
+          ink: read('--pz-ink'),
+          text: read('--pz-text'),
+          muted: read('--pz-muted'),
+          axis: read('--pz-axis'),
+          accent: read('--pz-accent'),
+          mark: read('--pz-mark'),
+          surface: read('--pz-surface'),
+          font: style.fontFamily
+        };
+      }
+
+      /* Draw in CSS pixels at device resolution, so a hairline stays a
+         hairline on any display.  Returns null while the figure has no
+         layout yet (a closed lecture); the ResizeObserver below draws it
+         as soon as it does. */
+      function prepare(canvas) {
+        const w = canvas.clientWidth;
+        const h = canvas.clientHeight;
+        if (!w || !h) return null;
+        const dpr = Math.max(1, window.devicePixelRatio || 1);
+        const pw = Math.round(w * dpr);
+        const ph = Math.round(h * dpr);
+        if (canvas.width !== pw || canvas.height !== ph) {
+          canvas.width = pw;
+          canvas.height = ph;
+        }
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+        return { ctx, w, h };
+      }
+
+      function stroke(ctx, x1, y1, x2, y2, color, width) {
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.lineWidth = width;
+        ctx.strokeStyle = color;
+        ctx.stroke();
+      }
+
+      function dashed(ctx, x1, y1, x2, y2, color, width) {
+        ctx.save();
+        ctx.setLineDash([4, 3]);
+        stroke(ctx, x1, y1, x2, y2, color, width);
+        ctx.restore();
+      }
+
+      function label(ctx, pal, str, x, y, size, color, align, italic, halo) {
+        ctx.font = (italic ? 'italic ' : '') + size + 'px ' + pal.font;
+        ctx.textAlign = align;
+        ctx.textBaseline = 'alphabetic';
+        if (halo) {
+          /* A ring of the page's own surface, so a line passing behind
+             a number never strikes through it. */
+          ctx.lineWidth = 4;
+          ctx.lineJoin = 'round';
+          ctx.strokeStyle = halo;
+          ctx.strokeText(str, x, y);
+        }
+        ctx.fillStyle = color;
+        ctx.fillText(str, x, y);
+      }
+
+      function drawPlane(pal, a) {
+        const p = prepare(plane);
+        if (!p) return;
+        const { ctx, w, h } = p;
+        const cx = w / 2;
+        const cy = h / 2;
+        const r = Math.min(w, h) / 2 - 30;
+
+        /* Axes, labelled the way the old sketch was: Im up, Re right. */
+        stroke(ctx, cx - r - 18, cy, cx + r + 18, cy, pal.axis, 1);
+        stroke(ctx, cx, cy - r - 18, cx, cy + r + 18, pal.axis, 1);
+        label(ctx, pal, 'Im', cx + 10, cy - r - 8, 15, pal.muted, 'left', true);
+        label(ctx, pal, 'Re', cx + r + 14, cy - 8, 15, pal.muted, 'center', true);
+
+        /* The unit circle, drawn a touch heavier than the axes. */
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, 2 * Math.PI);
+        ctx.lineWidth = 1.25;
+        ctx.strokeStyle = pal.axis;
+        ctx.stroke();
+
+        /* Reference points z = +1 (DC) and z = −1 (Nyquist). */
+        const refX = (sx) => cx + sx * r;
+        [[1, '+1'], [-1, '−1']].forEach(([sx, name]) => {
+          const x = refX(sx);
+          ctx.beginPath();
+          ctx.arc(x, cy, 3.5, 0, 2 * Math.PI);
+          ctx.lineWidth = 1.25;
+          ctx.strokeStyle = pal.muted;
+          ctx.stroke();
+          label(ctx, pal, name, x, cy + 20, 15, pal.muted, 'center', false, pal.surface);
+        });
+
+        /* The pole, and the two distances that shape the response —
+           stated as live numbers, so the sketch never carries a glyph
+           the page's serif might lack. */
+        const px = cx + a * r;
+        dashed(ctx, refX(1), cy, px, cy, pal.accent, 1.25);
+        dashed(ctx, refX(-1), cy, px, cy, pal.accent, 1.25);
+        label(ctx, pal, num(Math.abs(1 - a), 2), (refX(1) + px) / 2, cy - 9, 14, pal.accent, 'center', false, pal.surface);
+        label(ctx, pal, num(Math.abs(1 + a), 2), (refX(-1) + px) / 2, cy - 9, 14, pal.accent, 'center', false, pal.surface);
+
+        ctx.beginPath();
+        ctx.arc(px, cy, 5, 0, 2 * Math.PI);
+        ctx.fillStyle = pal.mark;
+        ctx.fill();
+      }
+
+      function drawResponse(pal, a) {
+        const p = prepare(response);
+        if (!p) return;
+        const { ctx, w, h } = p;
+        const L = 52;
+        const R = 18;
+        const T = 14;
+        const B = 34;
+        const pw = w - L - R;
+        const ph = h - T - B;
+        if (pw <= 0 || ph <= 0) return;
+
+        const mag = (om) => 1 / Math.sqrt(1 - 2 * a * Math.cos(om) + a * a);
+        const peakRaw = mag(a >= 0 ? 0 : Math.PI);
+        const top = niceMax(peakRaw * 1.05);
+
+        const xAt = (om) => L + (om / Math.PI) * pw;
+        const yAt = (v) => T + ph * (1 - v / top);
+
+        stroke(ctx, L, yAt(0), L + pw, yAt(0), pal.ink, 1);
+        stroke(ctx, L, T, L, T + ph, pal.ink, 1);
+
+        for (const v of [top / 2, top]) {
+          stroke(ctx, L - 5, yAt(v), L, yAt(v), pal.ink, 1);
+          label(ctx, pal, num(v, v < 10 ? 1 : 0), L - 10, yAt(v) + 4.5, 13, pal.muted, 'right', false);
+        }
+        label(ctx, pal, '0', L - 10, yAt(0) + 4.5, 13, pal.muted, 'right', false);
+
+        ctx.beginPath();
+        const STEPS = 240;
+        for (let i = 0; i <= STEPS; i++) {
+          const om = (i * Math.PI) / STEPS;
+          const x = xAt(om);
+          const y = yAt(mag(om));
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = pal.accent;
+        ctx.stroke();
+
+        /* ω ticks go on last, over the curve row they share. */
+        [['0', 0], ['π/2', 0.5], ['π', 1]].forEach(([name, frac]) => {
+          label(ctx, pal, name, xAt(frac * Math.PI), yAt(0) + 19, 13, pal.muted, 'center', false, pal.surface);
+        });
+        label(ctx, pal, 'ω', L + pw + 8, yAt(0) + 5, 15, pal.text, 'left', true);
+      }
+
+      function render() {
+        const pal = palette();
+        const a = poleAt();
+        const d0 = Math.abs(1 - a);
+        const dpi = Math.abs(1 + a);
+        const peak = 1 / (1 - Math.abs(a));
+
+        slider.style.setProperty('--pz-fill', (((a + LIMIT) / (2 * LIMIT)) * 100).toFixed(1) + '%');
+        $('pz-a-val').textContent = num(a, 2);
+        $('pz-pole-x').textContent = num(a, 2);
+        $('pz-d0').textContent = num(d0, 2);
+        $('pz-dpi').textContent = num(dpi, 2);
+        $('pz-peak').textContent = num(peak, 3);
+        $('pz-peak-w').textContent = a >= 0 ? '0' : 'π';
+        $('pz-regime').textContent = a > 0.05 ? 'lowpass' : a < -0.05 ? 'highpass' : 'flat';
+
+        drawPlane(pal, a);
+        drawResponse(pal, a);
+      }
+
+      function setPlaying(next) {
+        playing = next;
+        last = performance.now();
+        playBtn.textContent = playing ? 'Pause' : 'Play';
+      }
+
+      slider.addEventListener('input', () => {
+        /* Taking the slider takes over from the sweep. */
+        setPlaying(false);
+        render();
+      });
+
+      playBtn.addEventListener('click', () => setPlaying(!playing));
+
+      lowBtn.addEventListener('click', () => {
+        setPlaying(false);
+        slider.value = '0.8';
+        render();
+      });
+
+      highBtn.addEventListener('click', () => {
+        setPlaying(false);
+        slider.value = '-0.8';
+        render();
+      });
+
+      /* The sweep: glide the pole across the real axis and bounce at the
+         bounds, so the lowpass-to-highpass morph loops on its own. */
+      function tick(now) {
+        const dt = Math.min(0.1, (now - last) / 1000);
+        last = now;
+        if (playing && onScreen) {
+          let a = poleAt() + direction * SPEED * dt;
+          if (a >= LIMIT) { a = LIMIT; direction = -1; }
+          if (a <= -LIMIT) { a = -LIMIT; direction = 1; }
+          slider.value = a.toFixed(2);
+          render();
+        }
+        requestAnimationFrame(tick);
+      }
+
+      /* Redraw whenever the figure gets its size (opening a lecture,
+         resizing the window) or the page changes theme. */
+      if ('ResizeObserver' in window) {
+        const observer = new ResizeObserver(render);
+        observer.observe(plane);
+        observer.observe(response);
+      } else {
+        window.addEventListener('resize', render);
+      }
+
+      const dark = window.matchMedia('(prefers-color-scheme: dark)');
+      if (dark.addEventListener) dark.addEventListener('change', render);
+
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);
+
+      /* Do not run the clock for a figure nobody is looking at. */
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver((entries) => {
+          onScreen = entries[0].isIntersecting;
+        }).observe(root);
+      }
+
+      setPlaying(playing);
+      render();
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</figure>
