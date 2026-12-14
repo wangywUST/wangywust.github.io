@@ -129,7 +129,7 @@
     - [6.5.5 ESPRIT versus MUSIC](#655-esprit-versus-music)
 - [§7 Chapter Summary, Method Selection, and Figure Checklist](#7-chapter-summary-method-selection-and-figure-checklist)
   - [7.1 One-Sentence Summary of Each Method](#71-one-sentence-summary-of-each-method)
-  - [7.2 How to Choose a Spectrum Estimator](#72-how-to-choose-a-spectrum-estimator)
+  - [7.2 How to Choose a Spectrum Estimator?](#72-how-to-choose-a-spectrum-estimator)
     - [Case 1: General-Purpose PSD Display](#case-1-general-purpose-psd-display)
     - [Case 2: Weak Component Near Strong Component](#case-2-weak-component-near-strong-component)
     - [Case 3: Short Data and Narrowband Peaks](#case-3-short-data-and-narrowband-peaks)
@@ -2578,7 +2578,7 @@ The final section turns the chapter's formulas into a method-selection decision 
 **§7 Chapter Summary, Method Selection, and Figure Checklist**
 
 - [7.1 One-Sentence Summary of Each Method](#71-one-sentence-summary-of-each-method)
-- <a href="#72-how-to-choose-a-spectrum-estimator" style="color: #a0a0a0;">7.2 How to Choose a Spectrum Estimator</a>
+- <a href="#72-how-to-choose-a-spectrum-estimator" style="color: #a0a0a0;">7.2 How to Choose a Spectrum Estimator?</a>
 - <a href="#73-common-misunderstandings" style="color: #a0a0a0;">7.3 Common Misunderstandings</a>
 - <a href="#74-teaching-flow-for-this-chapter" style="color: #a0a0a0;">7.4 Teaching Flow for This Chapter</a>
 - <a href="#75-figure-checklist" style="color: #a0a0a0;">7.5 Figure Checklist</a>
@@ -2608,7 +2608,7 @@ The final section turns the chapter's formulas into a method-selection decision 
 **§7 Chapter Summary, Method Selection, and Figure Checklist**
 
 - <a href="#71-one-sentence-summary-of-each-method" style="color: #a0a0a0;">7.1 One-Sentence Summary of Each Method</a>
-- [7.2 How to Choose a Spectrum Estimator](#72-how-to-choose-a-spectrum-estimator)
+- [7.2 How to Choose a Spectrum Estimator?](#72-how-to-choose-a-spectrum-estimator)
 - <a href="#73-common-misunderstandings" style="color: #a0a0a0;">7.3 Common Misunderstandings</a>
 - <a href="#74-teaching-flow-for-this-chapter" style="color: #a0a0a0;">7.4 Teaching Flow for This Chapter</a>
 - <a href="#75-figure-checklist" style="color: #a0a0a0;">7.5 Figure Checklist</a>
@@ -2616,7 +2616,7 @@ The final section turns the chapter's formulas into a method-selection decision 
 
 ---
 
-## 7.2 How to Choose a Spectrum Estimator
+## 7.2 How to Choose a Spectrum Estimator?
 
 ### Case 1: General-Purpose PSD Display
 
@@ -2663,7 +2663,7 @@ Use subspace methods if the model is appropriate:
 **§7 Chapter Summary, Method Selection, and Figure Checklist**
 
 - <a href="#71-one-sentence-summary-of-each-method" style="color: #a0a0a0;">7.1 One-Sentence Summary of Each Method</a>
-- <a href="#72-how-to-choose-a-spectrum-estimator" style="color: #a0a0a0;">7.2 How to Choose a Spectrum Estimator</a>
+- <a href="#72-how-to-choose-a-spectrum-estimator" style="color: #a0a0a0;">7.2 How to Choose a Spectrum Estimator?</a>
 - [7.3 Common Misunderstandings](#73-common-misunderstandings)
 - <a href="#74-teaching-flow-for-this-chapter" style="color: #a0a0a0;">7.4 Teaching Flow for This Chapter</a>
 - <a href="#75-figure-checklist" style="color: #a0a0a0;">7.5 Figure Checklist</a>
@@ -2687,7 +2687,7 @@ Use subspace methods if the model is appropriate:
 **§7 Chapter Summary, Method Selection, and Figure Checklist**
 
 - <a href="#71-one-sentence-summary-of-each-method" style="color: #a0a0a0;">7.1 One-Sentence Summary of Each Method</a>
-- <a href="#72-how-to-choose-a-spectrum-estimator" style="color: #a0a0a0;">7.2 How to Choose a Spectrum Estimator</a>
+- <a href="#72-how-to-choose-a-spectrum-estimator" style="color: #a0a0a0;">7.2 How to Choose a Spectrum Estimator?</a>
 - <a href="#73-common-misunderstandings" style="color: #a0a0a0;">7.3 Common Misunderstandings</a>
 - [7.4 Teaching Flow for This Chapter](#74-teaching-flow-for-this-chapter)
 - <a href="#75-figure-checklist" style="color: #a0a0a0;">7.5 Figure Checklist</a>
@@ -2716,7 +2716,7 @@ A good lecture sequence is:
 **§7 Chapter Summary, Method Selection, and Figure Checklist**
 
 - <a href="#71-one-sentence-summary-of-each-method" style="color: #a0a0a0;">7.1 One-Sentence Summary of Each Method</a>
-- <a href="#72-how-to-choose-a-spectrum-estimator" style="color: #a0a0a0;">7.2 How to Choose a Spectrum Estimator</a>
+- <a href="#72-how-to-choose-a-spectrum-estimator" style="color: #a0a0a0;">7.2 How to Choose a Spectrum Estimator?</a>
 - <a href="#73-common-misunderstandings" style="color: #a0a0a0;">7.3 Common Misunderstandings</a>
 - <a href="#74-teaching-flow-for-this-chapter" style="color: #a0a0a0;">7.4 Teaching Flow for This Chapter</a>
 - [7.5 Figure Checklist](#75-figure-checklist)
@@ -2758,7 +2758,7 @@ All figures used in this chapter are screenshots from the textbook and are store
 **§7 Chapter Summary, Method Selection, and Figure Checklist**
 
 - <a href="#71-one-sentence-summary-of-each-method" style="color: #a0a0a0;">7.1 One-Sentence Summary of Each Method</a>
-- <a href="#72-how-to-choose-a-spectrum-estimator" style="color: #a0a0a0;">7.2 How to Choose a Spectrum Estimator</a>
+- <a href="#72-how-to-choose-a-spectrum-estimator" style="color: #a0a0a0;">7.2 How to Choose a Spectrum Estimator?</a>
 - <a href="#73-common-misunderstandings" style="color: #a0a0a0;">7.3 Common Misunderstandings</a>
 - <a href="#74-teaching-flow-for-this-chapter" style="color: #a0a0a0;">7.4 Teaching Flow for This Chapter</a>
 - <a href="#75-figure-checklist" style="color: #a0a0a0;">7.5 Figure Checklist</a>

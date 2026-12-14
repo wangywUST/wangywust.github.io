@@ -8,20 +8,19 @@
 
 - [Notation and Variable Definitions](#notation-and-variable-definitions)
   - [Time, Frequency, and Index Variables](#time-frequency-and-index-variables)
-    - [How to Interpret `rad/sample`](#how-to-interpret-radsample)
+    - [How to Interpret `rad/sample`?](#how-to-interpret-radsample)
   - [Signals and Sequences](#signals-and-sequences)
   - [Transforms and Spectral Functions](#transforms-and-spectral-functions)
   - [Laplace and z-Domain Variables](#laplace-and-z-domain-variables)
   - [LTI System and Filter Parameters](#lti-system-and-filter-parameters)
   - [Allpass, Minimum-Phase, and Spectral Factorization](#allpass-minimum-phase-and-spectral-factorization)
-  - [Multipath Propagation Model (§1.1.4)](#multipath-propagation-model-114)
+  - [Multipath Propagation Model](#multipath-propagation-model)
 - [Part I: Digital Signals and DSP Overview](#part-i-digital-signals-and-dsp-overview)
   - [1.1 Basic Types and Examples of Digital Signals](#11-basic-types-and-examples-of-digital-signals)
     - [1.1.1 Speech Signals](#111-speech-signals)
     - [1.1.2 Image Signals](#112-image-signals)
     - [1.1.3 Video Signals](#113-video-signals)
     - [1.1.4 Underwater Acoustic Signals](#114-underwater-acoustic-signals)
-      - [How to Interpret a Multipath Channel Tap](#how-to-interpret-a-multipath-channel-tap)
     - [1.1.5 Active Sonar Pulses](#115-active-sonar-pulses)
   - [1.2 Applications of Digital Signal Processing](#12-applications-of-digital-signal-processing)
   - [1.3 General Digital Signal Processing System](#13-general-digital-signal-processing-system)
@@ -29,14 +28,16 @@
     - [1.3.2 Sampling Theorem and Bandlimited Condition](#132-sampling-theorem-and-bandlimited-condition)
     - [1.3.3 Bandpass Signals and the Bandpass Sampling Theorem](#133-bandpass-signals-and-the-bandpass-sampling-theorem)
     - [1.3.4 Spectral Translation: Up-Conversion and the Apparent Doubling of Bandwidth](#134-spectral-translation-up-conversion-and-the-apparent-doubling-of-bandwidth)
-    - [1.3.5 The Two Fundamental Problems of DSP](#135-the-two-fundamental-problems-of-dsp)
-  - [1.4 Review of Undergraduate DSP Course Structure](#14-review-of-undergraduate-dsp-course-structure)
-  - [1.5 Elementary Sequences (Fundamental Building Blocks)](#15-elementary-sequences-fundamental-building-blocks)
-    - [1.5.1 Unit Impulse $\delta(n)$](#151-unit-impulse-deltan)
-    - [1.5.2 Unit Step $u(n)$](#152-unit-step-un)
-    - [1.5.3 Real Exponential Sequence $\alpha^n u(n)$](#153-real-exponential-sequence-alphan-un)
-    - [1.5.4 Complex Exponential Sequence $e^{j\omega_0 n}$](#154-complex-exponential-sequence-ejomega_0-n)
-    - [1.5.5 From Impulses to Convolution: LTI Systems, Causality, and Stability](#155-from-impulses-to-convolution-lti-systems-causality-and-stability)
+  - [1.4 Elementary Sequences (Fundamental Building Blocks)](#14-elementary-sequences-fundamental-building-blocks)
+    - [1.4.1 Unit Impulse $\delta(n)$](#141-unit-impulse-deltan)
+    - [1.4.2 Unit Step $u(n)$](#142-unit-step-un)
+    - [1.4.3 Real Exponential Sequence $\alpha^n u(n)$](#143-real-exponential-sequence-alphan-un)
+    - [1.4.4 Complex Exponential Sequence $e^{j\omega_0 n}$](#144-complex-exponential-sequence-ejomega_0-n)
+    - [1.4.5 From Impulses to Convolution: LTI Systems, Causality, and Stability](#145-from-impulses-to-convolution-lti-systems-causality-and-stability)
+    - [1.4.6 Multipath Propagation as a Convolution](#146-multipath-propagation-as-a-convolution)
+      - [How to Interpret a Multipath Channel Tap?](#how-to-interpret-a-multipath-channel-tap)
+    - [1.4.7 Extension: From Physical Paths to Taps](#147-extension-from-physical-paths-to-taps)
+  - [1.5 The Two Fundamental Problems of DSP](#15-the-two-fundamental-problems-of-dsp)
 - [Part II: Transforms for Discrete-Time Signals](#part-ii-transforms-for-discrete-time-signals)
   - [2.1 Discrete-Time Fourier Transform (DTFT)](#21-discrete-time-fourier-transform-dtft)
     - [2.1.1 Definition and Physical Meaning](#211-definition-and-physical-meaning)
@@ -54,7 +55,7 @@
       - [Step 3 — DFT equals one period of the DFS](#step-3--dft-equals-one-period-of-the-dfs)
       - [Summary: DFT vs. DFS at a glance](#summary-dft-vs-dfs-at-a-glance)
       - [When Does Time-Domain Aliasing Occur?](#when-does-time-domain-aliasing-occur)
-      - [Numerical Example: What Goes Wrong When $N$ Is Too Small](#numerical-example-what-goes-wrong-when-n-is-too-small)
+      - [Numerical Example: What Goes Wrong When $N$ Is Too Small?](#numerical-example-what-goes-wrong-when-n-is-too-small)
     - [2.3.3 Main Properties and Uses of the DFT](#233-main-properties-and-uses-of-the-dft)
   - [2.4 Fast Fourier Transform (FFT)](#24-fast-fourier-transform-fft)
     - [2.4.4 Divide-and-Conquer Strategy and Twiddle Factor Properties](#244-divide-and-conquer-strategy-and-twiddle-factor-properties)
@@ -133,10 +134,10 @@ All symbols used in this chapter are collected below. Where one symbol carries d
 | $\omega_k = 2\pi k/N$ | $k$-th [DFT frequency bin (§2.3.1)](#231-from-dtft-to-dft-uniform-frequency-sampling) | rad/sample |
 | $\omega_c$ | [Digital cutoff frequency (§3.3.1)](#331-ideal-and-practical-frequency-responses) | rad/sample |
 | $\omega_p,\,\omega_s$ | [Passband/stopband edge frequencies (§3.3.1)](#331-ideal-and-practical-frequency-responses) | rad/sample |
-| $\omega_0$ | [Fixed oscillation frequency in exponential sequences (§1.5.4)](#154-complex-exponential-sequence-ejomega_0-n) | rad/sample |
+| $\omega_0$ | [Fixed oscillation frequency in exponential sequences (§1.4.4)](#144-complex-exponential-sequence-ejomega_0-n) | rad/sample |
 | $\Delta\omega = \omega_s - \omega_p$ | [Filter transition bandwidth (§3.3.2)](#sym-delta-omega) | rad/sample |
 | $k$ | [DFT bin index (§2.3.1)](#231-from-dtft-to-dft-uniform-frequency-sampling); summation index (context determines) | — |
-| $l$ | [Multipath channel tap index (§1.1.4)](#how-to-interpret-a-multipath-channel-tap) | — |
+| $l$ | [Multipath channel tap index (§1.4.6)](#how-to-interpret-a-multipath-channel-tap) | — |
 | $m$ | [Image row index (§1.1.2)](#112-image-signals); [FIR coefficient index (§3.1.1)](#311-direct-form--transversal-filter) | — |
 | $q$ | [Integer subsampling factor in bandpass sampling theorem (§1.3.3)](#133-bandpass-signals-and-the-bandpass-sampling-theorem) | — |
 
@@ -152,7 +153,7 @@ All symbols used in this chapter are collected below. Where one symbol carries d
 
 Sampling is what turns the continuous clock $t$ into the discrete index $n$: the $n$-th sample sits at $t = nT_s$, which is why every digital frequency below is measured per sample step.
 
-#### How to Interpret `rad/sample`
+#### How to Interpret `rad/sample`?
 
 The unit **radians per sample** means:
 
@@ -215,7 +216,7 @@ Move the $\omega$ slider, then use Play, Step, or Reset: the rotating phasor on 
 | Symbol | Definition |
 |--------|-----------|
 | $x_a(t)$ | Continuous-time (analog) input signal |
-| $y_a(t)$ | Continuous-time (analog) output signal |
+| $y_a(t)$ | Continuous-time (analog) output signal, after digital-to-analog conversion ([§1.3.1](#131-system-pipeline)) |
 | $p(t) = \sum_{n}\delta(t-nT_s)$ | Ideal Dirac comb (impulse train) used in sampling model |
 | $x_s(t) = x_a(t)\cdot p(t)$ | Ideally sampled signal |
 | $x(n) = x_a(nT_s)$ | Discrete-time sequence (uniform samples of $x_a$) |
@@ -231,7 +232,7 @@ Move the $\omega$ slider, then use Play, Step, or Reset: the rotating phasor on 
 | $\alpha^n u(n)$ | Causal exponential sequence with scalar base $\alpha$ |
 | $x(m,n)$ | 2D image signal (intensity at pixel row $m$, column $n$) |
 | $x_k(m,n)$ | $k$-th video frame |
-| $w(n)$ | **(a)** Window function in FIR design (§3.3.2); **(b)** [Additive ambient noise in the multipath model (§1.1.4)](#sym-multipath) — context determines |
+| $w(n)$ | **(a)** Window function in FIR design (§3.3.2); **(b)** [Additive ambient noise in the multipath model (§1.4.6)](#sym-multipath) — context determines |
 
 ### Transforms and Spectral Functions
 
@@ -279,7 +280,7 @@ Move the $\omega$ slider, then use Play, Step, or Reset: the rotating phasor on 
 | $v(n)$ | Internal state variable in IIR Direct Form II (§3.2.2); distinct from unit step $u(n)$ |
 | $\delta_1,\,\delta_2$ | Passband ripple / stopband attenuation (linear scale) |
 | $R_p,\,A_s$ | Passband ripple / stopband attenuation (dB) |
-| $\alpha$ | **(a)** Base of exponential sequence $\alpha^n u(n)$ and pole of first-order IIR/allpass, $\lvert\alpha\rvert<1$ (§1.5.3, §3.2, §4.1); **(b)** Constant group delay in samples (§4.3.1 only — local meaning, distinct from (a)) |
+| $\alpha$ | **(a)** Base of exponential sequence $\alpha^n u(n)$ and pole of first-order IIR/allpass, $\lvert\alpha\rvert<1$ (§1.4.3, §3.2, §4.1); **(b)** Constant group delay in samples (§4.3.1 only — local meaning, distinct from (a)) |
 | $\beta$ | **(a)** Kaiser window shape parameter (§3.3.2); **(b)** Linear-phase FIR phase offset $\beta\in\lbrace 0,\pm\pi/2\rbrace $ (§4.3.1 only) |
 | $r$ | **(a)** Magnitude $\lvert z\rvert$ of the z-domain variable; **(b)** Decay parameter in sequences $r^n\cos(\omega_0 n)u(n)$ (§2.2.3) |
 
@@ -293,16 +294,17 @@ Move the $\omega$ slider, then use Play, Step, or Reset: the rotating phasor on 
 | $\tau(\omega) = -d(\angle H)/d\omega$ | Group delay |
 | $\sigma^2$ | Scalar gain in spectral factorization $R(z)=\sigma^2 H_m(z)H_m^{\ast}(1/z^{\ast})$ |
 
-### Multipath Propagation Model (§1.1.4)
+### Multipath Propagation Model
 
 | Symbol | Definition |
 |--------|-----------|
 | $h(l)$ | [Discrete channel impulse response tap at delay $lT_s$](#how-to-interpret-a-multipath-channel-tap) |
 | $L$ | [Number of significant channel taps](#sym-multipath) |
-| $\tau_p$ | [Continuous delay of physical propagation path $p$](#how-to-interpret-a-multipath-channel-tap) |
-| $c_p = a_p e^{j\phi_p}$ | [Complex gain of path $p$: magnitude $a_p$, phase $\phi_p$](#how-to-interpret-a-multipath-channel-tap) |
-| $g(\tau)$ | [End-to-end pulse of source and receive filter, observed for a single perfect path](#how-to-interpret-a-multipath-channel-tap) |
-| $h_g(\tau)$ | [Band-limited continuous-time channel response, sampled to give $h(l)$](#how-to-interpret-a-multipath-channel-tap) |
+| $\tau_p$ | [Continuous delay of physical propagation path $p$](#147-extension-from-physical-paths-to-taps) |
+| $c_p$ | [Gain of path $p$: real, signed; negative after an odd number of surface reflections](#147-extension-from-physical-paths-to-taps) |
+| $l_p$ | [Tap that path $p$ is rounded into, $\operatorname{round}(\tau_p/T_s)$](#147-extension-from-physical-paths-to-taps) |
+| $g(\tau)$ | [End-to-end pulse of source and receive filter, observed for a single perfect path](#147-extension-from-physical-paths-to-taps) |
+| $h_g(\tau)$ | [Band-limited continuous-time channel response, sampled to give $h(l)$](#147-extension-from-physical-paths-to-taps) |
 
 ---
 
@@ -318,7 +320,7 @@ An underwater vehicle samples a sonar echo at $f_s=8\,\text{kHz}$. The useful ec
 2. What output $y(n)$ is recorded, and where is its peak?
 3. Is the path causal and BIBO stable?
 
-Part I builds the tools needed to answer these questions. Question 1 needs the relation between the [sampling rate and the sampling period](#sym-fs), $T_s=1/f_s$. Questions 2 and 3 need the convolution sum and the tests for causality and BIBO stability, given in [§1.5.5](#155-from-impulses-to-convolution-lti-systems-causality-and-stability). The worked answer is at the [end of Part I](#answer-to-the-guiding-question).
+Part I builds the tools needed to answer these questions. Question 1 needs the relation between the [sampling rate and the sampling period](#sym-fs), $T_s=1/f_s$. Questions 2 and 3 need the convolution sum and the tests for causality and BIBO stability, given in [§1.4.5](#145-from-impulses-to-convolution-lti-systems-causality-and-stability); [§1.4.6](#146-multipath-propagation-as-a-convolution) shows why a propagation path is such a system. The worked answer is at the [end of §1.4](#answer-to-the-guiding-question).
 
 ---
 
@@ -331,8 +333,8 @@ Part I builds the tools needed to answer these questions. Question 1 needs the r
 - [1.1 Basic Types and Examples of Digital Signals](#11-basic-types-and-examples-of-digital-signals)
 - <a href="#12-applications-of-digital-signal-processing" style="color: #a0a0a0;">1.2 Applications of Digital Signal Processing</a>
 - <a href="#13-general-digital-signal-processing-system" style="color: #a0a0a0;">1.3 General Digital Signal Processing System</a>
-- <a href="#14-review-of-undergraduate-dsp-course-structure" style="color: #a0a0a0;">1.4 Review of Undergraduate DSP Course Structure</a>
-- <a href="#15-elementary-sequences-fundamental-building-blocks" style="color: #a0a0a0;">1.5 Elementary Sequences (Fundamental Building Blocks)</a>
+- <a href="#14-elementary-sequences-fundamental-building-blocks" style="color: #a0a0a0;">1.4 Elementary Sequences (Fundamental Building Blocks)</a>
+- <a href="#15-the-two-fundamental-problems-of-dsp" style="color: #a0a0a0;">1.5 The Two Fundamental Problems of DSP</a>
 
 ---
 
@@ -368,127 +370,44 @@ The large data volume of uncompressed video (e.g., 1080p at 30 fps $\approx$ 1.5
 
 ### 1.1.4 Underwater Acoustic Signals
 
-Underwater acoustic reconnaissance listens to the sea and asks what is out there. A hydrophone converts sound pressure into a voltage $x_a(t)$, and the receiver samples it at $f_s$ to obtain $x(n)=x_a(nT_s)$. A reconnaissance receiver records three main kinds of signal:
+Underwater acoustic reconnaissance listens to the sea and asks what is out there. A hydrophone converts sound pressure into a voltage $x_a(t)$, and the receiver samples it at $f_s$ to obtain $x(n)=x_a(nT_s)$. A reconnaissance receiver records two main kinds of signal:
 
 - **Ship-radiated noise.** A ship or submarine radiates noise from its propeller and machinery. Its spectrum has a broadband part, from flow noise and propeller cavitation, and narrowband **line components**. Propeller lines sit at the blade rate (shaft rotation rate times the number of blades) and its harmonics. Line frequencies help identify a target, so passive sonar searches the spectrum for them, using the DFT and FFT of Part II.
 - **Intercepted active sonar pulses.** When another platform transmits a sonar ping, the reconnaissance receiver hears it on a one-way path, before the transmitter hears its own two-way echo. Common pulse types are CW tone bursts and LFM chirps (§1.1.5). Measuring a pulse's frequency, duration and repetition interval helps identify the emitter.
-- **Intercepted acoustic communication signals.** Underwater acoustic modems also transmit through the water. Reconnaissance does not decode them; it detects them and estimates parameters such as carrier frequency and bandwidth.
 
-All three reach the hydrophone through the same water channel, and that channel reshapes every signal it carries.
-
-<a id="sym-multipath"></a>**Multipath propagation.** Sound rarely reaches a hydrophone along a single path. Besides the direct path, there are reflections from the sea surface and the seabed, and in deep water also refracted paths. Each path has its own delay and attenuation, and a reflection from the sea surface also inverts the sign of the pressure.
-
-In discrete time, the received sample is therefore a weighted sum of delayed copies of the emitted samples:
-
-$$y(n) = \underbrace{h(0)x(n)}_{\text{delay }0} + \underbrace{h(1)x(n-1)}_{\text{delay }1\text{ sample}} + \underbrace{h(2)x(n-2)}_{\text{delay }2\text{ samples}} + \cdots + w(n)$$
-
-or, more compactly,
-
-$$y(n) = \sum_l h(l)\,x(n-l) + w(n) = h(n) \ast x(n) + w(n).$$
-
-This is why the underwater channel is modelled as a convolution. The impulse response $h(n)$ packages the path delays and gains, and $w(n)$ is the additive ambient noise of the sea. The number of significant taps is denoted by $L$, and the channel's delay spread is roughly the time span over which those taps are nonzero. The guiding question's $h(n)=[1,0.5]$ is the smallest example: a direct path plus one seabed reflection arriving one sample later.
-
-
-#### How to Interpret a Multipath Channel Tap
-
-The word **tap** comes from the **tapped-delay-line** implementation of an FIR filter or discrete-time channel. The input is passed through a sequence of one-sample delays, and a branch is "tapped" at each delay position. The branch at index $l$ contains the delayed sample $x(n-l)$ and is weighted by the channel coefficient $h(l)$:
-
-$$y(n)=h(0)x(n)+h(1)x(n-1)+h(2)x(n-2)+\cdots+w(n).$$
-
-Therefore, the $l$-th channel tap means
-
-$$\boxed{\text{tap }l=\text{the channel coefficient associated with a delay of }l\text{ samples}.}$$
-
-If the sampling period is $T_s$, the delay represented by tap $l$ is
-
-$$\boxed{\tau_l=lT_s.}$$
-
-For example, at $f_s=8\,\text{kHz}$ the sampling period is $T_s=0.125\,\text{ms}$, so tap $l=4$ represents a delay of $0.5\,\text{ms}$. Sound travels at about $1500\,\text{m/s}$ in sea water, so a seabed reflection whose path is $3\,\text{m}$ longer than the direct path arrives $2\,\text{ms}$ later, at tap $l=16$.
-
-**From physical paths to taps.** Where do the numbers $h(l)$ come from? Follow one transmission through the channel and into the receiver.
-
-*Step 1: the physical channel.* Path $p$ delivers a copy of the signal after a delay $\tau_p$, with complex gain $c_p=a_pe^{j\phi_p}$, where $a_p$ is its magnitude and $\phi_p$ its phase. Delays are continuous; nothing forces $\tau_p$ to be a multiple of $T_s$. As a continuous-time impulse response, the channel is a set of spikes:
-
-$$h(\tau)=\sum_p c_p\,\delta(\tau-\tau_p).$$
-
-*Step 2: the receiver band-limits.* The spikes in $h(\tau)$ are never observed directly, because the signal is band-limited at both ends. The source emits a pulse of finite bandwidth, and a receiver that samples at $f_s$ must low-pass filter to a bandwidth of about $f_s$ before sampling; otherwise sampling would alias.
-
-Define $g(\tau)$ as **what the receiver would observe if the channel were a single perfect path**, with gain $1$ and delay $0$. It is the emitted pulse after it has passed through the receive filter, so it is the end-to-end response of source and receiver alone, with no channel in between. Because the receive filter passes only a bandwidth of about $f_s$, its output cannot change faster than about once per $1/f_s=T_s$. So $g(\tau)$ is a single pulse, peaked at $\tau=0$ and about one sample period wide, instead of a spike.
-
-A real channel delivers several paths. Path $p$ is the perfect path scaled by $c_p$ and delayed by $\tau_p$, so it produces the same pulse, scaled and shifted: $c_p\,g(\tau-\tau_p)$. The receiver observes the sum of these pulses:
-
-$$h_g(\tau)=\sum_p c_p\,g(\tau-\tau_p).$$
-
-In words: every spike of $h(\tau)$ is replaced by a copy of the pulse $g$, centred on that spike's delay.
-
-For an ideal low-pass filter of bandwidth $f_s$, the pulse is $g(\tau)=\operatorname{sinc}(\tau/T_s)$, with $\operatorname{sinc}(u)=\sin(\pi u)/(\pi u)$. It equals $1$ at $u=0$ and $0$ at every other integer. Practical systems use smoother pulses, such as the raised cosine, with the same width and shorter tails.
-
-*Step 3: the receiver samples.* The taps are the samples of this spread-out response at $\tau=lT_s$:
-
-$$\boxed{h(l)=h_g(lT_s)=\sum_p c_p\,g(lT_s-\tau_p)=\sum_p c_p\operatorname{sinc}\!\left(l-\frac{\tau_p}{T_s}\right).}$$
-
-This is the exact discrete-time channel. Nothing in the receiver assigns paths to taps. Every tap is simply a sample, and every path contributes to every tap, by the value $g$ takes at that distance.
-
-*Step 4: the nearest-bin approximation.* Because $g$ is sharply peaked, a path puts most of its weight on the sample nearest to it. Measure the delay in samples, $\tau_p/T_s$. In the demonstration below, path B has $\tau_p=0.55\,\text{ms}$ and $T_s=0.25\,\text{ms}$ ($f_s=4\,\text{kHz}$), so $\tau_p/T_s=2.2$, and its weights on the nearby taps are
-
-| tap $l$ | $1$ | $2$ | $3$ |
-|---|---|---|---|
-| $\operatorname{sinc}(l-2.2)$ | $-0.16$ | $\mathbf{0.94}$ | $0.23$ |
-
-with less than $0.11$ on every other tap. Keeping only the largest term credits the whole path to tap $2$:
-
-$$l_p\approx \operatorname{round}\!\left(\frac{\tau_p}{T_s}\right).$$
-
-This rounding is a simplification made when writing the model, not an operation performed by the receiver. Under it, tap $l$ collects every path whose delay falls in the interval $\big[(l-\tfrac12)T_s,\,(l+\tfrac12)T_s\big)$, called a **delay bin**, and their complex gains add:
-
-$$\boxed{h(l)\approx\sum_{p:\,l_p=l} a_p e^{j\phi_p}}.$$
-
-The approximation is good when $\tau_p/T_s$ is close to an integer and worst halfway between. At $\tau_p/T_s=2.5$, $\operatorname{sinc}(\pm0.5)\approx0.64$, so the path appears equally in taps $2$ and $3$, and rounding to either one is wrong.
-
-*Step 5: resolution.* Two paths whose delays differ by much less than $T_s$ produce almost the same samples. The receiver cannot tell them apart; it sees one tap whose gain is the sum of theirs. Depending on their phases the sum can be larger than either path (reinforcement) or nearly zero (cancellation). Raising $f_s$ shrinks $T_s$, narrows the pulse $g$, and eventually separates them. One tap may therefore contain a direct path, one reflected path, or the combined contribution of several nearly coincident paths. The most precise interpretation is:
-
-> A channel tap is one **resolvable discrete-delay component** of the sampled channel impulse response.
-
-**Reading the demonstration.** The figure below puts these steps into a reconnaissance scenario. A hydrophone moored a few metres above the seabed intercepts a sonar ping from a nearby source. The ping arrives three times: A along the direct path, B after one reflection, and C after a second reflection. At a sound speed of about $1500\,\text{m/s}$, B's delay of $0.55\,\text{ms}$ means its path is about $0.8\,\text{m}$ longer than A's, and C's delay of $1.30\,\text{ms}$ means about $2\,\text{m}$ longer. Path differences this small are typical when source and receiver are both close to a reflecting boundary. The receiver samples the ping's baseband version at a few kHz, set by the $f_s$ slider.
-
-The figure answers the question a reconnaissance analyst faces: at this sampling rate, which arrivals can be told apart, and which merge into a single tap? It matters because merged arrivals distort the measured arrival time and duration of the intercepted pulse. All three steps are drawn on one shared delay axis.
-
-- **Upper half (step 1).** The physical paths A, B and C are spikes at their delays $\tau_p$, with height $\lvert a_p\rvert$. Each is labelled with its delay in samples, $\tau_p/T_s$.
-- **Lower half.** The taps $\lvert h(l)\rvert$, each drawn directly below its delay $lT_s$. The **model** switch chooses how they are computed:
-  - *band-limited sampling* (steps 2–3). The grey curve is $\lvert h_g(\tau)\rvert$; the taps are its samples, at the vertical hairlines.
-  - *nearest bin* (step 4). The hairlines are the bin edges, and each path's dashed guide shows the bin it is rounded into.
-- **Table.** Each tap as a complex number. Under band-limited sampling, each contributing path is listed with its weight $\operatorname{sinc}(l-\tau_p/T_s)$.
-- **Bottom.** The tapped delay line that computes $y(n)=\sum_l h(l)x(n-l)+w(n)$ from these taps.
-
-Things to try:
-
-1. **Half-sample delay.** Path B sits at $\tau_p/T_s=2.5$. Under band-limited sampling it splits evenly between taps $2$ and $3$. Switch to *nearest bin* to see what the approximation discards.
-2. **Constructive merge** and **Destructive merge.** B and C are $0.05\,\text{ms}$ apart, far less than $T_s=0.25\,\text{ms}$, so they share tap $2$. With equal phases the tap grows; with opposite phases it nearly vanishes.
-3. **Raise $f_s$** in either merge preset. At $f_s=6\,\text{kHz}$, B and C fall into different bins ($3$ and $4$). At $7\,\text{kHz}$ they round into one bin again. That is an artefact of rounding: under band-limited sampling the two pulses pull apart gradually as $f_s$ grows.
-
-{% include figures/multipath-taps.html %}
-
-For reconnaissance, multipath matters twice. An intercepted ping arrives as several overlapping copies, one per tap, so its measured duration and shape are those of $x\ast h$, not of the emitted pulse. And a line in the radiated-noise spectrum is scaled by the channel's frequency response at that frequency, so its received level depends on the propagation paths as well as on the target. §1.5.5 states the convolution model in general, and Part III studies the frequency response.
+Both reach the hydrophone through the same water, and neither arrives only once. Besides the direct path, each signal reaches the hydrophone after reflections from the sea surface and the seabed, and in deep water also along refracted paths. Each of these paths is longer than the direct one, so its copy arrives later and weaker, and a reflection from the sea surface also inverts the sign of the pressure. The hydrophone records the sum of all these copies, together with the ambient noise of the sea. This **multipath propagation** reshapes every signal the receiver records. §1.4.6 turns it into a model, once the convolution sum is available.
 
 ### 1.1.5 Active Sonar Pulses
 
-§1.1.4 listed intercepted sonar pings among the signals a reconnaissance receiver records. This section looks at the two pulse types met most often.
+§1.1.4 listed intercepted sonar pings among the signals a reconnaissance receiver records. Their shapes are not arbitrary. Each shape solves a problem of the transmitting sonar, so we first look at the pulse from the transmitter's side.
 
-**Linear frequency modulation (LFM, or chirp).** The instantaneous frequency rises linearly across the pulse:
+An active sonar sends a pulse and listens for its echo. The echo delay $\tau$ gives the target range $R=c\tau/2$; the factor 2 is there because the sound travels out and back. With $c\approx 1500$ m/s, an echo that returns 10 s after the ping places the target at 7.5 km.
 
-$$x(t) = \text{rect}\!\left(\frac{t}{T}\right) e^{j\pi \mu t^2}, \quad \mu = B/T \text{ (chirp rate)}$$
+The sonar asks two things of its pulse, and they conflict. First, the echo must stand above the ambient noise of the sea. The transducer limits the peak power, so the only way to put more energy into the echo is a longer pulse. Second, two targets close in range must give separate echoes. Echoes whose delays differ by less than the pulse duration $T$ overlap and merge into one. The **range resolution** is therefore $\Delta R = cT/2$, and fine resolution needs a short pulse.
+
+**CW tone burst.** The simplest pulse is a sinusoid of one frequency $f_0$, switched on for $T$ seconds (CW, continuous wave). It meets the conflict head-on. A 1 s burst carries much energy but resolves only $\Delta R = 1500\times 1/2 = 750$ m. A 1 ms burst resolves 0.75 m but carries one thousandth of the energy. The CW pulse is still used, for another purpose. A moving target shifts the echo frequency (the Doppler shift), and on a single-frequency pulse this shift is easy to measure, so the sonar learns the target's radial speed.
+
+**Linear frequency modulation (LFM, or chirp).** The chirp escapes the conflict. Its frequency rises linearly across the pulse. A chirp of duration $T$ that sweeps a bandwidth $B$ is
+
+$$x(t) = \text{rect}\!\left(\frac{t-T/2}{T}\right)\sin\!\big(2\pi f_0t+\pi\mu t^2\big), \quad \mu = B/T \text{ (chirp rate)}.$$
+
+The phase turns at the rate $f_0+\mu t$ cycles per second, so the instantaneous frequency rises linearly from $f_0$ to $f_0+B$ during the pulse. Figure 1.4 draws the case $f_0=0$.
 
 > **Notation — rect.** The rectangular window is
 > $$\text{rect}(u) = \begin{cases} 1, & \lvert u\rvert \le \tfrac{1}{2} \\ 0, & \lvert u\rvert \gt \tfrac{1}{2} \end{cases}$$
-> (the value at the edges is a convention and does not matter). So $\text{rect}(t/T)$ is a gate of width $T$. It cuts the otherwise endless chirp $e^{j\pi\mu t^2}$ down to one pulse of duration $T$: the sonar transmits for $T$ seconds, then stops.
+> (the value at the edges is a convention and does not matter). So $\text{rect}(t/T)$ is a gate of width $T$ centred on $t=0$, and $\text{rect}\big((t-T/2)/T\big)$ is open for $0\le t\le T$. It cuts the otherwise endless chirp down to one pulse of duration $T$: the sonar transmits for $T$ seconds, then stops.
 
-After sampling, $x(n) = e^{j\pi\mu(nT_s)^2}$. The sonar that emits a chirp uses it for pulse compression: matched filtering compresses a long pulse (high energy) into a short one (fine range resolution). For a reconnaissance receiver, the pulse duration $T$, the swept bandwidth $B$ and the chirp rate $\mu$ are measurable features that help identify the emitter.
+Because each part of the chirp has its own frequency, the receiver can tell the start of an echo from its end. It delays the early, low-frequency part more than the late, high-frequency part, so that all parts of the echo line up in time and add into one short peak. This is **pulse compression**. The peak is about $1/B$ wide instead of $T$, so the range resolution becomes $\Delta R\approx c/(2B)$. The energy is still that of the whole long pulse.
 
-**Stepped-frequency pulse trains.** Successive pings use different carrier frequencies $f_1, f_2, \ldots$. Because each echo returns on its own frequency, the sonar can tell which ping an echo belongs to. A reconnaissance receiver sees this frequency pattern across pulses, which is another identifying feature.
+With $T=1$ s and $B=1$ kHz, the chirp carries the energy of the 1 s CW burst and resolves $1500/(2\times 1000)=0.75$ m, like the 1 ms burst. The product $BT=1000$ is the compression ratio. The receiver that performs the compression is the matched filter of Chapter 6, §5.
+
+**Stepped-frequency pulse trains.** A sonar must also decide how often to ping. An echo from range $R$ returns $2R/c$ after its ping. If the next ping on the same frequency goes out earlier, the late echo of the old ping lands in the listening window of the new one, and the sonar assigns it a wrong, too short range. To search out to 15 km, a single-frequency sonar must therefore wait $2\times 15000/1500 = 20$ s between pings, which gives a slow update on a moving target. A stepped-frequency train solves this. Successive pings use different centre frequencies $f_1, f_2, \ldots$. Each echo returns on its own frequency, so the receiver separates the echoes with filters and knows which ping each belongs to. With four frequencies, the sonar can ping every 5 s and still cover 15 km.
+
+For the reconnaissance receiver, these design choices work in reverse. The transmitter chose its parameters for its own task, so measuring them from the samples $x(nT_s)$ reveals that task. The swept bandwidth $B$ gives the emitter's range resolution $c/(2B)$. The interval between pings on the same frequency gives the farthest range it is searching. When the sonar shortens this interval, or switches from long LFM pulses to short ones or to CW, it has often found a target and is tracking it. Together with the frequency pattern across pulses, these features also help identify the emitter type.
 
 > ![Figure 1.4](<./CourseADSP2026/Fig/Chapter_1/fig_1_4.png>)
 >
-> *Figure 1.4: Active sonar pulses — (left) LFM chirp with linearly increasing instantaneous frequency; (right) stepped-frequency pulse train, with a different carrier for each ping.*
+> *Figure 1.4: Active sonar pulses — (left) LFM chirp with linearly increasing instantaneous frequency; (right) stepped-frequency pulse train, with a different centre frequency for each ping.*
 
 ---
 
@@ -497,8 +416,8 @@ After sampling, $x(n) = e^{j\pi\mu(nT_s)^2}$. The sonar that emits a chirp uses 
 - <a href="#11-basic-types-and-examples-of-digital-signals" style="color: #a0a0a0;">1.1 Basic Types and Examples of Digital Signals</a>
 - [1.2 Applications of Digital Signal Processing](#12-applications-of-digital-signal-processing)
 - <a href="#13-general-digital-signal-processing-system" style="color: #a0a0a0;">1.3 General Digital Signal Processing System</a>
-- <a href="#14-review-of-undergraduate-dsp-course-structure" style="color: #a0a0a0;">1.4 Review of Undergraduate DSP Course Structure</a>
-- <a href="#15-elementary-sequences-fundamental-building-blocks" style="color: #a0a0a0;">1.5 Elementary Sequences (Fundamental Building Blocks)</a>
+- <a href="#14-elementary-sequences-fundamental-building-blocks" style="color: #a0a0a0;">1.4 Elementary Sequences (Fundamental Building Blocks)</a>
+- <a href="#15-the-two-fundamental-problems-of-dsp" style="color: #a0a0a0;">1.5 The Two Fundamental Problems of DSP</a>
 
 ---
 
@@ -522,8 +441,8 @@ DSP methods underpin virtually every modern technology domain:
 - <a href="#11-basic-types-and-examples-of-digital-signals" style="color: #a0a0a0;">1.1 Basic Types and Examples of Digital Signals</a>
 - <a href="#12-applications-of-digital-signal-processing" style="color: #a0a0a0;">1.2 Applications of Digital Signal Processing</a>
 - [1.3 General Digital Signal Processing System](#13-general-digital-signal-processing-system)
-- <a href="#14-review-of-undergraduate-dsp-course-structure" style="color: #a0a0a0;">1.4 Review of Undergraduate DSP Course Structure</a>
-- <a href="#15-elementary-sequences-fundamental-building-blocks" style="color: #a0a0a0;">1.5 Elementary Sequences (Fundamental Building Blocks)</a>
+- <a href="#14-elementary-sequences-fundamental-building-blocks" style="color: #a0a0a0;">1.4 Elementary Sequences (Fundamental Building Blocks)</a>
+- <a href="#15-the-two-fundamental-problems-of-dsp" style="color: #a0a0a0;">1.5 The Two Fundamental Problems of DSP</a>
 
 ---
 
@@ -531,11 +450,11 @@ DSP methods underpin virtually every modern technology domain:
 
 ### 1.3.1 System Pipeline
 
-A continuous-time bandlimited signal $x_a(t)$ (bandwidth $B$ Hz) is processed as follows:
+In a reconnaissance receiver, the hydrophone delivers a continuous-time signal $x_a(t)$ of bandwidth $B$ Hz. The receiver processes it as follows:
 
-$$x_a(t) \xrightarrow{\text{AAF}} \xrightarrow{\text{A/D},\; f_s} x(n) \xrightarrow{h(n)} y(n) \xrightarrow{\text{D/A}} y_a(t)$$
+$$x_a(t) \xrightarrow{\text{anti-aliasing filter}} \xrightarrow{\text{sampling at } f_s} x(n) \xrightarrow{\text{digital processing}} y(n) \longrightarrow \text{detections and parameter estimates}$$
 
-1. **Anti-aliasing filter (AAF)**: Lowpass filter with cutoff $f_s/2$ — removes frequency components above $f_s/2$ to prevent aliasing.
+1. **Anti-aliasing filter**: Lowpass filter with cutoff $f_s/2$ — removes frequency components above $f_s/2$ to prevent aliasing.
 
    > **Where do the periodic spectral copies come from?** Model ideal sampling as multiplication by an impulse train (a Dirac comb):
    >
@@ -555,9 +474,9 @@ $$x_a(t) \xrightarrow{\text{AAF}} \xrightarrow{\text{A/D},\; f_s} x(n) \xrightar
    >
    > The samples cannot tell these frequencies apart, so the sampled spectrum must repeat every $f_s$.
    >
-   > **Why is the cutoff exactly $f_s/2$?** The baseband copy occupies $[-f_s/2,\,f_s/2]$ and the next copy occupies $[f_s/2,\,3f_s/2]$, so they meet at $f_s/2$. Any energy above $f_s/2$ that reaches the sampler falls into the neighbouring copy. After that, no digital filter can separate the two contributions: aliasing is irreversible. The frequency $f_s/2$ is called the **Nyquist frequency** (or folding frequency). The AAF enforces $B\le f_s/2$ *before* sampling, whether or not the input already satisfies it.
+   > **Why is the cutoff exactly $f_s/2$?** The baseband copy occupies $[-f_s/2,\,f_s/2]$ and the next copy occupies $[f_s/2,\,3f_s/2]$, so they meet at $f_s/2$. Any energy above $f_s/2$ that reaches the sampler falls into the neighbouring copy. After that, no digital filter can separate the two contributions: aliasing is irreversible. The frequency $f_s/2$ is called the **Nyquist frequency** (or folding frequency). The anti-aliasing filter enforces $B\le f_s/2$ *before* sampling, whether or not the input already satisfies it.
 
-2. **A/D conversion**: Samples $x_a(t)$ at rate $f_s \geq 2B$ and quantizes to $b$ bits.
+2. **Analog-to-digital conversion**: Samples $x_a(t)$ at rate $f_s \geq 2B$ and quantizes to $b$ bits.
 
    > **Why $f_s \geq 2B$, and not $f_s \geq B$?** A real signal's spectrum is two-sided: it occupies $[-B,B]$, a total width of $2B$ (see *Why can frequency be negative?* in §1.3.2). All of that width must fit inside one spectral period $f_s$.
    >
@@ -573,12 +492,10 @@ $$x_a(t) \xrightarrow{\text{AAF}} \xrightarrow{\text{A/D},\; f_s} x(n) \xrightar
    >
    > Typical values: $b=16$ (CD audio) and $b=24$ (studio and scientific acoustic recording).
 
-3. **Discrete-time processing**: Convolution with $h(n)$, or more generally any digital signal processing algorithm.
-4. **D/A conversion and reconstruction filter**: Converts the discrete output back to a continuous signal.
+3. **Digital processing**: Filtering the samples with an impulse response $h(n)$ (§1.4.5), or more generally any digital signal processing algorithm.
+4. **Output**: The output of a reconnaissance receiver is information, not a waveform. It decides whether a signal is present and estimates its parameters: line frequencies, pulse duration, bandwidth, repetition interval and bearing. These results are displayed and recorded as numbers.
 
-> ![Figure 1.6](<./CourseADSP2026/Fig/Chapter_1/fig_1_6.png>)
->
-> *Figure 1.6: General DSP system — pipeline from continuous input to continuous output, with frequency-domain illustrations at each stage.*
+Many textbooks end the chain differently. A digital-to-analog converter and a reconstruction filter turn $y(n)$ back into a continuous signal $y_a(t)$, as in audio playback. A reconnaissance receiver uses this step only on a side branch. The operator listens to the filtered hydrophone signal through headphones, because the ear is good at classifying ship noise.
 
 ### 1.3.2 Sampling Theorem and Bandlimited Condition
 
@@ -616,11 +533,21 @@ Digital frequency $\omega \in [-\pi, \pi]$ corresponds to analog frequency $f \i
 
 §1.3.2 implicitly assumed a **baseband (lowpass) signal**: $X_a(f) = 0$ for $\lvert f\rvert \gt B$, spectrum centered at $f = 0$. Many real signals instead are **bandpass**: their energy sits in a band $[f_1, f_2]$ away from $f = 0$ (plus its conjugate mirror $[-f_2, -f_1]$) — narrowband sonar echoes, intercepted sonar pulses, and a hydrophone channel band-pass filtered around a target's spectral lines are typical examples. The conventional bandwidth is the width of the *positive-frequency* interval, $B = f_2 - f_1$, *not* $f_2$ itself.
 
-**Naively applying §1.3.2** would suggest $f_s \geq 2f_2$ — sampling at twice the highest frequency present — which is wasteful when $f_2 \gg B$. The **bandpass sampling theorem** (also called IF sampling, or deliberate undersampling) shows that the true minimum sampling rate depends only on the bandwidth $B$, not on how far the band sits from $f = 0$: there exists an integer $q$, $1 \leq q \leq \lfloor f_2/B \rfloor$, such that
+**Naively applying §1.3.2** would suggest $f_s \geq 2f_2$ — sampling at twice the highest frequency present — which is wasteful when $f_2 \gg B$. The **bandpass sampling theorem** (also called deliberate undersampling) shows that the true minimum sampling rate depends only on the bandwidth $B$, not on how far the band sits from $f = 0$: there exists an integer $q$, $1 \leq q \leq \lfloor f_2/B \rfloor$, such that
 
 $$\frac{2f_2}{q} \;\leq\; f_s \;\leq\; \frac{2f_1}{q-1}$$
 
 (for $q=1$ this reduces to the baseband condition $f_s \geq 2f_2$). When $f_2$ is an integer multiple of $B$ (the band is "harmonically aligned"), the theoretical minimum $f_s = 2B$ is achievable exactly — the *same* floor as for a baseband signal of bandwidth $B$.
+
+The integer $q$ has a direct meaning. Sampling at $f_s$ cuts the positive frequency axis into **Nyquist zones** of width $f_s/2$. Zone $q$ spans $\big[(q-1)f_s/2,\ qf_s/2\big]$, so zone 1 is $[0, f_s/2]$, the band the samples can represent. The two inequalities say exactly that the band fits inside zone $q$: $f_2\le qf_s/2$ and $f_1\ge (q-1)f_s/2$.
+
+A band inside one zone folds into zone 1 without landing on its own mirror, so the samples hold it undistorted. When $q$ is even, it arrives reversed in frequency. A band that crosses a zone edge folds onto its own mirror, and that is aliasing.
+
+The figure below follows a receiver that has band-pass filtered the hydrophone signal around an intercepted sonar band of width $B=4$ kHz, by default $20$–$24$ kHz. The top panel shows the band, its mirror at negative frequency and the copies that sampling makes, with the zone edges as hairlines and any overlap in red. The shaded period from $-f_s/2$ to $f_s/2$ is what the samples hold; when there is no aliasing it contains one copy of the band and one of its mirror, $2B$ in all. The middle panel shows every $f_s$ that keeps the band inside one zone. The bottom panel shows a $21$ kHz tone from the band sampled at $12.5$ kHz: its samples trace a $4$ kHz wave, which is where the tone lands in zone 1.
+
+Move $f_s$, drag on the middle panel, or press *Lowest rate*. Then move $f_1$: the lowest rate reaches $2B=8$ kHz only when $f_2$ is a multiple of $B$. *Play* sweeps $f_s$ upwards, so you can watch the allowed windows open and close.
+
+{% include figures/bandpass-sampling.html %}
 
 > **Why is the floor still $2B$, not $B$?** A real bandpass signal occupies two bands: $[f_1,f_2]$ and its mirror $[-f_2,-f_1]$, total width $2B$ (the two-sided argument of §1.3.2). Sampling wraps the frequency axis onto a circle of circumference $f_s$. If $f_s<2B$, the $2B$ of occupied spectrum cannot fit on the circle without overlap, wherever the band sits.
 >
@@ -649,14 +576,6 @@ This is why **double-sideband (DSB)** modulation needs bandwidth $2B$: both side
 
 For sampling, bandpass-sampling the DSB signal directly (§1.3.3) requires $f_s\ge 2(2B)=4B$. That is twice the rate needed for the baseband or SSB version.
 
-### 1.3.5 The Two Fundamental Problems of DSP
-
-Return to the processing chain of §1.3.1. Sections 1.3.2 to 1.3.4 dealt with its two ends: getting a signal into discrete time without aliasing, and knowing how fast it must be sampled. What remains is the block in the middle, where the samples $x(n)$ are turned into $y(n)$. Working in that block raises two questions, and together they organise the rest of this chapter.
-
-The first question is about the signal. Written as numbers in time, a record of hydrophone samples hides most of what an analyst wants to know, such as whether the propeller lines of §1.1.4 are present and at which frequencies. A transform answers this by describing the same sequence in another domain. The z-transform describes sequences and systems in the complex plane. Evaluated on the unit circle, it becomes the DTFT, the spectrum of the sequence. Sampled at $N$ frequencies, the DTFT becomes the DFT, which a computer can evaluate, and evaluate quickly with the FFT. Part II develops these transforms.
-
-The second question is about the system. Once we know what a signal contains, we want a system that changes it in a chosen way, for example a filter that keeps the band around a target's lines and suppresses the noise elsewhere. Such a system can be described by its difference equation, its impulse response or its frequency response, and it is built either as an FIR or as an IIR filter. Part III covers these descriptions and the design of both filter types, and Part IV studies the special sequences and filters that later chapters rely on: allpass, minimum-phase, linear-phase and positive semi-definite.
-
 ---
 
 **Part I: Digital Signals and DSP Overview**
@@ -664,57 +583,16 @@ The second question is about the system. Once we know what a signal contains, we
 - <a href="#11-basic-types-and-examples-of-digital-signals" style="color: #a0a0a0;">1.1 Basic Types and Examples of Digital Signals</a>
 - <a href="#12-applications-of-digital-signal-processing" style="color: #a0a0a0;">1.2 Applications of Digital Signal Processing</a>
 - <a href="#13-general-digital-signal-processing-system" style="color: #a0a0a0;">1.3 General Digital Signal Processing System</a>
-- [1.4 Review of Undergraduate DSP Course Structure](#14-review-of-undergraduate-dsp-course-structure)
-- <a href="#15-elementary-sequences-fundamental-building-blocks" style="color: #a0a0a0;">1.5 Elementary Sequences (Fundamental Building Blocks)</a>
+- [1.4 Elementary Sequences (Fundamental Building Blocks)](#14-elementary-sequences-fundamental-building-blocks)
+- <a href="#15-the-two-fundamental-problems-of-dsp" style="color: #a0a0a0;">1.5 The Two Fundamental Problems of DSP</a>
 
 ---
 
-## 1.4 Review of Undergraduate DSP Course Structure
+## 1.4 Elementary Sequences (Fundamental Building Blocks)
 
-The two questions of §1.3.5 are also the two pillars of an undergraduate DSP course, and the tree below is the map of what this chapter reviews:
+§1.3 turned the hydrophone voltage into a sequence $x(n)$. Processing such sequences starts from a few standard ones. Four elementary sequences are the building blocks of discrete-time signal processing (§1.4.1–§1.4.4). §1.4.5 then uses the impulse to describe any LTI system, and §1.4.6 applies this description to sound travelling through the sea. §1.4.7 is optional reading.
 
-<div class="course-tree">
-  <div class="tree-root">Undergraduate DSP</div>
-  <ul>
-    <li>
-      <span class="branch">Transforms</span>
-      <ul>
-        <li>DTFT <span class="note">— spectrum of infinite-length sequences</span></li>
-        <li>z-Transform <span class="note">— generalization to the complex plane</span></li>
-        <li>DFT <span class="note">— finite-length, numerical computation</span></li>
-        <li>FFT <span class="note">— fast algorithm for the DFT</span></li>
-      </ul>
-    </li>
-    <li>
-      <span class="branch">Filters</span>
-      <ul>
-        <li>FIR filter structures and design</li>
-        <li>IIR filter structures and design</li>
-        <li>Special filter classes (allpass, minimum-phase, linear-phase)</li>
-      </ul>
-    </li>
-  </ul>
-</div>
-
-This chapter reviews these foundations as preparation for the **stochastic signal processing** topics in subsequent chapters. The emphasis shifts from deterministic signals to **random signals** — signals characterized by statistical properties (mean, autocorrelation, power spectrum) rather than exact waveforms.
-
----
-
-**Part I: Digital Signals and DSP Overview**
-
-- <a href="#11-basic-types-and-examples-of-digital-signals" style="color: #a0a0a0;">1.1 Basic Types and Examples of Digital Signals</a>
-- <a href="#12-applications-of-digital-signal-processing" style="color: #a0a0a0;">1.2 Applications of Digital Signal Processing</a>
-- <a href="#13-general-digital-signal-processing-system" style="color: #a0a0a0;">1.3 General Digital Signal Processing System</a>
-- <a href="#14-review-of-undergraduate-dsp-course-structure" style="color: #a0a0a0;">1.4 Review of Undergraduate DSP Course Structure</a>
-- [1.5 Elementary Sequences (Fundamental Building Blocks)](#15-elementary-sequences-fundamental-building-blocks)
-
----
-
-## 1.5 Elementary Sequences (Fundamental Building Blocks)
-
-Four elementary sequences are the building blocks of discrete-time signal processing (§1.5.1–§1.5.4). §1.5.5 then uses the impulse to describe any LTI system.
-
-### 1.5.1 Unit Impulse $\delta(n)$
+### 1.4.1 Unit Impulse $\delta(n)$
 
 $$\delta(n) = \begin{cases} 1, & n = 0 \\ 0, & n \neq 0 \end{cases}$$
 
@@ -728,7 +606,7 @@ $$\boxed{x(n) = \sum_{k=-\infty}^{\infty} x(k)\,\delta(n-k)}$$
 
 This decomposition is the starting point for deriving the convolution sum: if a system is LTI, its response to $x(n)$ is fully determined by its response to a single $\delta(n)$ (the impulse response $h(n)$).
 
-### 1.5.2 Unit Step $u(n)$
+### 1.4.2 Unit Step $u(n)$
 
 $$\boxed{u(n) = \begin{cases} 1, & n \geq 0 \\ 0, & n < 0 \end{cases}}$$
 
@@ -742,7 +620,7 @@ The step is the running sum of the impulse; the impulse is the first difference 
 
 > **Why $u(n)$ has no DTFT in the ordinary sense**: The absolute sum $\sum_{n=0}^{\infty}\lvert u(n)\rvert = \infty$ diverges, so the DTFT does not exist as a conventional integral. $u(n)$ is instead handled via the z-transform (ROC: $\lvert z\rvert>1$, §2.2.3) or via distribution theory (adding a Dirac delta at $\omega=0$ to the formal DTFT).
 
-### 1.5.3 Real Exponential Sequence $\alpha^n u(n)$
+### 1.4.3 Real Exponential Sequence $\alpha^n u(n)$
 
 $$\alpha^n u(n) = \begin{cases} \alpha^n, & n \geq 0 \\ 0, & n < 0 \end{cases}$$
 
@@ -754,7 +632,7 @@ $$\alpha^n u(n) = \begin{cases} \alpha^n, & n \geq 0 \\ 0, & n < 0 \end{cases}$$
 
 This is the prototype impulse response of a first-order causal IIR filter. Its z-transform $\dfrac{1}{1-\alpha z^{-1}}$ (ROC: $\lvert z\rvert>\lvert\alpha\rvert$) is the single most-used entry in the z-transform table (§2.2.3).
 
-### 1.5.4 Complex Exponential Sequence $e^{j\omega_0 n}$
+### 1.4.4 Complex Exponential Sequence $e^{j\omega_0 n}$
 
 $$x(n) = e^{j\omega_0 n} = \cos(\omega_0 n) + j\sin(\omega_0 n)$$
 
@@ -792,15 +670,15 @@ $X(e^{j\omega})$ is the spectral weight — the amplitude and phase of each freq
 
 $e^{j\omega_0 n}$ is $2\pi$-periodic in $\omega_0$: $e^{j(\omega_0 + 2\pi)n} = e^{j\omega_0 n}$. So analog frequencies $f_0$ and $f_0+kf_s$ map to the same digital frequency and cannot be told apart after sampling (§1.3.1). This is why the anti-aliasing filter must cut off at $f_s/2$, that is $\omega=\pi$, before sampling.
 
-### 1.5.5 From Impulses to Convolution: LTI Systems, Causality, and Stability
+### 1.4.5 From Impulses to Convolution: LTI Systems, Causality, and Stability
 
 A system is **linear and time-invariant (LTI)** if two rules hold. Scaling and adding inputs scales and adds the outputs. Delaying the input only delays the output. The **impulse response** $h(n)$ is the output when the input is $\delta(n)$.
 
-Write the input as weighted, shifted impulses (§1.5.1). Each term $x(k)\delta(n-k)$ produces $x(k)h(n-k)$. Adding them gives the **convolution sum**:
+Write the input as weighted, shifted impulses (§1.4.1). Each term $x(k)\delta(n-k)$ produces $x(k)h(n-k)$. Adding them gives the **convolution sum**:
 
 $$\boxed{y(n)=\sum_{k} x(k)\,h(n-k)=x(n)\ast h(n)}$$
 
-The multipath propagation model of §1.1.4 is exactly this sum. If $x(n)$ has length $L_x$ and $h(n)$ has length $L_h$, then $y(n)$ has length $L_x+L_h-1$.
+If $x(n)$ has length $L_x$ and $h(n)$ has length $L_h$, then $y(n)$ has length $L_x+L_h-1$. §1.4.6 applies this sum to multipath propagation in the sea.
 
 **Causality.** The output never depends on future inputs. For an LTI system this holds if and only if
 
@@ -810,7 +688,116 @@ $$h(n)=0 \quad\text{for } n<0.$$
 
 $$\sum_n \lvert h(n)\rvert<\infty.$$
 
-For example, $h(n)=\alpha^n u(n)$ (§1.5.3) is causal, and it is stable exactly when $\lvert\alpha\rvert<1$. §3.0.2 derives these results in full and links stability to pole locations.
+For example, $h(n)=\alpha^n u(n)$ (§1.4.3) is causal, and it is stable exactly when $\lvert\alpha\rvert<1$. §3.0.2 derives these results in full and links stability to pole locations.
+
+### 1.4.6 Multipath Propagation as a Convolution
+
+<a id="sym-multipath"></a>§1.1.4 described how a sound reaches the hydrophone several times: along the direct path, and after reflections from the sea surface and the seabed. The convolution sum of §1.4.5 turns this description into a model. Assume for now that each path's extra delay is a whole number of samples. A path that arrives $l$ samples late contributes the copy $x(n-l)$, scaled by that path's gain, and the hydrophone adds the copies and the ambient noise:
+
+$$y(n) = \underbrace{h(0)x(n)}_{\text{delay }0} + \underbrace{h(1)x(n-1)}_{\text{delay }1\text{ sample}} + \underbrace{h(2)x(n-2)}_{\text{delay }2\text{ samples}} + \cdots + w(n)$$
+
+or, more compactly,
+
+$$y(n) = \sum_l h(l)\,x(n-l) + w(n) = h(n) \ast x(n) + w(n).$$
+
+This is the convolution sum of §1.4.5 with noise added. It applies because, over the duration of a ping, the sea behaves as an LTI system. The pressures arriving along different paths add, which is linearity. Source, receiver and sea surface hardly move during the ping, so a ping sent a little later takes the same paths, which is time invariance.
+
+The impulse response $h(n)$ packages the path delays and gains: $h(l)$ is the gain of the path that arrives $l$ samples late, negative when a surface reflection has inverted it. $w(n)$ is the additive ambient noise of the sea. The number of significant taps is denoted by $L$, and the channel's **delay spread** is roughly the time span over which those taps are nonzero. The guiding question's $h(n)=[1,0.5]$ is the smallest example: a direct path plus one seabed reflection arriving one sample later.
+
+The figure below places the model in the water column. The upper panel shows the paths; the lower panel shows the sum the hydrophone records and the samples taken from it. Move the seabed depth $d$ or the sampling rate $f_s$. Play sends a marker along each path at the speed of sound, so the arrivals reach the hydrophone in the order the path lengths dictate.
+
+{% include figures/multipath-echoes.html %}
+
+#### How to Interpret a Multipath Channel Tap?
+
+The word **tap** comes from the **tapped-delay-line** way of computing the sum above. The input passes through a chain of one-sample delays, and a branch is "tapped" at each delay position. The branch at index $l$ carries the delayed sample $x(n-l)$ and is weighted by the channel coefficient $h(l)$; the branches are then added. A filter built this way, with finitely many taps, is an FIR filter, studied in Part III.
+
+Therefore, the $l$-th channel tap means
+
+$$\boxed{\text{tap }l=\text{the channel coefficient associated with a delay of }l\text{ samples}.}$$
+
+If the sampling period is $T_s$, the delay represented by tap $l$ is
+
+$$\boxed{\tau_l=lT_s.}$$
+
+For example, at $f_s=8\,\text{kHz}$ the sampling period is $T_s=0.125\,\text{ms}$, so tap $l=4$ represents a delay of $0.5\,\text{ms}$. Sound travels at about $1500\,\text{m/s}$ in sea water, so a seabed reflection whose path is $3\,\text{m}$ longer than the direct path arrives $2\,\text{ms}$ later, at tap $l=16$.
+
+For reconnaissance, multipath matters twice. An intercepted ping arrives as several overlapping copies, one per tap, so its measured duration and shape are those of $x\ast h$, not of the emitted pulse. And a line in the radiated-noise spectrum is scaled by the channel's frequency response at that frequency, so its received level depends on the propagation paths as well as on the target. Part III studies the frequency response.
+
+The tap picture rests on the assumption made at the start of this section, that every path delay is a whole number of samples. Real delays are not. §1.4.7 shows where the taps come from in general.
+
+### 1.4.7 Extension: From Physical Paths to Taps
+
+This section is optional reading. It answers the question that §1.4.6 set aside: where do the numbers $h(l)$ come from when the path delays are not whole numbers of samples? It uses the sampling chain of §1.3.1 and the impulse of §1.4.1. Follow one transmission through the channel and into the receiver.
+
+*Step 1: the physical channel.* Path $p$ delivers a copy of the signal after a delay $\tau_p$, scaled by a gain $c_p$. The gain is a real number. Its size is the attenuation along the path. Its sign records the reflections: the sea surface inverts the pressure, so a path that bounces off the surface an odd number of times has $c_p<0$. Delays are continuous; nothing forces $\tau_p$ to be a multiple of $T_s$. As a continuous-time impulse response, the channel is a set of spikes:
+
+$$h(\tau)=\sum_p c_p\,\delta(\tau-\tau_p).$$
+
+Here $\delta(\tau)$ is the continuous-time counterpart of the unit impulse $\delta(n)$ of §1.4.1: a spike at $\tau=0$ with zero width and unit area. So $c_p\,\delta(\tau-\tau_p)$ is an arrival of strength $c_p$ at delay $\tau_p$.
+
+*Step 2: the receiver band-limits.* The spikes in $h(\tau)$ are never observed directly, because the signal is band-limited at both ends. The source emits a pulse of finite bandwidth, and a receiver that samples at $f_s$ must low-pass filter to below $f_s/2$ before sampling, with the anti-aliasing filter of §1.3.1; otherwise sampling would alias.
+
+Define $g(\tau)$ as **what the receiver would observe if the channel were a single perfect path**, with gain $1$ and delay $0$. It is the emitted pulse after it has passed through the receive filter, so it is the end-to-end response of source and receiver alone, with no channel in between. Because the receive filter passes only frequencies below $f_s/2$, its output cannot change faster than about once per $1/f_s=T_s$. So $g(\tau)$ is a single pulse, peaked at $\tau=0$ and about one sample period wide, instead of a spike.
+
+A real channel delivers several paths. Path $p$ is the perfect path scaled by $c_p$ and delayed by $\tau_p$, so it produces the same pulse, scaled and shifted: $c_p\,g(\tau-\tau_p)$. The receiver observes the sum of these pulses:
+
+$$h_g(\tau)=\sum_p c_p\,g(\tau-\tau_p).$$
+
+In words: every spike of $h(\tau)$ is replaced by a copy of the pulse $g$, centred on that spike's delay.
+
+For an ideal low-pass filter with cutoff $f_s/2$, the pulse is $g(\tau)=\operatorname{sinc}(\tau/T_s)$, with $\operatorname{sinc}(u)=\sin(\pi u)/(\pi u)$. This is a standard result: the impulse response of an ideal low-pass filter is a sinc. Its discrete-time version is the starting point of FIR window design in §3.3.2. It equals $1$ at $u=0$ and $0$ at every other integer. Practical systems use smoother pulses, such as the raised cosine, with the same width and shorter tails.
+
+The figure below takes these steps one at a time, using the three arrivals of the demonstration further down. *Spikes*: the water alone gives $h(\tau)$. *Pulse $g$*: a single perfect path seen through the receive filter. *Replace*: the same filter turns each spike into $c_p\,g(\tau-\tau_p)$. *Sum*: the hydrophone records $h_g(\tau)$. *Sample*: the taps $h(l)$ (Step 3 below). Path C is inverted by its surface bounce ($c_C<0$), so the copies can be seen adding and cancelling on one axis. Lower $f_s$ to widen $g$ and make the copies overlap.
+
+{% include figures/spike-to-pulse.html %}
+
+*Step 3: the receiver samples.* The taps are the samples of this spread-out response at $\tau=lT_s$:
+
+$$\boxed{h(l)=h_g(lT_s)=\sum_p c_p\,g(lT_s-\tau_p)=\sum_p c_p\operatorname{sinc}\!\left(l-\frac{\tau_p}{T_s}\right).}$$
+
+This is the exact discrete-time channel. Nothing in the receiver assigns paths to taps. Every tap is simply a sample, and every path contributes to every tap, by the value $g$ takes at that distance.
+
+*Step 4: the nearest-bin approximation.* Because $g$ is sharply peaked, a path puts most of its weight on the sample nearest to it. Measure the delay in samples, $\tau_p/T_s$. In the demonstration below, path B has $\tau_p=0.55\,\text{ms}$ and $T_s=0.25\,\text{ms}$ ($f_s=4\,\text{kHz}$), so $\tau_p/T_s=2.2$, and its weights on the nearby taps are
+
+| tap $l$ | $1$ | $2$ | $3$ |
+|---|---|---|---|
+| $\operatorname{sinc}(l-2.2)$ | $-0.16$ | $\mathbf{0.94}$ | $0.23$ |
+
+with less than $0.11$ on every other tap. Keeping only the largest term credits the whole path to tap $2$:
+
+$$l_p\approx \operatorname{round}\!\left(\frac{\tau_p}{T_s}\right).$$
+
+This rounding is a simplification made when writing the model, not an operation performed by the receiver. Under it, tap $l$ collects every path whose delay falls in the interval $\big[(l-\tfrac12)T_s,\,(l+\tfrac12)T_s\big)$, called a **delay bin**, and their gains add:
+
+$$\boxed{h(l)\approx\sum_{p:\,l_p=l} c_p}.$$
+
+The subscript $p:\,l_p=l$ reads "over all paths $p$ whose rounded delay $l_p$ equals $l$". A tap that no path rounds into is zero.
+
+The approximation is good when $\tau_p/T_s$ is close to an integer and worst halfway between. At $\tau_p/T_s=2.5$, $\operatorname{sinc}(\pm0.5)\approx0.64$, so the path appears equally in taps $2$ and $3$, and rounding to either one is wrong.
+
+*Step 5: resolution.* Two paths whose delays differ by much less than $T_s$ produce almost the same samples. The receiver cannot tell them apart; it sees one tap whose gain is the sum of theirs. Depending on their signs the sum can be larger than either path (reinforcement, same sign) or nearly zero (cancellation, opposite signs, for example when one of the two paths has an extra surface bounce). Raising $f_s$ shrinks $T_s$, narrows the pulse $g$, and eventually separates them. One tap may therefore contain a direct path, one reflected path, or the combined contribution of several nearly coincident paths. The most precise interpretation is:
+
+> A channel tap is one **resolvable discrete-delay component** of the sampled channel impulse response.
+
+**Reading the demonstration.** The figure below puts these steps into a reconnaissance scenario. A hydrophone moored a few metres above the seabed intercepts a sonar ping from a nearby source. The ping arrives three times: A along the direct path, B after one reflection from the seabed, and C after a second reflection from the sea surface, which inverts it. At a sound speed of about $1500\,\text{m/s}$, B's delay of $0.55\,\text{ms}$ means its path is about $0.8\,\text{m}$ longer than A's, and C's delay of $1.30\,\text{ms}$ means about $2\,\text{m}$ longer. Path differences this small are typical when source and receiver are both close to a reflecting boundary. The receiver low-pass filters the hydrophone voltage to below $f_s/2$ and samples it at a few kHz, set by the $f_s$ slider. The slider beside each path sets its gain $c_p$, positive or negative.
+
+The figure answers the question a reconnaissance analyst faces: at this sampling rate, which arrivals can be told apart, and which merge into a single tap? It matters because merged arrivals distort the measured arrival time and duration of the intercepted pulse. All three steps are drawn on one shared delay axis.
+
+- **Upper half (step 1).** The physical paths A, B and C are spikes at their delays $\tau_p$, with height $c_p$ (downward when $c_p<0$). Each is labelled with its delay in samples, $\tau_p/T_s$.
+- **Lower half.** The taps $h(l)$, each drawn directly below its delay $lT_s$. The **model** switch chooses how they are computed:
+  - *band-limited sampling* (steps 2–3). The grey curve is $h_g(\tau)$; the taps are its samples, at the vertical hairlines.
+  - *nearest bin* (step 4). The hairlines are the bin edges, and each path's dashed guide shows the bin it is rounded into.
+- **Table.** Each tap's value and the paths that make it up. Under band-limited sampling, each contributing path is listed as $c_p\times\operatorname{sinc}(l-\tau_p/T_s)$.
+- **Bottom.** The tapped delay line that computes $y(n)=\sum_l h(l)x(n-l)+w(n)$ from these taps.
+
+Things to try:
+
+1. **Half-sample delay.** Path B sits at $\tau_p/T_s=2.5$. Under band-limited sampling it splits evenly between taps $2$ and $3$. Switch to *nearest bin* to see what the approximation discards.
+2. **Constructive merge** and **Destructive merge.** B and C are $0.05\,\text{ms}$ apart, far less than $T_s=0.25\,\text{ms}$, so they share tap $2$. With equal signs the tap grows ($0.6+0.3=0.9$). With opposite signs, as when C has one more surface bounce than B, it vanishes ($0.6-0.6=0$).
+3. **Raise $f_s$** in either merge preset. At $f_s=6\,\text{kHz}$, B and C fall into different bins ($3$ and $4$). At $7\,\text{kHz}$ they round into one bin again. That is an artefact of rounding: under band-limited sampling the two pulses pull apart gradually as $f_s$ grows.
+
+{% include figures/multipath-taps.html %}
 
 ---
 
@@ -824,7 +811,7 @@ $$N=f_sT=8000(3.25\times10^{-3})=26$$
 
 samples.
 
-**(2) Output sequence.** For an LTI path the output is the convolution $y=x\ast h$ (§1.5.5). Its length is $3+2-1=4$. With samples outside the stated support equal to zero,
+**(2) Output sequence.** For an LTI path the output is the convolution $y=x\ast h$ (§1.4.5, §1.4.6). Its length is $3+2-1=4$. With samples outside the stated support equal to zero,
 
 $$
 \begin{aligned}
@@ -842,6 +829,55 @@ Thus $y(n)=[2,2,-0.5,-0.5]$. The peak value $2$ occurs at both $n=0$ and $n=1$, 
 $$\sum_n|h(n)|=1+0.5=1.5<\infty.$$
 
 **Numerically, the useful record contains $26$ samples, the two-path output is $[2,2,-0.5,-0.5]$, the peak is $2$ at samples $0$ and $1$, and the system is causal and stable.**
+
+---
+
+**Part I: Digital Signals and DSP Overview**
+
+- <a href="#11-basic-types-and-examples-of-digital-signals" style="color: #a0a0a0;">1.1 Basic Types and Examples of Digital Signals</a>
+- <a href="#12-applications-of-digital-signal-processing" style="color: #a0a0a0;">1.2 Applications of Digital Signal Processing</a>
+- <a href="#13-general-digital-signal-processing-system" style="color: #a0a0a0;">1.3 General Digital Signal Processing System</a>
+- <a href="#14-elementary-sequences-fundamental-building-blocks" style="color: #a0a0a0;">1.4 Elementary Sequences (Fundamental Building Blocks)</a>
+- [1.5 The Two Fundamental Problems of DSP](#15-the-two-fundamental-problems-of-dsp)
+
+---
+
+## 1.5 The Two Fundamental Problems of DSP
+
+Part I has followed a hydrophone signal into the receiver. §1.3 sampled it without aliasing. §1.4 described the samples as sequences and a propagation path as an LTI system, and that was enough to answer the guiding question. All of this worked with the samples in time.
+
+What remains is the digital processing block of §1.3.1, where the samples $x(n)$ become $y(n)$ and then detections and estimates. Working in that block raises two questions, and together they organise the rest of this chapter.
+
+The first question is about the signal. Written as numbers in time, a record of hydrophone samples hides most of what an analyst wants to know, such as whether the propeller lines of §1.1.4 are present and at which frequencies. A transform answers this by describing the same sequence in another domain. The z-transform describes sequences and systems in the complex plane. Evaluated on the unit circle, it becomes the DTFT, the spectrum of the sequence. Sampled at $N$ frequencies, the DTFT becomes the DFT, which a computer can evaluate, and evaluate quickly with the FFT. Part II develops these transforms.
+
+The second question is about the system. Once we know what a signal contains, we want a system that changes it in a chosen way, for example a filter that keeps the band around a target's lines and suppresses the noise elsewhere. Such a system can be described by its difference equation, its impulse response or its frequency response, and it is built either as an FIR or as an IIR filter. Part III covers these descriptions and the design of both filter types, and Part IV studies the special sequences and filters that later chapters rely on: allpass, minimum-phase, linear-phase and positive semi-definite.
+
+The two questions are also the two pillars of an undergraduate DSP course. The tree below maps what the rest of this chapter reviews:
+
+<div class="course-tree">
+  <div class="tree-root">Undergraduate DSP</div>
+  <ul>
+    <li>
+      <span class="branch">Transforms</span>
+      <ul>
+        <li>DTFT <span class="note">— spectrum of infinite-length sequences</span></li>
+        <li>z-Transform <span class="note">— generalization to the complex plane</span></li>
+        <li>DFT <span class="note">— finite-length, numerical computation</span></li>
+        <li>FFT <span class="note">— fast algorithm for the DFT</span></li>
+      </ul>
+    </li>
+    <li>
+      <span class="branch">Filters</span>
+      <ul>
+        <li>FIR filter structures and design</li>
+        <li>IIR filter structures and design</li>
+        <li>Special filter classes (allpass, minimum-phase, linear-phase)</li>
+      </ul>
+    </li>
+  </ul>
+</div>
+
+This chapter reviews these foundations as preparation for the **stochastic signal processing** topics in subsequent chapters. The emphasis shifts from deterministic signals to **random signals** — signals characterized by statistical properties (mean, autocorrelation, power spectrum) rather than exact waveforms.
 
 ---
 
@@ -977,7 +1013,7 @@ where $C$ is a counterclockwise contour within the ROC. In practice, inverse z-t
 | Sequence $x(n)$ | z-Transform $X(z)$ | ROC |
 |-----------------|-------------------|-----|
 | $\delta(n)$ | $1$ | All $z$ |
-| $u(n)$ (unit step, see §1.5.2) | $\dfrac{1}{1-z^{-1}}$ | $\lvert z\rvert \gt 1$ |
+| $u(n)$ (unit step, see §1.4.2) | $\dfrac{1}{1-z^{-1}}$ | $\lvert z\rvert \gt 1$ |
 | $\alpha^n u(n)$ | $\dfrac{1}{1-\alpha z^{-1}}$ | $\lvert z\rvert \gt \lvert\alpha\rvert$ |
 | $-\alpha^n u(-n-1)$ | $\dfrac{1}{1-\alpha z^{-1}}$ | $\lvert z\rvert \lt \lvert\alpha\rvert$ |
 | $n\alpha^n u(n)$ | $\dfrac{\alpha z^{-1}}{(1-\alpha z^{-1})^2}$ | $\lvert z\rvert \gt \lvert\alpha\rvert$ |
@@ -1172,7 +1208,7 @@ $$\boxed{N < L_1 + L_2 - 1}$$
 
 ---
 
-#### Numerical Example: What Goes Wrong When $N$ Is Too Small
+#### Numerical Example: What Goes Wrong When $N$ Is Too Small?
 
 Let:
 

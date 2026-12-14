@@ -1,0 +1,694 @@
+<!--
+  Interactive figure — a sonar ping in a multipath channel.
+
+  Top panel: the water column in cross-section. The source and the
+  hydrophone are connected by three propagation paths — direct, sea-surface
+  reflection, seabed reflection — drawn by the mirror-image construction, so
+  the reflection points and the path lengths are physical, not decorative.
+  Bottom panel: what the hydrophone actually records. The three delayed,
+  attenuated copies (the surface copy inverted, as a pressure reflection is)
+  sum into one pressure trace y(t), which the receiver samples every T_s.
+  Pressing Play sends a marker along each path at the speed of sound, so the
+  arrivals appear in the trace in the order the physics dictates.
+
+  Included inline with Jekyll's include tag, so it lives in the page's own
+  typography and scrolls with the page: no iframe, no card of its own, no
+  second scrollbar.  Everything is scoped under .ec-figure, and the script
+  finds its own figure through document.currentScript, so the same fragment
+  also serves the standalone page multipath_echoes_interactive.html.
+-->
+<style>
+  .ec-figure {
+    --ec-ink: #111827;
+    --ec-text: #26364a;
+    --ec-muted: #52647a;
+    --ec-rule: #d6dce4;
+    --ec-axis: #9aa5b4;
+    --ec-p1: #2563eb;
+    --ec-p2: #d97706;
+    --ec-p3: #0f9f76;
+    --ec-link: #1e40af;
+    --ec-surface: #ffffff;
+    --ec-scene-h: 300px;
+    --ec-trace-h: 250px;
+
+    margin: 1.8em 0 1.4em;
+    font-size: 18px;
+    line-height: 1.5;
+    color: var(--ec-text);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  .ec-figure *,
+  .ec-figure *::before,
+  .ec-figure *::after {
+    box-sizing: border-box;
+  }
+
+  /* The control strip: the two parameters and the transport, between two
+     hairlines, the way the page's tables are ruled. */
+  .ec-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5em 1.6em;
+    padding: 0.55em 0;
+    border-top: 1px solid var(--ec-rule);
+    border-bottom: 1px solid var(--ec-rule);
+  }
+
+  .ec-slider {
+    flex: 1 1 240px;
+    max-width: 340px;
+    display: flex;
+    align-items: center;
+    gap: 0.8em;
+    min-width: 0;
+  }
+
+  .ec-slider label {
+    font-style: italic;
+  }
+
+  /* A typeset line with a marker on it, not a system widget. */
+  .ec-figure input[type='range'] {
+    -webkit-appearance: none;
+    appearance: none;
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 24px;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .ec-figure input[type='range']::-webkit-slider-runnable-track {
+    height: 2px;
+    border-radius: 1px;
+    background: linear-gradient(
+      to right,
+      var(--ec-ink) var(--ec-fill, 50%),
+      var(--ec-rule) var(--ec-fill, 50%)
+    );
+  }
+
+  .ec-figure input[type='range']::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    margin-top: -6px;
+    border: 1.5px solid var(--ec-ink);
+    border-radius: 50%;
+    background: var(--ec-surface);
+    box-shadow: 0 1px 2px rgba(17, 24, 39, 0.18);
+  }
+
+  .ec-figure input[type='range']::-moz-range-track {
+    height: 2px;
+    border-radius: 1px;
+    background: var(--ec-rule);
+  }
+
+  .ec-figure input[type='range']::-moz-range-progress {
+    height: 2px;
+    background: var(--ec-ink);
+  }
+
+  .ec-figure input[type='range']::-moz-range-thumb {
+    width: 11px;
+    height: 11px;
+    border: 1.5px solid var(--ec-ink);
+    border-radius: 50%;
+    background: var(--ec-surface);
+  }
+
+  .ec-figure input[type='range']:focus-visible {
+    outline: 2px solid var(--ec-link);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  .ec-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  /* Actions read as links in the page's own ink; a hairline keeps them
+     apart without turning them into buttons. */
+  .ec-actions button {
+    position: relative;
+    margin: 0;
+    padding: 0.2em 0.6em;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    color: var(--ec-link);
+    font: inherit;
+    cursor: pointer;
+    transition: background-color 120ms ease-out;
+  }
+
+  .ec-actions button + button::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 24%;
+    bottom: 24%;
+    width: 1px;
+    background: var(--ec-rule);
+  }
+
+  .ec-actions button:hover {
+    background-color: rgba(15, 23, 42, 0.02);
+  }
+
+  .ec-actions button:active {
+    background-color: rgba(15, 23, 42, 0.045);
+  }
+
+  .ec-actions button:focus-visible {
+    outline: 2px solid var(--ec-link);
+    outline-offset: 1px;
+  }
+
+  /* The live geometry and the receiver's clock, stated under the controls. */
+  .ec-state {
+    margin: 0.8em 0 0;
+    text-align: left;
+    color: var(--ec-muted);
+  }
+
+  .ec-figure b {
+    font-weight: 600;
+    color: var(--ec-text);
+  }
+
+  .ec-dot {
+    padding: 0 0.45em;
+  }
+
+  .ec-panel {
+    margin: 1.3em 0 0;
+    min-width: 0;
+  }
+
+  .ec-panel figcaption {
+    margin-bottom: 0.45em;
+    text-align: center;
+    color: var(--ec-muted);
+  }
+
+  .ec-panel canvas {
+    display: block;
+    width: 100%;
+  }
+
+  #ec-scene {
+    height: var(--ec-scene-h);
+  }
+
+  #ec-trace {
+    height: var(--ec-trace-h);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .ec-figure {
+      --ec-ink: #f3f4f6;
+      --ec-text: #dbe5f0;
+      --ec-muted: #afbdcc;
+      --ec-rule: #343a43;
+      --ec-axis: #6b7684;
+      --ec-link: #93c5fd;
+      --ec-surface: #181c22;
+    }
+
+    .ec-actions button:hover {
+      background-color: rgba(255, 255, 255, 0.04);
+    }
+
+    .ec-actions button:active {
+      background-color: rgba(147, 197, 253, 0.2);
+    }
+  }
+
+  @media screen and (max-width: 780px) {
+    .ec-figure {
+      --ec-scene-h: 230px;
+      --ec-trace-h: 190px;
+    }
+  }
+</style>
+<figure class="ec-figure">
+  <div class="ec-controls">
+    <div class="ec-slider">
+      <label for="ec-bed">d</label>
+      <input id="ec-bed" type="range" min="12" max="22" step="0.5" value="16" aria-label="Seabed depth in metres">
+    </div>
+    <div class="ec-slider">
+      <label for="ec-fs"><i>f</i><sub>s</sub></label>
+      <input id="ec-fs" type="range" min="2" max="8" step="0.5" value="4" aria-label="Sampling rate in kilohertz">
+    </div>
+    <div class="ec-actions">
+      <button type="button" id="ec-play">Pause</button>
+      <button type="button" id="ec-step">Step +0.5 ms</button>
+      <button type="button" id="ec-reset">Reset</button>
+    </div>
+  </div>
+
+  <p class="ec-state">
+    delays: direct <b id="ec-t0">7.18</b> ms<span class="ec-dot">·</span>surface <b id="ec-t1">10.41</b> ms (inverted)<span class="ec-dot">·</span>seabed <b id="ec-t2">14.91</b> ms<span class="ec-dot">·</span><i>f</i><sub>s</sub> = <b id="ec-fs-v">4</b> kHz, <i>T</i><sub>s</sub> = <b id="ec-ts">0.250</b> ms
+  </p>
+
+  <figure class="ec-panel">
+    <figcaption>A sonar ping crosses the water column. The hydrophone hears it along three paths — direct, reflected from the sea surface (which inverts the pressure), and reflected from the seabed. Each path's length sets its delay, τ = L⁄c with c ≈ 1500 m/s; move the seabed and the seabed echo moves with it.</figcaption>
+    <canvas id="ec-scene" role="img" aria-label="Cross-section of the water column: a source and a hydrophone joined by a direct path, a sea-surface reflection and a seabed reflection, with the reflection points marked"></canvas>
+  </figure>
+
+  <figure class="ec-panel">
+    <figcaption>The hydrophone sums the three delayed, attenuated copies into one pressure trace <i>y</i>(<i>t</i>). The receiver samples it every <i>T</i><sub>s</sub> — the dots are the samples <i>y</i>(<i>n</i>) of the discrete-time model above. Ambient noise is not drawn.</figcaption>
+    <canvas id="ec-trace" role="img" aria-label="The received pressure trace: three delayed bursts sum into one waveform, sampled at the receiver's rate, marked by dots"></canvas>
+  </figure>
+
+  <script>
+    (() => {
+      const script = document.currentScript;
+      const root = script && script.closest('.ec-figure');
+      if (!root || root.dataset.ecReady) return;
+      root.dataset.ecReady = 'true';
+
+      const $ = (id) => root.querySelector('#' + id);
+      const bedSlider = $('ec-bed');
+      const fsSlider = $('ec-fs');
+      const playBtn = $('ec-play');
+      const stepBtn = $('ec-step');
+      const resetBtn = $('ec-reset');
+      const scene = $('ec-scene');
+      const trace = $('ec-trace');
+
+      /* The physics, in the units the reader sees. */
+      const C = 1.5;      /* speed of sound, metres per millisecond */
+      const T_END = 26;   /* the trace window, in milliseconds */
+      const TB = 2;       /* the ping's duration, in milliseconds */
+      const F0 = 2;       /* the ping's tone: 2 cycles per ms = 2 kHz */
+      const ZS = 4;       /* source depth, m */
+      const ZR = 8;       /* hydrophone depth, m */
+      const XR = 10;      /* source–hydrophone separation, m */
+      const GAINS = [1, -0.6, 0.5];   /* direct, surface (inverted), seabed */
+      const STEP_MS = 90; /* the clock's beat */
+      const DT = 0.5;     /* milliseconds the playhead advances per beat */
+
+      let t = 0;          /* the playhead, in milliseconds */
+      let playing = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let last = performance.now();
+      let onScreen = true;
+
+      /* −0.000 reads as 0.000, and a hyphen as a minus sign. */
+      const num = (value, digits) => {
+        let text = value.toFixed(digits);
+        if (/^-0(\.0+)?$/.test(text)) text = text.slice(1);
+        return text.replace('-', '−');
+      };
+
+      /* The figure takes its colors from its own CSS, so it follows the
+         page into dark mode without a second palette in here. */
+      function palette() {
+        const style = getComputedStyle(root);
+        const read = (name) => style.getPropertyValue(name).trim();
+        return {
+          ink: read('--ec-ink'),
+          text: read('--ec-text'),
+          muted: read('--ec-muted'),
+          rule: read('--ec-rule'),
+          axis: read('--ec-axis'),
+          p: [read('--ec-p1'), read('--ec-p2'), read('--ec-p3')],
+          surface: read('--ec-surface'),
+          font: style.fontFamily
+        };
+      }
+
+      /* Draw in CSS pixels at device resolution, so a hairline stays a
+         hairline on any display.  Returns null while the figure has no
+         layout yet (a closed lecture); the ResizeObserver below draws it
+         as soon as it does. */
+      function prepare(canvas) {
+        const w = canvas.clientWidth;
+        const h = canvas.clientHeight;
+        if (!w || !h) return null;
+        const dpr = Math.max(1, window.devicePixelRatio || 1);
+        const pw = Math.round(w * dpr);
+        const ph = Math.round(h * dpr);
+        if (canvas.width !== pw || canvas.height !== ph) {
+          canvas.width = pw;
+          canvas.height = ph;
+        }
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+        return { ctx, w, h };
+      }
+
+      function stroke(ctx, x1, y1, x2, y2, color, width) {
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.lineWidth = width;
+        ctx.strokeStyle = color;
+        ctx.stroke();
+      }
+
+      function label(ctx, pal, str, x, y, size, color, align, italic, halo) {
+        ctx.font = (italic ? 'italic ' : '') + size + 'px ' + pal.font;
+        ctx.textAlign = align;
+        ctx.textBaseline = 'alphabetic';
+        if (halo) {
+          /* A ring of the page's own surface, so a line that passes
+             behind a number never strikes through it. */
+          ctx.lineWidth = 4;
+          ctx.lineJoin = 'round';
+          ctx.strokeStyle = halo;
+          ctx.strokeText(str, x, y);
+        }
+        ctx.fillStyle = color;
+        ctx.fillText(str, x, y);
+      }
+
+      function dot(ctx, x, y, r, color) {
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, 2 * Math.PI);
+        ctx.fillStyle = color;
+        ctx.fill();
+      }
+
+      /* The emitted ping: a tone burst under a Hann window, so it starts
+         and ends at zero. */
+      function burst(u) {
+        if (u < 0 || u > TB) return 0;
+        const win = 0.5 - 0.5 * Math.cos((2 * Math.PI * u) / TB);
+        return win * Math.sin(2 * Math.PI * F0 * u);
+      }
+
+      /* The channel, from the sliders.  The reflected paths come from the
+         mirror-image construction: reflect the source in the boundary and
+         join it to the hydrophone in a straight line; the crossing with
+         the boundary is the reflection point, and the straight line's
+         length is the path's length. */
+      function channel() {
+        const d = parseFloat(bedSlider.value);
+        const fs = parseFloat(fsSlider.value);
+        const S = [0, ZS];
+        const R = [XR, ZR];
+        const mirrorBed = 2 * d - ZS;
+        const paths = [
+          { pts: [S, R], color: 0 },
+          { pts: [S, [XR * ZS / (ZR + ZS), 0], R], color: 1 },
+          {
+            pts: [S, [XR * (mirrorBed - d) / (mirrorBed - ZR), d], R],
+            color: 2
+          }
+        ];
+        paths.forEach((p) => {
+          p.length = 0;
+          for (let i = 1; i < p.pts.length; i++) {
+            p.length += Math.hypot(p.pts[i][0] - p.pts[i - 1][0], p.pts[i][1] - p.pts[i - 1][1]);
+          }
+          p.delay = p.length / C;
+        });
+        return { d, fs, ts: 1 / fs, paths };
+      }
+
+      /* A point a distance m along a path, in metres. */
+      function pointAt(path, m) {
+        let left = m;
+        for (let i = 1; i < path.pts.length; i++) {
+          const a = path.pts[i - 1];
+          const b = path.pts[i];
+          const seg = Math.hypot(b[0] - a[0], b[1] - a[1]);
+          if (left <= seg || i === path.pts.length - 1) {
+            const s = seg === 0 ? 0 : Math.min(1, left / seg);
+            return [a[0] + (b[0] - a[0]) * s, a[1] + (b[1] - a[1]) * s];
+          }
+          left -= seg;
+        }
+        return path.pts[path.pts.length - 1];
+      }
+
+      /* The pressure at the hydrophone: the sum of the delayed copies. */
+      function received(ch, time) {
+        let y = 0;
+        ch.paths.forEach((p, i) => {
+          y += GAINS[i] * burst(time - p.delay);
+        });
+        return y;
+      }
+
+      function drawScene(pal, ch) {
+        const p = prepare(scene);
+        if (!p) return;
+        const { ctx, w, h } = p;
+        const L = 46;
+        const R = 16;
+        const top = 30;
+        const bottom = 28;
+        if (w - L - R <= 0) return;
+
+        /* Metres to pixels: x spans −0.6 … 10.6 m, depth 0 … 24 m. */
+        const pxX = (w - L - R) / 11.2;
+        const px = (xm) => L + (xm + 0.6) * pxX;
+        const py0 = top + 4;
+        const pxZ = (h - py0 - bottom) / 24;
+        const py = (zm) => py0 + zm * pxZ;
+
+        /* Depth ticks on the left. */
+        [0, 10, 20].forEach((zm) => {
+          stroke(ctx, L - 6, py(zm), L, py(zm), pal.axis, 1);
+          label(ctx, pal, String(zm), L - 10, py(zm) + 4.5, 12, pal.muted, 'right', false);
+        });
+
+        /* The sea surface, and the seabed at the slider's depth. */
+        stroke(ctx, L, py(0), w - R, py(0), pal.axis, 1);
+        label(ctx, pal, 'sea surface', L + 4, py(0) - 8, 13, pal.muted, 'left', false);
+        stroke(ctx, L, py(ch.d), w - R, py(ch.d), pal.axis, 1);
+        for (let x = L; x < w - R; x += 26) {
+          stroke(ctx, x, py(ch.d), x - 7, py(ch.d) + 7, pal.axis, 1);
+        }
+        label(ctx, pal, 'seabed', L + 4, py(ch.d) + 20, 13, pal.muted, 'left', false);
+
+        /* The source and the hydrophone. */
+        dot(ctx, px(0), py(ZS), 4, pal.text);
+        ctx.beginPath();
+        ctx.arc(px(0), py(ZS), 9, -0.9, 0.9);
+        ctx.strokeStyle = pal.axis;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(px(0), py(ZS), 14, -0.9, 0.9);
+        ctx.stroke();
+        label(ctx, pal, 'source', px(0), py(ZS) + 22, 13, pal.muted, 'center', false, pal.surface);
+        ctx.beginPath();
+        ctx.arc(px(XR), py(ZR), 5, 0, 2 * Math.PI);
+        ctx.strokeStyle = pal.text;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        dot(ctx, px(XR), py(ZR), 1.5, pal.text);
+        label(ctx, pal, 'hydrophone', px(XR), py(ZR) - 12, 13, pal.muted, 'center', false, pal.surface);
+
+        /* The three paths, their reflection points, their lengths. */
+        ch.paths.forEach((path, i) => {
+          const color = pal.p[i];
+          ctx.beginPath();
+          path.pts.forEach((pt, k) => {
+            const x = px(pt[0]);
+            const y = py(pt[1]);
+            if (k === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          });
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+          if (path.pts.length === 3) {
+            dot(ctx, px(path.pts[1][0]), py(path.pts[1][1]), 2.5, color);
+          }
+        });
+        const mid = (path, i0, i1, dy) => {
+          const a = path.pts[i0];
+          const b = path.pts[i1];
+          return [px((a[0] + b[0]) / 2), py((a[1] + b[1]) / 2) + dy];
+        };
+        const tags = [
+          [ch.paths[0], 0, 1, -9],
+          [ch.paths[1], 1, 2, -9],
+          [ch.paths[2], 0, 1, 15]
+        ];
+        tags.forEach(([path, i0, i1, dy], i) => {
+          const [x, y] = mid(path, i0, i1, dy);
+          label(ctx, pal, num(path.length, 1) + ' m', x, y, 13, pal.p[i], 'center', false, pal.surface);
+        });
+
+        /* The playhead: a marker travels each path at the speed of sound. */
+        const travelled = C * t;
+        if (travelled > 0.05) {
+          ch.paths.forEach((path, i) => {
+            const pt = pointAt(path, Math.min(travelled, path.length));
+            dot(ctx, px(pt[0]), py(pt[1]), 3, pal.p[i]);
+          });
+        }
+      }
+
+      function drawTrace(pal, ch) {
+        const p = prepare(trace);
+        if (!p) return;
+        const { ctx, w, h } = p;
+        const L = 40;
+        const R = 16;
+        const top = 24;
+        const bottom = 30;
+        const pw = w - L - R;
+        const ph = h - top - bottom;
+        if (pw <= 0 || ph <= 0) return;
+
+        const xAt = (time) => L + (time / T_END) * pw;
+        const midY = top + ph / 2;
+        const yAt = (v) => midY - (v / 1.6) * (ph / 2);
+        const now = Math.min(t, T_END);
+
+        /* The zero line and the unit ticks. */
+        stroke(ctx, L, yAt(0), L + pw, yAt(0), pal.axis, 1);
+        [1, -1].forEach((v) => {
+          stroke(ctx, L - 5, yAt(v), L, yAt(v), pal.axis, 1);
+          label(ctx, pal, num(v, 0), L - 9, yAt(v) + 4.5, 12, pal.muted, 'right', false);
+        });
+
+        /* The time axis. */
+        [0, 5, 10, 15, 20].forEach((time) => {
+          stroke(ctx, xAt(time), h - bottom, xAt(time), h - bottom + 4, pal.axis, 1);
+          label(ctx, pal, String(time), xAt(time), h - bottom + 18, 12, pal.muted, 'center', false);
+        });
+        label(ctx, pal, 't (ms)', w - R, h - bottom + 18, 12, pal.muted, 'right', false);
+
+        /* The sampling comb: hairlines at n·T_s, and a dot on the curve
+           at every sample.  Thin the comb when the rate makes it dense. */
+        const spacing = pw * ch.ts / T_END;
+        const stride = spacing < 7 ? Math.ceil(7 / spacing) : 1;
+        for (let n = 0; n * ch.ts <= now + 1e-9; n++) {
+          const time = n * ch.ts;
+          if (n % stride === 0) {
+            stroke(ctx, xAt(time), top, xAt(time), h - bottom, pal.rule, 1);
+          }
+          dot(ctx, xAt(time), yAt(received(ch, time)), 2, pal.ink);
+        }
+
+        /* The three copies, then their sum — the sum over the copies. */
+        const curve = (fn, color, width, alpha) => {
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.beginPath();
+          let started = false;
+          for (let x = L; x <= L + pw; x += 1) {
+            const time = ((x - L) / pw) * T_END;
+            if (time > now) break;
+            const y = yAt(fn(time));
+            if (!started) {
+              ctx.moveTo(x, y);
+              started = true;
+            } else {
+              ctx.lineTo(x, y);
+            }
+          }
+          ctx.strokeStyle = color;
+          ctx.lineWidth = width;
+          ctx.stroke();
+          ctx.restore();
+        };
+        ch.paths.forEach((path, i) => {
+          curve((time) => GAINS[i] * burst(time - path.delay), pal.p[i], 1.2, 0.55);
+        });
+        curve((time) => received(ch, time), pal.ink, 1.75, 1);
+
+        label(ctx, pal, 'y(t)', L + 6, top + 14, 15, pal.text, 'left', true, pal.surface);
+      }
+
+      function render() {
+        const pal = palette();
+        const ch = channel();
+
+        bedSlider.style.setProperty('--ec-fill', (((parseFloat(bedSlider.value) - 12) / 10) * 100).toFixed(1) + '%');
+        fsSlider.style.setProperty('--ec-fill', (((parseFloat(fsSlider.value) - 2) / 6) * 100).toFixed(1) + '%');
+
+        $('ec-t0').textContent = num(ch.paths[0].delay, 2);
+        $('ec-t1').textContent = num(ch.paths[1].delay, 2);
+        $('ec-t2').textContent = num(ch.paths[2].delay, 2);
+        $('ec-fs-v').textContent = num(ch.fs, 0);
+        $('ec-ts').textContent = num(ch.ts, 3);
+
+        drawScene(pal, ch);
+        drawTrace(pal, ch);
+      }
+
+      function setPlaying(next) {
+        playing = next;
+        last = performance.now();
+        playBtn.textContent = playing ? 'Pause' : 'Play';
+      }
+
+      playBtn.addEventListener('click', () => {
+        if (!playing && t >= T_END) t = 0;
+        setPlaying(!playing);
+      });
+
+      stepBtn.addEventListener('click', () => {
+        t = Math.min(T_END, t + DT);
+        render();
+      });
+
+      resetBtn.addEventListener('click', () => {
+        bedSlider.value = 16;
+        fsSlider.value = 4;
+        t = T_END;
+        setPlaying(false);
+        render();
+      });
+
+      bedSlider.addEventListener('input', render);
+      fsSlider.addEventListener('input', render);
+
+      function tick(now) {
+        if (playing && onScreen && now - last >= STEP_MS) {
+          t = Math.min(T_END, t + DT);
+          last = now;
+          if (t >= T_END) setPlaying(false);
+          render();
+        }
+        requestAnimationFrame(tick);
+      }
+
+      /* Redraw whenever the figure gets its size (opening a lecture,
+         resizing the window) or the page changes theme. */
+      if ('ResizeObserver' in window) {
+        const observer = new ResizeObserver(render);
+        observer.observe(scene);
+        observer.observe(trace);
+      } else {
+        window.addEventListener('resize', render);
+      }
+
+      const dark = window.matchMedia('(prefers-color-scheme: dark)');
+      if (dark.addEventListener) dark.addEventListener('change', render);
+
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);
+
+      /* Do not run the clock for a figure nobody is looking at. */
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver((entries) => {
+          onScreen = entries[0].isIntersecting;
+        }).observe(root);
+      }
+
+      setPlaying(playing);
+      render();
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</figure>

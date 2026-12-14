@@ -1,0 +1,773 @@
+<!--
+  Interactive figure: bandpass sampling of an intercepted sonar pulse band.
+
+  Included inline with Jekyll's include tag, so it lives in the page's own
+  typography and scrolls with the page: no iframe, no card of its own, no
+  second scrollbar.  Everything is scoped under .bp-figure, and the script
+  finds its own figure through document.currentScript, so the same fragment
+  also serves the standalone page bandpass_sampling_interactive.html.
+
+  Three panels share one story.  The spectrum shows the band, its mirror and
+  the copies that sampling makes, cut into Nyquist zones of width fs/2.  The
+  rate strip shows every fs that keeps the band inside one zone.  The time
+  panel shows a tone from the band, the samples taken of it, and the slow
+  wave those samples trace.
+-->
+<style>
+  .bp-figure {
+    --bp-ink: #111827;
+    --bp-text: #26364a;
+    --bp-muted: #52647a;
+    --bp-rule: #d6dce4;
+    --bp-axis: #9aa5b4;
+    --bp-accent: #2563eb;
+    --bp-mirror: #c2410c;
+    --bp-mark: #d32f2f;
+    --bp-link: #1e40af;
+    --bp-surface: #ffffff;
+
+    margin: 1.8em 0 1.4em;
+    font-family: 'Crimson Pro', Georgia, 'Times New Roman', Times, serif;
+    font-size: 18px;
+    line-height: 1.5;
+    color: var(--bp-text);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  .bp-figure *,
+  .bp-figure *::before,
+  .bp-figure *::after {
+    box-sizing: border-box;
+  }
+
+  .bp-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4em 1.6em;
+    padding: 0.55em 0;
+    border-top: 1px solid var(--bp-rule);
+    border-bottom: 1px solid var(--bp-rule);
+  }
+
+  .bp-sliders {
+    flex: 1 1 360px;
+    max-width: 620px;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0.1em 0.8em;
+    min-width: 0;
+  }
+
+  .bp-sliders label {
+    font-style: italic;
+    white-space: nowrap;
+  }
+
+  .bp-figure input[type='range'] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    min-width: 0;
+    height: 24px;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .bp-figure input[type='range']::-webkit-slider-runnable-track {
+    height: 2px;
+    border-radius: 1px;
+    background: linear-gradient(
+      to right,
+      var(--bp-ink) var(--bp-fill, 50%),
+      var(--bp-rule) var(--bp-fill, 50%)
+    );
+  }
+
+  .bp-figure input[type='range']::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    margin-top: -6px;
+    border: 1.5px solid var(--bp-ink);
+    border-radius: 50%;
+    background: var(--bp-surface);
+    box-shadow: 0 1px 2px rgba(17, 24, 39, 0.18);
+  }
+
+  .bp-figure input[type='range']::-moz-range-track {
+    height: 2px;
+    border-radius: 1px;
+    background: var(--bp-rule);
+  }
+
+  .bp-figure input[type='range']::-moz-range-progress {
+    height: 2px;
+    border-radius: 1px;
+    background: var(--bp-ink);
+  }
+
+  .bp-figure input[type='range']::-moz-range-thumb {
+    width: 11px;
+    height: 11px;
+    border: 1.5px solid var(--bp-ink);
+    border-radius: 50%;
+    background: var(--bp-surface);
+  }
+
+  .bp-figure input[type='range']:focus-visible {
+    outline: 2px solid var(--bp-accent);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  .bp-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .bp-actions button {
+    position: relative;
+    margin: 0;
+    padding: 0.2em 0.6em;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    color: var(--bp-link);
+    font: inherit;
+    cursor: pointer;
+    transition: background-color 120ms ease-out;
+  }
+
+  .bp-actions button + button::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 24%;
+    bottom: 24%;
+    width: 1px;
+    background: var(--bp-rule);
+  }
+
+  .bp-actions button:hover {
+    background-color: rgba(15, 23, 42, 0.02);
+  }
+
+  .bp-actions button:active {
+    background-color: rgba(15, 23, 42, 0.045);
+  }
+
+  .bp-actions button:focus-visible {
+    outline: 2px solid var(--bp-accent);
+    outline-offset: 1px;
+  }
+
+  .bp-state {
+    margin: 0.8em 0 0;
+    text-align: left;
+    color: var(--bp-muted);
+  }
+
+  .bp-figure b {
+    font-weight: 600;
+    color: var(--bp-text);
+  }
+
+  .bp-figure .bp-bad {
+    color: var(--bp-mark);
+  }
+
+  .bp-dot {
+    padding: 0 0.45em;
+  }
+
+  .bp-panel {
+    margin: 1.2em 0 0;
+    min-width: 0;
+  }
+
+  .bp-panel figcaption {
+    margin-bottom: 0.35em;
+    text-align: center;
+    color: var(--bp-muted);
+  }
+
+  .bp-panel canvas {
+    display: block;
+    width: 100%;
+  }
+
+  #bp-spectrum {
+    height: 230px;
+  }
+
+  #bp-rates {
+    height: 104px;
+    cursor: pointer;
+  }
+
+  #bp-time {
+    height: 190px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .bp-figure {
+      --bp-ink: #f3f4f6;
+      --bp-text: #dbe5f0;
+      --bp-muted: #afbdcc;
+      --bp-rule: #343a43;
+      --bp-axis: #6b7684;
+      --bp-accent: #60a5fa;
+      --bp-mirror: #fb923c;
+      --bp-mark: #f87171;
+      --bp-link: #93c5fd;
+      --bp-surface: #181c22;
+    }
+
+    .bp-actions button:hover {
+      background-color: rgba(255, 255, 255, 0.04);
+    }
+
+    .bp-actions button:active {
+      background-color: rgba(255, 255, 255, 0.08);
+    }
+  }
+
+  @media screen and (max-width: 780px) {
+    #bp-spectrum {
+      height: 200px;
+    }
+
+    #bp-time {
+      height: 160px;
+    }
+  }
+</style>
+<figure class="bp-figure">
+  <div class="bp-controls">
+    <div class="bp-sliders">
+      <label for="bp-fs">f<sub>s</sub></label>
+      <input id="bp-fs" type="range" min="2" max="50" step="0.1" value="12.5" aria-label="Sampling rate fs, in kHz">
+      <label for="bp-f1">f<sub>1</sub></label>
+      <input id="bp-f1" type="range" min="0" max="40" step="0.5" value="20" aria-label="Lower edge f1 of the 4 kHz wide band, in kHz">
+    </div>
+    <div class="bp-actions">
+      <button type="button" id="bp-play">Play</button>
+      <button type="button" id="bp-min">Lowest rate</button>
+      <button type="button" id="bp-reset">Reset</button>
+    </div>
+  </div>
+
+  <p class="bp-state" id="bp-state"></p>
+
+  <figure class="bp-panel">
+    <figcaption>Spectrum after sampling: the band (solid blue), its mirror at negative frequency (solid orange) and their copies every <i>f</i><sub>s</sub> (faded). Hairlines cut the axis into Nyquist zones of width <i>f</i><sub>s</sub>/2, numbered on the positive side; the shaded period from −<i>f</i><sub>s</sub>/2 to <i>f</i><sub>s</sub>/2 is what the samples hold</figcaption>
+    <canvas id="bp-spectrum" role="img" aria-label="Two-sided spectrum with the band, its mirror, their copies, Nyquist zone boundaries and any overlap marked in red"></canvas>
+  </figure>
+
+  <figure class="bp-panel">
+    <figcaption id="bp-rates-cap"></figcaption>
+    <canvas id="bp-rates" role="img" aria-label="Sampling-rate axis with the intervals of fs that avoid aliasing shaded, and a marker at the current fs. Click to choose fs."></canvas>
+  </figure>
+
+  <figure class="bp-panel">
+    <figcaption id="bp-time-cap"></figcaption>
+    <canvas id="bp-time" role="img" aria-label="A tone from the band over 1.5 ms, its samples at fs, and the slow wave that the samples trace"></canvas>
+  </figure>
+
+  <script>
+    (() => {
+      const script = document.currentScript;
+      const root = script && script.closest('.bp-figure');
+      if (!root || root.dataset.bpReady) return;
+      root.dataset.bpReady = 'true';
+
+      const $ = (id) => root.querySelector('#' + id);
+      const fsSlider = $('bp-fs');
+      const f1Slider = $('bp-f1');
+      const playBtn = $('bp-play');
+      const minBtn = $('bp-min');
+      const resetBtn = $('bp-reset');
+      const spectrum = $('bp-spectrum');
+      const rates = $('bp-rates');
+      const time = $('bp-time');
+
+      const B = 4;          /* band width, kHz */
+      const FMAX = 50;      /* right end of every frequency axis, kHz */
+      const WINDOW = 1.5;   /* time panel span, ms */
+      const SWEEP = 2.2;    /* kHz of fs per second while playing */
+      const EPS = 1e-9;
+      const DEFAULTS = { fs: 12.5, f1: 20 };
+
+      let playing = false;
+      let last = performance.now();
+      let onScreen = true;
+
+      const fs = () => parseFloat(fsSlider.value);
+      const f1 = () => parseFloat(f1Slider.value);
+
+      const num = (value, digits) => {
+        let text = value.toFixed(digits);
+        if (/^-0(\.0+)?$/.test(text)) text = text.slice(1);
+        return text.replace('-', '−');
+      };
+
+      /* The band's spectral shape: a ramp that rises towards f2, so a
+         reversed copy is visibly reversed. */
+      const shape = (u) => 0.35 + 0.65 * u;
+
+      /* Where the band sits relative to the Nyquist zones of width fs/2. */
+      function analyse(s, a) {
+        const b = a + B;
+        const half = s / 2;
+        const z = Math.floor(a / half + EPS);          /* 0-based zone of f1 */
+        const ok = b <= (z + 1) * half + EPS;
+        const q = z + 1;
+        let lo, hi, reversed;
+        if (z % 2 === 0) {
+          lo = a - z * half; hi = b - z * half; reversed = false;
+        } else {
+          lo = (z + 1) * half - b; hi = (z + 1) * half - a; reversed = true;
+        }
+        return { a, b, s, half, z, q, ok, lo, hi, reversed };
+      }
+
+      /* Every fs interval that keeps [f1, f2] inside one zone. */
+      function validIntervals(a) {
+        const b = a + B;
+        const out = [];
+        const qmax = Math.floor(b / B + EPS);
+        for (let q = 1; q <= qmax; q++) {
+          const lo = (2 * b) / q;
+          const hi = q === 1 ? Infinity : (2 * a) / (q - 1);
+          if (lo <= hi + EPS && lo <= FMAX) out.push({ q, lo, hi: Math.min(hi, FMAX) });
+        }
+        return out;
+      }
+
+      function lowestRate(a) {
+        const v = validIntervals(a);
+        return v.length ? Math.min(...v.map((i) => i.lo)) : 2 * (a + B);
+      }
+
+      function palette() {
+        const style = getComputedStyle(root);
+        const read = (name) => style.getPropertyValue(name).trim();
+        return {
+          ink: read('--bp-ink'),
+          text: read('--bp-text'),
+          muted: read('--bp-muted'),
+          rule: read('--bp-rule'),
+          axis: read('--bp-axis'),
+          accent: read('--bp-accent'),
+          mirror: read('--bp-mirror'),
+          mark: read('--bp-mark'),
+          surface: read('--bp-surface'),
+          font: style.fontFamily
+        };
+      }
+
+      function prepare(canvas) {
+        const w = canvas.clientWidth;
+        const h = canvas.clientHeight;
+        if (!w || !h) return null;
+        const dpr = Math.max(1, window.devicePixelRatio || 1);
+        const pw = Math.round(w * dpr);
+        const ph = Math.round(h * dpr);
+        if (canvas.width !== pw || canvas.height !== ph) {
+          canvas.width = pw;
+          canvas.height = ph;
+        }
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+        return { ctx, w, h };
+      }
+
+      function stroke(ctx, x1, y1, x2, y2, color, width, dash) {
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.lineWidth = width;
+        ctx.strokeStyle = color;
+        ctx.setLineDash(dash || []);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      function label(ctx, pal, str, x, y, size, color, align, italic, halo) {
+        ctx.font = (italic ? 'italic ' : '') + size + 'px ' + pal.font;
+        ctx.textAlign = align;
+        ctx.textBaseline = 'alphabetic';
+        if (halo) {
+          ctx.lineWidth = 4;
+          ctx.lineJoin = 'round';
+          ctx.strokeStyle = halo;
+          ctx.strokeText(str, x, y);
+        }
+        ctx.fillStyle = color;
+        ctx.fillText(str, x, y);
+      }
+
+      /* A frequency axis from fmin to FMAX kHz with ticks every 5 kHz. */
+      function freqAxis(ctx, pal, xAt, y, L, R, fmin) {
+        stroke(ctx, L, y, R, y, pal.ink, 1);
+        for (let f = fmin || 0; f <= FMAX + EPS; f += 5) {
+          stroke(ctx, xAt(f), y, xAt(f), y + 4, pal.ink, 1);
+        }
+      }
+
+      function freqLabels(ctx, pal, xAt, y, R, fmin) {
+        for (let f = fmin || 0; f <= FMAX + EPS; f += 10) {
+          label(ctx, pal, num(f, 0), xAt(f), y + 18, 13, pal.muted, 'center', false, pal.surface);
+        }
+        label(ctx, pal, 'kHz', R + 7, y + 5, 13, pal.muted, 'left', true, pal.surface);
+      }
+
+      function drawSpectrum(pal, st) {
+        const p = prepare(spectrum);
+        if (!p) return;
+        const { ctx, w, h } = p;
+        const L = 16, R = w - 34, T = 30, Bot = h - 30;
+        if (R - L <= 0) return;
+        const FMIN = -FMAX;
+        const xAt = (f) => L + ((R - L) * (f - FMIN)) / (FMAX - FMIN);
+        const yAt = (v) => Bot - (Bot - T) * v;
+        const s = st.s, a = st.a, b = st.b;
+
+        /* Copies of the band (P) and of its mirror (M), every fs. */
+        const bands = [];
+        const kmax = Math.ceil((FMAX + b) / s) + 1;
+        for (let k = -kmax; k <= kmax; k++) {
+          bands.push({ lo: a + k * s, hi: b + k * s, mirror: false, k });
+          bands.push({ lo: k * s - b, hi: k * s - a, mirror: true, k });
+        }
+        const visible = bands.filter((c) => c.hi > FMIN && c.lo < FMAX);
+
+        /* One period, -fs/2 to fs/2, is what the samples hold: shade it.
+           Zone edges every fs/2 on both sides; solid at multiples of fs. */
+        const shadeHalf = Math.min(st.half, FMAX);
+        ctx.fillStyle = pal.rule;
+        ctx.globalAlpha = 0.45;
+        ctx.fillRect(xAt(-shadeHalf), T - 6, xAt(shadeHalf) - xAt(-shadeHalf), Bot - T + 6);
+        ctx.globalAlpha = 1;
+        for (let m = 1; m * st.half < FMAX; m++) {
+          const dash = m % 2 ? [3, 3] : [];
+          stroke(ctx, xAt(m * st.half), T - 6, xAt(m * st.half), Bot, pal.axis, 1, dash);
+          stroke(ctx, xAt(-m * st.half), T - 6, xAt(-m * st.half), Bot, pal.axis, 1, dash);
+        }
+        stroke(ctx, xAt(0), T - 6, xAt(0), Bot, pal.ink, 1);
+
+        /* The copies: faded; the original positive band: solid. */
+        function drawBand(c, color, alpha, width) {
+          const lo = Math.max(c.lo, FMIN), hi = Math.min(c.hi, FMAX);
+          if (hi <= lo) return;
+          const amp = (f) => (c.mirror ? shape((c.k * s - f - a) / B) : shape((f - c.lo) / B));
+          ctx.beginPath();
+          ctx.moveTo(xAt(lo), yAt(0));
+          const steps = 24;
+          for (let i = 0; i <= steps; i++) {
+            const f = lo + ((hi - lo) * i) / steps;
+            ctx.lineTo(xAt(f), yAt(amp(f)));
+          }
+          ctx.lineTo(xAt(hi), yAt(0));
+          ctx.closePath();
+          ctx.globalAlpha = alpha * 0.28;
+          ctx.fillStyle = color;
+          ctx.fill();
+          ctx.globalAlpha = alpha;
+          ctx.lineWidth = width;
+          ctx.strokeStyle = color;
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+        }
+        /* The copies faded; the band and its own mirror, before
+           sampling, solid. */
+        visible.forEach((c) => {
+          if (c.k !== 0) drawBand(c, c.mirror ? pal.mirror : pal.accent, 0.55, 1.25);
+        });
+        drawBand({ lo: -b, hi: -a, mirror: true, k: 0 }, pal.mirror, 1, 2);
+        drawBand({ lo: a, hi: b, mirror: false, k: 0 }, pal.accent, 1, 2);
+
+        /* Overlap between any two copies is aliasing: mark it in red. */
+        ctx.fillStyle = pal.mark;
+        for (let i = 0; i < visible.length; i++) {
+          for (let j = i + 1; j < visible.length; j++) {
+            const lo = Math.max(visible[i].lo, visible[j].lo, FMIN);
+            const hi = Math.min(visible[i].hi, visible[j].hi, FMAX);
+            if (hi - lo > 1e-6) {
+              ctx.globalAlpha = 0.35;
+              ctx.fillRect(xAt(lo), yAt(1.05), xAt(hi) - xAt(lo), yAt(0) - yAt(1.05));
+              ctx.globalAlpha = 1;
+              stroke(ctx, xAt(lo), yAt(0) + 2, xAt(hi), yAt(0) + 2, pal.mark, 3);
+            }
+          }
+        }
+
+        freqAxis(ctx, pal, xAt, Bot, L, R, FMIN);
+        freqLabels(ctx, pal, xAt, Bot, R, FMIN);
+
+        /* Zone numbers along the top, thinned when zones are narrow. */
+        const zonePx = xAt(st.half) - xAt(0);
+        const every = zonePx < 22 ? Math.ceil(22 / zonePx) : 1;
+        for (let m = 0; m * st.half < FMAX; m += every) {
+          const mid = (m + 0.5) * st.half;
+          if (mid > FMAX) break;
+          const here = m === st.z;
+          label(ctx, pal, String(m + 1), xAt(mid), T - 12, 13, here ? pal.text : pal.muted, 'center', false, pal.surface);
+        }
+      }
+
+      function drawRates(pal, st) {
+        const p = prepare(rates);
+        if (!p) return;
+        const { ctx, w, h } = p;
+        const L = 16, R = w - 34, Bot = h - 30, T = 22;
+        if (R - L <= 0) return;
+        const xAt = (f) => L + ((R - L) * f) / FMAX;
+        const iv = validIntervals(st.a);
+
+        /* Valid rate intervals: shaded bars labelled with their zone q. */
+        iv.forEach((i) => {
+          const x1 = xAt(i.lo), x2 = Math.max(xAt(i.hi), x1 + 2);
+          ctx.globalAlpha = 0.3;
+          ctx.fillStyle = pal.accent;
+          ctx.fillRect(x1, T + 10, x2 - x1, Bot - T - 14);
+          ctx.globalAlpha = 1;
+          stroke(ctx, x1, T + 10, x1, Bot - 4, pal.accent, 1.25);
+          if (isFinite(i.hi) && i.hi < FMAX) stroke(ctx, x2, T + 10, x2, Bot - 4, pal.accent, 1.25);
+        });
+
+        /* Reference rates 2B and 2f2. */
+        [[2 * B, '2B'], [2 * st.b, '2f₂']].forEach(([f, t]) => {
+          if (f > FMAX) return;
+          stroke(ctx, xAt(f), T + 4, xAt(f), Bot, pal.muted, 1, [2, 3]);
+          label(ctx, pal, t, xAt(f), T, 13, pal.muted, 'center', true, pal.surface);
+        });
+
+        freqAxis(ctx, pal, xAt, Bot, L, R);
+        freqLabels(ctx, pal, xAt, Bot, R);
+
+        iv.forEach((i) => {
+          const x1 = xAt(i.lo), x2 = Math.max(xAt(i.hi), x1 + 2);
+          if (x2 - x1 > 18 || i.q === iv[iv.length - 1].q) {
+            const xm = i.hi === FMAX ? Math.min(x1 + 24, R - 10) : (x1 + x2) / 2;
+            label(ctx, pal, 'q=' + i.q, xm, Bot - 10, 13, pal.text, 'center', true, pal.surface);
+          }
+        });
+
+        /* The current rate. */
+        const x = xAt(st.s);
+        const color = st.ok ? pal.ink : pal.mark;
+        stroke(ctx, x, T + 4, x, Bot, color, 2);
+        ctx.beginPath();
+        ctx.moveTo(x, Bot + 1);
+        ctx.lineTo(x - 5, Bot + 9);
+        ctx.lineTo(x + 5, Bot + 9);
+        ctx.closePath();
+        ctx.fillStyle = color;
+        ctx.fill();
+      }
+
+      function drawTime(pal, st, fp, fa) {
+        const p = prepare(time);
+        if (!p) return;
+        const { ctx, w, h } = p;
+        const L = 16, R = w - 34, T = 12, Bot = h - 30;
+        if (R - L <= 0) return;
+        const xAt = (t) => L + ((R - L) * t) / WINDOW;
+        const mid = (T + Bot) / 2;
+        const amp = (Bot - T) / 2 - 6;
+        const yAt = (v) => mid - amp * v;
+
+        stroke(ctx, L, mid, R, mid, pal.axis, 1);
+
+        /* The tone as the hydrophone delivers it: fast and faint. */
+        ctx.beginPath();
+        const px = Math.max(400, Math.round((R - L) * 2));
+        for (let i = 0; i <= px; i++) {
+          const t = (WINDOW * i) / px;
+          const y = yAt(Math.cos(2 * Math.PI * fp * t));
+          if (i) ctx.lineTo(xAt(t), y); else ctx.moveTo(xAt(t), y);
+        }
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = pal.accent;
+        ctx.globalAlpha = 0.45;
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+
+        /* The slow wave the samples trace. */
+        ctx.beginPath();
+        for (let i = 0; i <= 400; i++) {
+          const t = (WINDOW * i) / 400;
+          const y = yAt(Math.cos(2 * Math.PI * fa * t));
+          if (i) ctx.lineTo(xAt(t), y); else ctx.moveTo(xAt(t), y);
+        }
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = pal.ink;
+        ctx.setLineDash([5, 4]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        /* The samples, one dot every Ts. */
+        const ts = 1 / st.s;
+        for (let n = 0; n * ts <= WINDOW + EPS; n++) {
+          const t = n * ts;
+          const y = yAt(Math.cos(2 * Math.PI * fp * t));
+          stroke(ctx, xAt(t), mid, xAt(t), y, pal.mark, 1);
+          ctx.beginPath();
+          ctx.arc(xAt(t), y, 3.5, 0, 2 * Math.PI);
+          ctx.fillStyle = pal.mark;
+          ctx.fill();
+        }
+
+        stroke(ctx, L, Bot, R, Bot, pal.ink, 1);
+        for (let t = 0; t <= WINDOW + EPS; t += 0.25) {
+          stroke(ctx, xAt(t), Bot, xAt(t), Bot + 4, pal.ink, 1);
+          if (Math.abs(t * 2 - Math.round(t * 2)) < EPS) {
+            label(ctx, pal, num(t, 1), xAt(t), Bot + 18, 13, pal.muted, 'center', false, pal.surface);
+          }
+        }
+        label(ctx, pal, 'ms', R + 7, Bot + 5, 13, pal.muted, 'left', true, pal.surface);
+      }
+
+      function render() {
+        const pal = palette();
+        const s = fs();
+        const a = f1();
+        const st = analyse(s, a);
+
+        fsSlider.style.setProperty('--bp-fill', (((s - 2) / 48) * 100).toFixed(1) + '%');
+        f1Slider.style.setProperty('--bp-fill', ((a / 40) * 100).toFixed(1) + '%');
+
+        const zoneLo = st.z * st.half, zoneHi = (st.z + 1) * st.half;
+        let verdict;
+        if (st.ok) {
+          verdict = 'the band lies inside zone <b>' + st.q + '</b> (' + num(zoneLo, 2) + '–' + num(zoneHi, 2) +
+            ' kHz): <b>no aliasing</b>. The samples hold it at <b>' + num(st.lo, 2) + '–' + num(st.hi, 2) +
+            ' kHz</b>' + (st.reversed ? ', <b>reversed</b>' : '');
+        } else {
+          verdict = '<span class="bp-bad">the band crosses the zone edge at <b class="bp-bad">' +
+            num(zoneHi, 2) + ' kHz</b>: aliasing</span>';
+        }
+        $('bp-state').innerHTML =
+          'Band <b>' + num(a, 1) + '–' + num(st.b, 1) + ' kHz</b>, <i>B</i> = 4 kHz' +
+          '<span class="bp-dot">·</span><i>f</i><sub>s</sub> = <b>' + num(s, 1) + ' kHz</b> = ' + num(s / B, 2) + '<i>B</i>' +
+          '<span class="bp-dot">·</span>' + verdict + '.';
+
+        const lowest = lowestRate(a);
+        $('bp-rates-cap').innerHTML =
+          'Rates <i>f</i><sub>s</sub> that avoid aliasing for this band (shaded); lowest <b>' + num(lowest, 2) +
+          ' kHz</b>. Click to choose <i>f</i><sub>s</sub>.';
+
+        /* A tone a quarter of the way into the band. */
+        const fp = a + 0.25 * B;
+        const r = ((fp % s) + s) % s;
+        const fa = Math.min(r, s - r);
+        $('bp-time-cap').innerHTML =
+          'A <b>' + num(fp, 1) + ' kHz</b> tone from the band and its samples every ' + num(1000 / s, 1) +
+          ' µs; the samples trace a <b>' + num(fa, 2) + ' kHz</b> wave (dashed)';
+
+        drawSpectrum(pal, st);
+        drawRates(pal, st);
+        drawTime(pal, st, fp, fa);
+      }
+
+      let sweepFs = DEFAULTS.fs;
+
+      function setPlaying(next) {
+        playing = next;
+        sweepFs = fs();
+        last = performance.now();
+        playBtn.textContent = playing ? 'Pause' : 'Play';
+      }
+
+      fsSlider.addEventListener('input', render);
+      f1Slider.addEventListener('input', render);
+
+      playBtn.addEventListener('click', () => setPlaying(!playing));
+
+      minBtn.addEventListener('click', () => {
+        setPlaying(false);
+        fsSlider.value = String(Math.round(lowestRate(f1()) * 10) / 10);
+        /* Rounding to the slider step must not push fs below the edge. */
+        if (parseFloat(fsSlider.value) < lowestRate(f1()) - EPS) {
+          fsSlider.value = String(parseFloat(fsSlider.value) + 0.1);
+        }
+        render();
+      });
+
+      resetBtn.addEventListener('click', () => {
+        setPlaying(false);
+        fsSlider.value = String(DEFAULTS.fs);
+        f1Slider.value = String(DEFAULTS.f1);
+        render();
+      });
+
+      /* Click or drag on the rate strip to choose fs. */
+      function pickRate(ev) {
+        const rect = rates.getBoundingClientRect();
+        const L = 16, R = rect.width - 34;
+        const f = ((ev.clientX - rect.left - L) / (R - L)) * FMAX;
+        const v = Math.min(50, Math.max(2, Math.round(f * 10) / 10));
+        fsSlider.value = String(v);
+        setPlaying(false);
+        render();
+      }
+      let dragging = false;
+      rates.addEventListener('pointerdown', (ev) => {
+        dragging = true;
+        rates.setPointerCapture(ev.pointerId);
+        pickRate(ev);
+      });
+      rates.addEventListener('pointermove', (ev) => { if (dragging) pickRate(ev); });
+      rates.addEventListener('pointerup', () => { dragging = false; });
+      rates.addEventListener('pointercancel', () => { dragging = false; });
+
+      /* Play sweeps fs upwards from 2B, so the reader sees the valid
+         windows open and close as the zones slide past the band. */
+      function tick(now) {
+        if (playing && onScreen) {
+          /* Accumulate in a float of our own: the slider snaps to its
+             0.1 kHz step, and a frame's increment is smaller than that. */
+          const dt = Math.min(0.1, (now - last) / 1000);
+          sweepFs += SWEEP * dt;
+          if (sweepFs > 50) sweepFs = 2 * B;
+          fsSlider.value = String(sweepFs);
+          render();
+        }
+        last = now;
+        requestAnimationFrame(tick);
+      }
+
+      if ('ResizeObserver' in window) {
+        const observer = new ResizeObserver(render);
+        observer.observe(spectrum);
+        observer.observe(rates);
+        observer.observe(time);
+      } else {
+        window.addEventListener('resize', render);
+      }
+
+      const dark = window.matchMedia('(prefers-color-scheme: dark)');
+      if (dark.addEventListener) dark.addEventListener('change', render);
+
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);
+
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver((entries) => {
+          onScreen = entries[0].isIntersecting;
+        }).observe(root);
+      }
+
+      setPlaying(false);
+      render();
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</figure>

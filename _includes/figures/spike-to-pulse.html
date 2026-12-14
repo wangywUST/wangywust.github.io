@@ -1,0 +1,928 @@
+<!--
+  Interactive figure — from the spikes of the physical channel h(tau) to the
+  band-limited response h_g(tau) and its samples h(l).
+
+  Five stages on one shared delay axis:
+    1 spikes   h(tau) = sum c_p delta(tau - tau_p): the water alone
+    2 pulse g  one perfect path (gain 1, delay 0) seen through the
+               band-limited source and receive filter
+    3 replace  the same filter acts on every path: each spike becomes
+               c_p g(tau - tau_p)
+    4 sum      the hydrophone hears all copies at once: h_g(tau)
+    5 sample   the sampler reads h_g every Ts: h(l) = h_g(l Ts)
+
+  Included inline with Jekyll's include tag; everything is scoped under
+  .sp-figure, and the script finds its own figure via document.currentScript,
+  so the same fragment also serves spike_to_pulse_interactive.html.
+-->
+<style>
+  .sp-figure {
+    --sp-ink: #111827;
+    --sp-text: #26364a;
+    --sp-muted: #52647a;
+    --sp-rule: #d6dce4;
+    --sp-axis: #9aa5b4;
+    --sp-accent: #2563eb;
+    --sp-mark: #d32f2f;
+    --sp-link: #1e40af;
+    --sp-surface: #ffffff;
+    --sp-water: rgba(37, 99, 235, 0.035);
+    --sp-p1: #2563eb;
+    --sp-p2: #d97706;
+    --sp-p3: #0f9f76;
+
+    margin: 1.8em 0 1.4em;
+    font-size: 18px;
+    line-height: 1.5;
+    color: var(--sp-text);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  .sp-figure *,
+  .sp-figure *::before,
+  .sp-figure *::after {
+    box-sizing: border-box;
+  }
+
+  .sp-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5em 1.6em;
+    padding: 0.55em 0;
+    border-top: 1px solid var(--sp-rule);
+    border-bottom: 1px solid var(--sp-rule);
+  }
+
+  .sp-slider {
+    flex: 1 1 260px;
+    max-width: 520px;
+    display: flex;
+    align-items: center;
+    gap: 0.8em;
+    min-width: 0;
+  }
+
+  .sp-slider label {
+    font-style: italic;
+    white-space: nowrap;
+  }
+
+  .sp-figure input[type='range'] {
+    -webkit-appearance: none;
+    appearance: none;
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 24px;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .sp-figure input[type='range']::-webkit-slider-runnable-track {
+    height: 2px;
+    border-radius: 1px;
+    background: linear-gradient(
+      to right,
+      var(--sp-ink) var(--sp-fill, 50%),
+      var(--sp-rule) var(--sp-fill, 50%)
+    );
+  }
+
+  .sp-figure input[type='range']::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    margin-top: -6px;
+    border: 1.5px solid var(--sp-ink);
+    border-radius: 50%;
+    background: var(--sp-surface);
+    box-shadow: 0 1px 2px rgba(17, 24, 39, 0.18);
+  }
+
+  .sp-figure input[type='range']::-moz-range-track {
+    height: 2px;
+    border-radius: 1px;
+    background: var(--sp-rule);
+  }
+
+  .sp-figure input[type='range']::-moz-range-progress {
+    height: 2px;
+    border-radius: 1px;
+    background: var(--sp-ink);
+  }
+
+  .sp-figure input[type='range']::-moz-range-thumb {
+    width: 11px;
+    height: 11px;
+    border: 1.5px solid var(--sp-ink);
+    border-radius: 50%;
+    background: var(--sp-surface);
+  }
+
+  .sp-figure input[type='range']:focus-visible {
+    outline: 2px solid var(--sp-accent);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  .sp-actions,
+  .sp-stages {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .sp-actions button,
+  .sp-stages button {
+    position: relative;
+    margin: 0;
+    padding: 0.2em 0.6em;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    color: var(--sp-link);
+    font: inherit;
+    cursor: pointer;
+    transition: background-color 120ms ease-out, color 120ms ease-out;
+  }
+
+  .sp-actions button + button::before,
+  .sp-stages button + button::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 24%;
+    bottom: 24%;
+    width: 1px;
+    background: var(--sp-rule);
+  }
+
+  .sp-actions button:hover,
+  .sp-stages button:hover {
+    background-color: rgba(15, 23, 42, 0.02);
+  }
+
+  .sp-actions button:active,
+  .sp-stages button:active {
+    background-color: rgba(15, 23, 42, 0.045);
+  }
+
+  .sp-actions button:focus-visible,
+  .sp-stages button:focus-visible {
+    outline: 2px solid var(--sp-accent);
+    outline-offset: 1px;
+  }
+
+  /* The five stages, as a row of links; the current one is set in ink. */
+  .sp-stages {
+    padding: 0.35em 0;
+    border-bottom: 1px solid var(--sp-rule);
+  }
+
+  .sp-stages button[aria-pressed='true'] {
+    color: var(--sp-ink);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
+  }
+
+  .sp-state,
+  .sp-paths,
+  .sp-note {
+    margin: 0.7em 0 0;
+    color: var(--sp-muted);
+  }
+
+  .sp-note {
+    color: var(--sp-text);
+    min-height: 3em;
+  }
+
+  .sp-figure b {
+    font-weight: 600;
+    color: var(--sp-text);
+  }
+
+  .sp-dot {
+    padding: 0 0.45em;
+  }
+
+  .sp-nw {
+    white-space: nowrap;
+  }
+
+  .sp-key {
+    font-style: italic;
+    font-weight: 600;
+  }
+
+  .sp-key-a { color: var(--sp-p1); }
+  .sp-key-b { color: var(--sp-p2); }
+  .sp-key-c { color: var(--sp-p3); }
+
+  .sp-panel {
+    margin: 1.2em 0 0;
+    min-width: 0;
+  }
+
+  .sp-panel figcaption {
+    margin-bottom: 0.35em;
+    text-align: center;
+    color: var(--sp-muted);
+  }
+
+  .sp-panel canvas {
+    display: block;
+    width: 100%;
+  }
+
+  #sp-scene { height: 190px; }
+  #sp-pulse { height: 150px; }
+  #sp-channel { height: 280px; }
+
+  @media (prefers-color-scheme: dark) {
+    .sp-figure {
+      --sp-ink: #f3f4f6;
+      --sp-text: #dbe5f0;
+      --sp-muted: #afbdcc;
+      --sp-rule: #343a43;
+      --sp-axis: #6b7684;
+      --sp-accent: #60a5fa;
+      --sp-mark: #f87171;
+      --sp-link: #93c5fd;
+      --sp-surface: #181c22;
+      --sp-water: rgba(96, 165, 250, 0.06);
+      --sp-p1: #60a5fa;
+      --sp-p2: #f2a94a;
+      --sp-p3: #4fd1a8;
+    }
+
+    .sp-actions button:hover,
+    .sp-stages button:hover {
+      background-color: rgba(255, 255, 255, 0.04);
+    }
+
+    .sp-actions button:active,
+    .sp-stages button:active {
+      background-color: rgba(255, 255, 255, 0.08);
+    }
+  }
+
+  @media screen and (max-width: 780px) {
+    #sp-scene { height: 170px; }
+    #sp-channel { height: 240px; }
+  }
+</style>
+<figure class="sp-figure">
+  <div class="sp-controls">
+    <div class="sp-slider">
+      <label for="sp-fs"><i>f</i><sub>s</sub></label>
+      <input id="sp-fs" type="range" min="1" max="12" step="0.5" value="4" aria-label="Sampling rate in kilohertz, which sets the receive bandwidth">
+    </div>
+    <div class="sp-actions">
+      <button type="button" id="sp-play">Pause</button>
+      <button type="button" id="sp-step">Next stage</button>
+      <button type="button" id="sp-reset">Reset</button>
+    </div>
+  </div>
+
+  <div class="sp-stages" role="group" aria-label="Stage">
+    <button type="button" data-stage="0" aria-pressed="true">1 · spikes</button>
+    <button type="button" data-stage="1" aria-pressed="false">2 · pulse <i>g</i></button>
+    <button type="button" data-stage="2" aria-pressed="false">3 · replace</button>
+    <button type="button" data-stage="3" aria-pressed="false">4 · sum</button>
+    <button type="button" data-stage="4" aria-pressed="false">5 · sample</button>
+  </div>
+
+  <p class="sp-state">
+    <i>f</i><sub>s</sub> = <b id="sp-fs-v">4.0</b> kHz<span class="sp-dot">·</span><i>T</i><sub>s</sub> = 1/<i>f</i><sub>s</sub> = <b id="sp-ts">0.250</b> ms<span class="sp-dot">·</span>receive filter cutoff <b id="sp-bw">∞</b>
+  </p>
+  <p class="sp-paths">
+    <span class="sp-nw"><span class="sp-key sp-key-a">A</span> direct, <i>c</i> = <b>1.0</b>, <i>τ</i> = 0 ms = <b id="sp-ra">0.00</b><i>T</i><sub>s</sub></span><span class="sp-dot">·</span><wbr><span class="sp-nw"><span class="sp-key sp-key-b">B</span> seabed, <i>c</i> = <b>0.6</b>, <i>τ</i> = 0.55 ms = <b id="sp-rb">2.20</b><i>T</i><sub>s</sub></span><span class="sp-dot">·</span><wbr><span class="sp-nw"><span class="sp-key sp-key-c">C</span> seabed + surface, <i>c</i> = <b>−0.3</b>, <i>τ</i> = 1.30 ms = <b id="sp-rc">5.20</b><i>T</i><sub>s</sub></span>
+  </p>
+  <p class="sp-note" id="sp-note" aria-live="polite"></p>
+
+  <figure class="sp-panel">
+    <figcaption id="sp-scene-cap">the signal chain</figcaption>
+    <canvas id="sp-scene" role="img" aria-label="Water column with a source, three propagation paths A, B and C, a hydrophone near the seabed, followed by a receive low-pass filter and a sampler"></canvas>
+  </figure>
+
+  <figure class="sp-panel">
+    <figcaption id="sp-pulse-cap"></figcaption>
+    <canvas id="sp-pulse" role="img" aria-label="Response of a single perfect path: a spike without the filter, the pulse g of tau with it"></canvas>
+  </figure>
+
+  <figure class="sp-panel">
+    <figcaption id="sp-channel-cap"></figcaption>
+    <canvas id="sp-channel" role="img" aria-label="Channel response on the delay axis: spikes, their pulse copies, the sum h_g of tau, and its samples h of l"></canvas>
+  </figure>
+
+  <script>
+    (() => {
+      const script = document.currentScript;
+      const root = script && script.closest('.sp-figure');
+      if (!root || root.dataset.spReady) return;
+      root.dataset.spReady = 'true';
+
+      const $ = (id) => root.querySelector('#' + id);
+      const slider = $('sp-fs');
+      const playBtn = $('sp-play');
+      const stepBtn = $('sp-step');
+      const resetBtn = $('sp-reset');
+      const stageBtns = Array.from(root.querySelectorAll('.sp-stages button'));
+      const scene = $('sp-scene');
+      const pulse = $('sp-pulse');
+      const channel = $('sp-channel');
+
+      /* The three arrivals of the lecture's demonstration.  Gains are real
+         here so the sum can be seen on one axis: B bounces once off the
+         seabed; C bounces off the seabed and then the sea surface, and the
+         surface inverts the pressure. */
+      const PATHS = [
+        { key: 'A', c: 1.0, tau: 0.0, color: 'p1' },
+        { key: 'B', c: 0.6, tau: 0.55, color: 'p2' },
+        { key: 'C', c: -0.3, tau: 1.3, color: 'p3' }
+      ];
+      const T_MIN = -1.2;     /* delay axis, ms */
+      const T_MAX = 2.8;
+      const HOLD_MS = 3200;   /* time on each stage while playing */
+      const MORPH_MS = 1500;  /* spike -> pulse */
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      const NOTES = [
+        '<b>Step 1 · the water alone.</b> Each path is a spike <i>c<sub>p</sub></i>δ(<i>τ</i> − <i>τ<sub>p</sub></i>): infinitely narrow, at a delay that need not be a multiple of <i>T</i><sub>s</sub>. No receiver ever sees a spike, because the pulse and the receive filter have finite bandwidth.',
+        '<b>Step 2a · the reference.</b> Send the ping through one perfect path (gain 1, delay 0) and the receive filter. The spike δ(<i>τ</i>) comes out as the pulse <i>g</i>(<i>τ</i>), peaked at 0 and about one <i>T</i><sub>s</sub> wide. No channel is involved: <i>g</i> belongs to source and receiver.',
+        '<b>Step 2b · same filter, every path.</b> Path <i>p</i> is the perfect path scaled by <i>c<sub>p</sub></i> and delayed by <i>τ<sub>p</sub></i>, so the filter turns its spike into <i>c<sub>p</sub></i><i>g</i>(<i>τ</i> − <i>τ<sub>p</sub></i>): the same shape, stretched in height by <i>c<sub>p</sub></i>, centred on the spike.',
+        '<b>Step 2c · the hydrophone adds.</b> All copies arrive at one hydrophone, so it records their sum <i>h<sub>g</sub></i>(<i>τ</i>) = Σ<i><sub>p</sub></i> <i>c<sub>p</sub></i><i>g</i>(<i>τ</i> − <i>τ<sub>p</sub></i>). Where the copies overlap, their tails add or cancel.',
+        '<b>Step 3 · the sampler reads.</b> The taps are the samples <i>h</i>(<i>l</i>) = <i>h<sub>g</sub></i>(<i>lT</i><sub>s</sub>). Each dot is a sum of contributions from every path. Lower <i>f</i><sub>s</sub> to widen <i>g</i> and watch the copies merge.'
+      ];
+
+      const PULSE_CAPS = [
+        'one perfect path, no filter: δ(<i>τ</i>)',
+        'one perfect path through source and receive filter: <i>g</i>(<i>τ</i>) = sinc(<i>τ</i>/<i>T</i><sub>s</sub>)'
+      ];
+      const CHANNEL_CAPS = [
+        'the channel: <i>h</i>(<i>τ</i>) = Σ<i><sub>p</sub></i> <i>c<sub>p</sub></i>δ(<i>τ</i> − <i>τ<sub>p</sub></i>)',
+        'the channel: <i>h</i>(<i>τ</i>) = Σ<i><sub>p</sub></i> <i>c<sub>p</sub></i>δ(<i>τ</i> − <i>τ<sub>p</sub></i>)',
+        'each spike replaced by a copy of <i>g</i>: <i>c<sub>p</sub></i><i>g</i>(<i>τ</i> − <i>τ<sub>p</sub></i>)',
+        'their sum: <i>h<sub>g</sub></i>(<i>τ</i>) = Σ<i><sub>p</sub></i> <i>c<sub>p</sub></i><i>g</i>(<i>τ</i> − <i>τ<sub>p</sub></i>)',
+        'its samples: <i>h</i>(<i>l</i>) = <i>h<sub>g</sub></i>(<i>lT</i><sub>s</sub>)'
+      ];
+      const SCENE_CAPS = [
+        'the water: three paths from source to hydrophone',
+        'the reference: one perfect path through the receive filter',
+        'the receive filter acts on every path',
+        'the hydrophone adds the arrivals',
+        'the sampler reads every <i>T</i><sub>s</sub>'
+      ];
+
+      let stage = 0;
+      let playing = !reduce;
+      let last = performance.now();
+      let prevFrame = performance.now();
+      let onScreen = true;
+      let mTop = 0;   /* 0 = spike, 1 = pulse, for the reference path */
+      let mMain = 0;  /* the same, for the three channel paths */
+
+      const fs = () => parseFloat(slider.value);
+      const Ts = () => 1 / fs();
+      const sinc = (u) => (Math.abs(u) < 1e-9 ? 1 : Math.sin(Math.PI * u) / (Math.PI * u));
+      const ease = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
+
+      const num = (value, digits) => {
+        let text = value.toFixed(digits);
+        if (/^-0(\.0+)?$/.test(text)) text = text.slice(1);
+        return text.replace('-', '−');
+      };
+
+      function palette() {
+        const style = getComputedStyle(root);
+        const read = (name) => style.getPropertyValue(name).trim();
+        return {
+          ink: read('--sp-ink'),
+          text: read('--sp-text'),
+          muted: read('--sp-muted'),
+          rule: read('--sp-rule'),
+          axis: read('--sp-axis'),
+          mark: read('--sp-mark'),
+          surface: read('--sp-surface'),
+          water: read('--sp-water'),
+          p1: read('--sp-p1'),
+          p2: read('--sp-p2'),
+          p3: read('--sp-p3'),
+          font: style.fontFamily
+        };
+      }
+
+      function prepare(canvas) {
+        const w = canvas.clientWidth;
+        const h = canvas.clientHeight;
+        if (!w || !h) return null;
+        const dpr = Math.max(1, window.devicePixelRatio || 1);
+        const pw = Math.round(w * dpr);
+        const ph = Math.round(h * dpr);
+        if (canvas.width !== pw || canvas.height !== ph) {
+          canvas.width = pw;
+          canvas.height = ph;
+        }
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+        ctx.globalAlpha = 1;
+        ctx.setLineDash([]);
+        return { ctx, w, h };
+      }
+
+      function stroke(ctx, x1, y1, x2, y2, color, width) {
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.lineWidth = width;
+        ctx.strokeStyle = color;
+        ctx.stroke();
+      }
+
+      function dashed(ctx, x1, y1, x2, y2, color, width) {
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        stroke(ctx, x1, y1, x2, y2, color, width || 1);
+        ctx.restore();
+      }
+
+      function label(ctx, pal, str, x, y, size, color, align, italic, halo) {
+        ctx.font = (italic ? 'italic ' : '') + size + 'px ' + pal.font;
+        ctx.textAlign = align;
+        ctx.textBaseline = 'alphabetic';
+        if (halo) {
+          ctx.lineWidth = 4;
+          ctx.lineJoin = 'round';
+          ctx.strokeStyle = halo;
+          ctx.strokeText(str, x, y);
+        }
+        ctx.fillStyle = color;
+        ctx.fillText(str, x, y);
+      }
+
+      /* "T" with a lowered small "s", centred at x. */
+      function labelTs(ctx, pal, prefix, x, y, color) {
+        ctx.font = 'italic 14px ' + pal.font;
+        const a = ctx.measureText(prefix + 'T').width;
+        ctx.font = 'italic 10px ' + pal.font;
+        const b = ctx.measureText('s').width;
+        const x0 = x - (a + b) / 2;
+        label(ctx, pal, prefix + 'T', x0, y, 14, color, 'left', true, pal.surface);
+        label(ctx, pal, 's', x0 + a, y + 3, 10, color, 'left', true, pal.surface);
+      }
+
+      function arrowHead(ctx, x, y, up, color) {
+        const d = up ? 1 : -1;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x - 4.5, y + d * 8);
+        ctx.lineTo(x + 4.5, y + d * 8);
+        ctx.closePath();
+        ctx.fillStyle = color;
+        ctx.fill();
+      }
+
+      function dot(ctx, x, y, r, color) {
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, 2 * Math.PI);
+        ctx.fillStyle = color;
+        ctx.fill();
+      }
+
+      /* A delay-axis plot: x maps tau (ms), y maps the response value. */
+      function frame(canvas, yMin, yMax, top, bottom) {
+        const p = prepare(canvas);
+        if (!p) return null;
+        const L = 46;
+        const R = 22;
+        const pw = p.w - L - R;
+        const ph = p.h - top - bottom;
+        if (pw <= 0 || ph <= 0) return null;
+        p.L = L;
+        p.R = L + pw;
+        p.T = top;
+        p.B = top + ph;
+        p.pxPerMs = pw / (T_MAX - T_MIN);
+        p.x = (t) => L + (t - T_MIN) * p.pxPerMs;
+        p.y = (v) => top + ((yMax - v) / (yMax - yMin)) * ph;
+        p.tauAt = (px) => T_MIN + (px - L) / p.pxPerMs;
+        return p;
+      }
+
+      function axes(p, pal, ticks) {
+        const { ctx } = p;
+        stroke(ctx, p.L, p.T, p.L, p.B, pal.ink, 1);
+        ticks.forEach((v) => {
+          stroke(ctx, p.L - 5, p.y(v), p.L, p.y(v), pal.ink, 1);
+          label(ctx, pal, num(v, 1), p.L - 9, p.y(v) + 4.5, 13, pal.muted, 'right', false);
+        });
+        stroke(ctx, p.L, p.y(0), p.R, p.y(0), pal.ink, 1);
+        for (let t = -1; t <= T_MAX + 1e-9; t += 0.5) {
+          const x = p.x(t);
+          stroke(ctx, x, p.B, x, p.B + 4, pal.axis, 1);
+          label(ctx, pal, num(t, 1), x, p.B + 18, 13, pal.muted, 'center', false);
+        }
+        label(ctx, pal, 'τ (ms)', p.R, p.B - 6, 14, pal.muted, 'right', true, pal.surface);
+      }
+
+      function curve(p, f, color, width, alpha, extra) {
+        const { ctx } = p;
+        const pts = [];
+        for (let px = p.L; px <= p.R; px += 0.5) pts.push(p.tauAt(px));
+        (extra || []).forEach((t) => {
+          if (t > T_MIN && t < T_MAX) pts.push(t);
+        });
+        pts.sort((a, b) => a - b);
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.beginPath();
+        pts.forEach((t, i) => {
+          const X = p.x(t);
+          const Y = p.y(f(t));
+          if (i) ctx.lineTo(X, Y);
+          else ctx.moveTo(X, Y);
+        });
+        ctx.lineWidth = width;
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = color;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      /* One arrival of height c at delay tau.  m = 0 is a spike (a stem with
+         the Dirac arrowhead); as m grows to 1 it widens into c g(tau - tau_p),
+         whose zeros sit at multiples of m Ts. */
+      function arrival(p, pal, tau, c, m, color, width, alpha) {
+        const { ctx } = p;
+        const w = Ts() * ease(m);
+        if (w * p.pxPerMs < 1.5) {
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          const x = p.x(tau);
+          stroke(ctx, x, p.y(0), x, p.y(c) + (c > 0 ? 8 : -8), color, width);
+          arrowHead(ctx, x, p.y(c), c > 0, color);
+          ctx.restore();
+          return;
+        }
+        curve(p, (t) => c * sinc((t - tau) / w), color, width, alpha, [tau]);
+        /* The arrowhead fades as the spike widens. */
+        const fade = 1 - Math.min(1, ease(m) * 4);
+        if (fade > 0) {
+          ctx.save();
+          ctx.globalAlpha = alpha * fade;
+          arrowHead(ctx, p.x(tau), p.y(c), c > 0, color);
+          ctx.restore();
+        }
+      }
+
+      /* The sum of the copies at their current width, so it always
+         matches the coloured curves drawn beneath it. */
+      function hg(t) {
+        const w = Ts() * Math.max(1e-6, ease(mMain));
+        let s = 0;
+        PATHS.forEach((q) => {
+          s += q.c * sinc((t - q.tau) / w);
+        });
+        return s;
+      }
+
+      /* ---- the reference: one perfect path ---- */
+      function drawPulse(pal) {
+        const p = frame(pulse, -0.35, 1.18, 12, 26);
+        if (!p) return;
+        const { ctx } = p;
+        axes(p, pal, [0, 0.5, 1]);
+        if (mTop > 0) dashed(ctx, p.x(0), p.y(0), p.x(0), p.y(1), pal.axis, 1);
+        arrival(p, pal, 0, 1, mTop, pal.ink, 1.8, 1);
+
+        if (mTop >= 0.999) {
+          const ts = Ts();
+          [-1, 1].forEach((k) => {
+            const x = p.x(k * ts);
+            stroke(ctx, x, p.y(0) - 4, x, p.y(0) + 4, pal.mark, 1.5);
+            labelTs(ctx, pal, k < 0 ? '−' : '', x, p.y(0) + 19, pal.mark);
+          });
+          label(ctx, pal, 'g(τ)', p.x(0) + 10, p.y(1) + 6, 15, pal.ink, 'left', true, pal.surface);
+          label(ctx, pal, 'g(0) = 1,  g(kTs) = 0 for every integer k ≠ 0', p.x(0) + 10 + 0.9 * ts * p.pxPerMs, p.y(0.62), 13, pal.muted, 'left', false, pal.surface);
+        } else {
+          label(ctx, pal, mTop > 0 ? 'filtering…' : 'δ(τ)', p.x(0) + 10, p.y(1) + 6, 15, pal.ink, 'left', true, pal.surface);
+        }
+      }
+
+      /* ---- the channel ---- */
+      function drawChannel(pal) {
+        /* The sum can rise above 1 where copies overlap (low fs), so the
+           vertical range follows it; the top band stays free for the l row. */
+        let lo = -0.62;
+        let hi = 1.18;
+        if (stage >= 3) {
+          for (let i = 0; i <= 600; i++) {
+            const v = hg(T_MIN + (i / 600) * (T_MAX - T_MIN));
+            lo = Math.min(lo, v * 1.1);
+            hi = Math.max(hi, v * 1.1);
+          }
+        }
+        const p = frame(channel, lo, hi, 30, 26);
+        if (!p) return;
+        const { ctx } = p;
+        const ts = Ts();
+        const ticks = [];
+        for (let v = Math.ceil(lo * 2) / 2; v <= hi + 1e-9; v += 0.5) ticks.push(v);
+
+        /* Sample instants behind everything else. */
+        if (stage >= 4) {
+          const l0 = Math.ceil(T_MIN / ts);
+          const l1 = Math.floor(T_MAX / ts);
+          for (let l = l0; l <= l1; l++) stroke(ctx, p.x(l * ts), p.T, p.x(l * ts), p.B, pal.rule, 1);
+        }
+
+        axes(p, pal, ticks);
+
+        /* Everything below stays inside the plot area. */
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(p.L, p.T - 1, p.R - p.L, p.B - p.T + 2);
+        ctx.clip();
+
+        /* Where the spikes were, once they have turned into pulses. */
+        if (stage >= 2) {
+          PATHS.forEach((q) => dashed(ctx, p.x(q.tau), p.y(0), p.x(q.tau), p.y(q.c), pal[q.color], 1));
+        }
+
+        const copyAlpha = stage >= 3 ? 0.55 : 1;
+        PATHS.forEach((q) => {
+          arrival(p, pal, q.tau, q.c, stage >= 2 ? mMain : 0, pal[q.color], stage >= 3 ? 1.3 : 1.8, copyAlpha);
+        });
+
+        if (stage >= 3 && ease(mMain) * ts * p.pxPerMs >= 1.5) {
+          curve(p, hg, pal.ink, 2.2, stage >= 4 ? 0.6 : 1, PATHS.map((q) => q.tau));
+        }
+
+        if (stage >= 4 && mMain >= 1) {
+          const l0 = Math.ceil(T_MIN / ts);
+          const l1 = Math.floor(T_MAX / ts);
+          for (let l = l0; l <= l1; l++) {
+            const x = p.x(l * ts);
+            const v = hg(l * ts);
+            stroke(ctx, x, p.y(0), x, p.y(v), pal.mark, 1.6);
+            dot(ctx, x, p.y(v), 3.6, pal.mark);
+          }
+        }
+        ctx.restore();
+
+        if (stage >= 4 && mMain >= 1) {
+          const l0 = Math.ceil(T_MIN / ts);
+          const l1 = Math.floor(T_MAX / ts);
+          const every = Math.max(1, Math.ceil(22 / (ts * p.pxPerMs)));
+          for (let l = l0; l <= l1; l++) {
+            if (l % every) continue;
+            label(ctx, pal, num(l, 0), p.x(l * ts), 16, 13, pal.mark, 'center', false, pal.surface);
+          }
+          label(ctx, pal, 'l', p.L + 4, 16, 14, pal.mark, 'left', true, pal.surface);
+        }
+
+        /* Path names last, beside each peak. */
+        PATHS.forEach((q) => {
+          const y = p.y(q.c) + (q.c > 0 ? 6 : 4);
+          label(ctx, pal, q.key, p.x(q.tau) + 9, y, 16, pal[q.color], 'left', true, pal.surface);
+        });
+        if (stage >= 3) {
+          const tLab = 2.05;
+          label(ctx, pal, 'hg(τ)', p.x(tLab), p.y(0.32), 15, pal.ink, 'left', true, pal.surface);
+        }
+      }
+
+      /* ---- the scene: water, hydrophone, filter, sampler ---- */
+      function drawScene(pal) {
+        const s = prepare(scene);
+        if (!s) return;
+        const { ctx, w, h } = s;
+        const narrow = w < 620;
+        const xw = Math.round(w * (narrow ? 0.5 : 0.56));
+        const yT = 30;
+        const yB = h - 34;
+        const S = { x: 34, y: yT + 0.42 * (yB - yT) };
+        const H = { x: xw - 26, y: yB - 0.26 * (yB - yT) };
+        const on = (k) => (k ? pal.ink : pal.axis);
+
+        /* Water, surface, seabed. */
+        ctx.fillStyle = pal.water;
+        ctx.fillRect(8, yT, xw - 8, yB - yT);
+        stroke(ctx, 8, yT, xw, yT, pal.axis, 1.2);
+        stroke(ctx, 8, yB, xw, yB, pal.axis, 1.2);
+        for (let x = 12; x < xw; x += 9) stroke(ctx, x, yB + 1, x - 6, yB + 8, pal.axis, 1);
+        label(ctx, pal, 'sea surface', 10, yT - 8, 13, pal.muted, 'left', false);
+        label(ctx, pal, 'seabed', 10, yB + 24, 13, pal.muted, 'left', false);
+
+        /* Paths by the image method: B off the seabed; C off the seabed,
+           then the surface. */
+        const hitY = (a, b, y) => ({ x: a.x + ((y - a.y) / (b.y - a.y)) * (b.x - a.x), y });
+        const imgB = { x: H.x, y: 2 * yB - H.y };
+        const pB = hitY(S, imgB, yB);
+        const img1 = { x: H.x, y: 2 * yT - H.y };
+        const img2 = { x: H.x, y: 2 * yB - img1.y };
+        const pC1 = hitY(S, img2, yB);
+        const pC2 = hitY(pC1, img1, yT);
+        const routes = {
+          A: [S, H],
+          B: [S, pB, H],
+          C: [S, pC1, pC2, H]
+        };
+
+        const pathAlpha = stage === 1 ? 0.22 : 1;
+        PATHS.forEach((q) => {
+          const r = routes[q.key];
+          ctx.save();
+          ctx.globalAlpha = pathAlpha;
+          ctx.beginPath();
+          r.forEach((pt, i) => (i ? ctx.lineTo(pt.x, pt.y) : ctx.moveTo(pt.x, pt.y)));
+          ctx.lineWidth = stage === 0 ? 2 : 1.6;
+          ctx.strokeStyle = pal[q.color];
+          ctx.lineJoin = 'round';
+          ctx.stroke();
+          ctx.restore();
+        });
+        if (stage !== 1) {
+          const lab = (q, pt, dx, dy) => label(ctx, pal, q, pt.x + dx, pt.y + dy, 15, pal[PATHS.find((z) => z.key === q).color], 'center', true, pal.surface);
+          lab('A', { x: (S.x + H.x) / 2, y: (S.y + H.y) / 2 }, 0, -7);
+          lab('B', pB, 0, -8);
+          lab('C', pC2, 0, 17);
+        } else {
+          dashed(ctx, S.x, S.y, H.x, H.y, pal.ink, 1.6);
+          label(ctx, pal, 'one perfect path: gain 1, delay 0', (S.x + H.x) / 2, (S.y + H.y) / 2 - 10, 13, pal.ink, 'center', false, pal.surface);
+        }
+
+        /* Source and hydrophone. */
+        dot(ctx, S.x, S.y, 6, on(stage <= 1));
+        label(ctx, pal, 'source', S.x, S.y + 22, 13, pal.muted, 'center', false, pal.surface);
+        ctx.beginPath();
+        ctx.arc(H.x, H.y, 7, 0, 2 * Math.PI);
+        ctx.fillStyle = pal.surface;
+        ctx.fill();
+        ctx.lineWidth = stage === 3 ? 2.2 : 1.5;
+        ctx.strokeStyle = on(stage === 3 || stage === 0);
+        ctx.stroke();
+        label(ctx, pal, 'hydrophone', H.x, H.y + 24, 13, pal.muted, 'center', false, pal.surface);
+        if (stage === 3) label(ctx, pal, 'Σ', H.x, H.y - 12, 16, pal.ink, 'center', false, pal.surface);
+
+        /* Electronics: cable, filter, sampler, output. */
+        const yc = H.y;
+        const fx = xw + (narrow ? 14 : 30);
+        const fwid = Math.max(84, Math.min(150, w * 0.16));
+        const sx = fx + fwid + (narrow ? 26 : 44);
+        const filterOn = stage === 1 || stage === 2;
+        const samplerOn = stage === 4;
+        stroke(ctx, H.x + 7, yc, fx, yc, pal.axis, 1.2);
+        ctx.lineWidth = filterOn ? 2 : 1.2;
+        ctx.strokeStyle = on(filterOn);
+        ctx.strokeRect(fx, yc - 24, fwid, 48);
+        /* A small low-pass magnitude sketch inside the box. */
+        const bx = fx + 10;
+        const bw = fwid - 20;
+        stroke(ctx, bx, yc + 12, bx + bw, yc + 12, pal.axis, 1);
+        ctx.beginPath();
+        ctx.moveTo(bx, yc + 12);
+        ctx.lineTo(bx + bw * 0.3, yc + 12);
+        ctx.lineTo(bx + bw * 0.3, yc - 10);
+        ctx.lineTo(bx + bw * 0.7, yc - 10);
+        ctx.lineTo(bx + bw * 0.7, yc + 12);
+        ctx.lineTo(bx + bw, yc + 12);
+        ctx.lineWidth = 1.4;
+        ctx.strokeStyle = on(filterOn);
+        ctx.stroke();
+        label(ctx, pal, 'receive filter', fx + fwid / 2, yc - 32, 13, filterOn ? pal.ink : pal.muted, 'center', false);
+        label(ctx, pal, 'cutoff fs/2', fx + fwid / 2, yc + 42, 13, filterOn ? pal.ink : pal.muted, 'center', false);
+
+        /* Sampler: a switch that closes every Ts. */
+        stroke(ctx, fx + fwid, yc, sx - 10, yc, pal.axis, 1.2);
+        dot(ctx, sx - 10, yc, 2.5, on(samplerOn));
+        dot(ctx, sx + 14, yc, 2.5, on(samplerOn));
+        stroke(ctx, sx - 10, yc, sx + 12, yc - 11, on(samplerOn), samplerOn ? 2 : 1.4);
+        label(ctx, pal, 'sampler', sx + 2, yc - 32, 13, samplerOn ? pal.ink : pal.muted, 'center', false);
+        label(ctx, pal, 'every Ts', sx + 2, yc + 42, 13, samplerOn ? pal.ink : pal.muted, 'center', false);
+        const ox = Math.min(w - 40, sx + (narrow ? 34 : 56));
+        stroke(ctx, sx + 14, yc, ox, yc, pal.axis, 1.2);
+        ctx.beginPath();
+        ctx.moveTo(ox, yc);
+        ctx.lineTo(ox - 7, yc - 4);
+        ctx.lineTo(ox - 7, yc + 4);
+        ctx.closePath();
+        ctx.fillStyle = pal.axis;
+        ctx.fill();
+        label(ctx, pal, 'h(l)', ox + 4, yc + 5, 15, samplerOn ? pal.mark : pal.muted, 'left', true);
+      }
+
+      function bandwidthText() {
+        const m = stage >= 2 ? mMain : mTop;
+        if (stage === 0 || m <= 0) return '∞ (no filter)';
+        const e = ease(m);
+        return num(fs() / 2 / e, e < 0.999 ? 0 : 2) + ' kHz';
+      }
+
+      function render() {
+        const pal = palette();
+        const ts = Ts();
+        slider.style.setProperty('--sp-fill', (((fs() - 1) / 11) * 100).toFixed(1) + '%');
+        $('sp-fs-v').textContent = num(fs(), 1);
+        $('sp-ts').textContent = num(ts, 3);
+        $('sp-bw').textContent = bandwidthText();
+        $('sp-ra').textContent = num(PATHS[0].tau / ts, 2);
+        $('sp-rb').textContent = num(PATHS[1].tau / ts, 2);
+        $('sp-rc').textContent = num(PATHS[2].tau / ts, 2);
+        $('sp-note').innerHTML = NOTES[stage];
+        $('sp-scene-cap').innerHTML = SCENE_CAPS[stage];
+        $('sp-pulse-cap').innerHTML = PULSE_CAPS[stage >= 1 ? 1 : 0];
+        $('sp-channel-cap').innerHTML = CHANNEL_CAPS[stage];
+        stageBtns.forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.stage) === stage)));
+
+        drawScene(pal);
+        drawPulse(pal);
+        drawChannel(pal);
+      }
+
+      /* Going forward animates the spikes into pulses; going back snaps. */
+      function setStage(next) {
+        stage = next;
+        if (stage < 1) mTop = 0;
+        if (stage < 2) mMain = 0;
+        if (reduce) {
+          mTop = stage >= 1 ? 1 : 0;
+          mMain = stage >= 2 ? 1 : 0;
+        }
+        last = performance.now();
+        render();
+      }
+
+      function setPlaying(next) {
+        playing = next;
+        last = performance.now();
+        playBtn.textContent = playing ? 'Pause' : 'Play';
+      }
+
+      slider.addEventListener('input', render);
+      playBtn.addEventListener('click', () => setPlaying(!playing));
+      stepBtn.addEventListener('click', () => setStage((stage + 1) % 5));
+      resetBtn.addEventListener('click', () => {
+        slider.value = '4';
+        setPlaying(false);
+        setStage(0);
+      });
+      stageBtns.forEach((b) => b.addEventListener('click', () => {
+        setPlaying(false);
+        setStage(Number(b.dataset.stage));
+      }));
+
+      function tick(now) {
+        const dt = Math.min(100, now - prevFrame);
+        prevFrame = now;
+        let dirty = false;
+        const tTop = stage >= 1 ? 1 : 0;
+        const tMain = stage >= 2 ? 1 : 0;
+        if (mTop < tTop) {
+          mTop = Math.min(tTop, mTop + dt / MORPH_MS);
+          dirty = true;
+        }
+        if (mMain < tMain) {
+          mMain = Math.min(tMain, mMain + dt / MORPH_MS);
+          dirty = true;
+        }
+        if (dirty) {
+          last = now;
+          render();
+        } else if (playing && onScreen && now - last >= HOLD_MS) {
+          setStage((stage + 1) % 5);
+        }
+        requestAnimationFrame(tick);
+      }
+
+      if ('ResizeObserver' in window) {
+        const observer = new ResizeObserver(render);
+        observer.observe(scene);
+        observer.observe(pulse);
+        observer.observe(channel);
+      } else {
+        window.addEventListener('resize', render);
+      }
+
+      const dark = window.matchMedia('(prefers-color-scheme: dark)');
+      if (dark.addEventListener) dark.addEventListener('change', render);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);
+
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver((entries) => {
+          onScreen = entries[0].isIntersecting;
+        }).observe(root);
+      }
+
+      setPlaying(playing);
+      setStage(0);
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</figure>

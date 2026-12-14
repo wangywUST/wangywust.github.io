@@ -2671,13 +2671,13 @@
           countEl.blur();
         }
 
-        const prevButton = makeButton('pager-prev', 'Previous card', ['M6 15l6-6 6 6']);
+        const prevButton = makeButton('pager-prev', 'Previous card (PageUp)', ['M6 15l6-6 6 6']);
         const topButton = makeButton('pager-top', 'Top of current card', [
           'M5 4h14',            /* the card's head, drawn as a top rule   */
           'M12 20V9',           /* shaft                                  */
           'M6.5 14.5 12 9l5.5 5.5', /* arrowhead rising toward it         */
         ]);
-        const nextButton = makeButton('pager-next', 'Next card', ['M6 9l6 6 6-6']);
+        const nextButton = makeButton('pager-next', 'Next card (PageDown)', ['M6 9l6 6 6-6']);
 
         pager.appendChild(countEl);
         pager.appendChild(prevButton);
@@ -2818,6 +2818,28 @@
 
         topButton.addEventListener('click', () => {
           travelTo(baseIndex(visibleSlides()));
+        });
+
+        /* --- keyboard: PageUp / PageDown mirror the two card buttons -----
+           The keys only take over while the pager is alive and the move
+           is actually available; on the first/last card (or a page with
+           no pager) they keep their native page-scroll meaning, and
+           modifier combos (Ctrl/Alt/Meta …) stay with the browser.
+           Typing in the jump field keeps the keys too. */
+        window.addEventListener('keydown', (e) => {
+          if (e.ctrlKey || e.altKey || e.metaKey) return;
+          if (e.key !== 'PageUp' && e.key !== 'PageDown') return;
+          const target = e.target;
+          if (
+            target instanceof HTMLElement &&
+            (target.isContentEditable ||
+              ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))
+          )
+            return;
+          const button = e.key === 'PageUp' ? prevButton : nextButton;
+          if (!shown || button.disabled) return;
+          e.preventDefault();
+          button.click();
         });
 
         /* --- keep the control truthful while the page moves --------------- */

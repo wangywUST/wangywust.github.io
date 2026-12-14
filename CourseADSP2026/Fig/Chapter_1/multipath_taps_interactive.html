@@ -54,7 +54,7 @@
 -->
 <main>
   <h1>Multipath channel taps: from physical echoes to discrete delay bins</h1>
-  <p>Physical paths arrive at continuous delays <i>τ</i><sub>p</sub>. The receiver band-limits the signal, which spreads each arrival into a pulse about one sample period <i>T</i><sub>s</sub> wide, and then samples it; the samples at <i>τ</i> = <i>lT</i><sub>s</sub> are the channel taps <i>h</i>(<i>l</i>). Switch the model to compare this with the usual approximation, which credits each path wholly to its nearest sample, <i>l</i> = round(<i>τ</i><sub>p</sub>/<i>T</i><sub>s</sub>). Change the sampling rate to see the delay resolution change, and move two paths within one sample period to see their complex gains combine.</p>
+  <p>Physical paths arrive at continuous delays <i>τ</i><sub>p</sub>. The receiver band-limits the signal, which spreads each arrival into a pulse about one sample period <i>T</i><sub>s</sub> wide, and then samples it; the samples at <i>τ</i> = <i>lT</i><sub>s</sub> are the channel taps <i>h</i>(<i>l</i>). Switch the model to compare this with the usual approximation, which credits each path wholly to its nearest sample, <i>l</i> = round(<i>τ</i><sub>p</sub>/<i>T</i><sub>s</sub>). Change the sampling rate to see the delay resolution change, and move two paths within one sample period to see their gains add: with equal signs they reinforce, with opposite signs (one path inverted by an extra surface reflection) they cancel.</p>
 
   {% include figures/multipath-taps.html %}
 

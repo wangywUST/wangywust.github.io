@@ -1,0 +1,64 @@
+---
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A sonar ping in a multipath channel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  body {
+    margin: 0;
+    padding: 36px 20px 56px;
+    background: #ffffff;
+    color: #000000;
+    font-family: 'Crimson Pro', Georgia, 'Times New Roman', Times, serif;
+    font-size: 22px;
+    line-height: 1.7;
+  }
+
+  main {
+    max-width: 1040px;
+    margin: 0 auto;
+  }
+
+  h1 {
+    margin: 0 0 0.5em;
+    font-size: 1.8rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  p {
+    margin: 0 0 1.2em;
+    text-align: justify;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    body {
+      background: #111418;
+      color: #e5e7eb;
+    }
+  }
+</style>
+</head>
+<body>
+<!--
+  Standalone copy of the figure that lecture 1 embeds inline.  The figure
+  itself lives in _includes/figures/multipath-echoes.html; this page only
+  gives it the page's typeface and a short introduction, so the two
+  can never drift apart.
+-->
+<main>
+  <h1>A sonar ping in a multipath channel</h1>
+  <p>Sound rarely reaches a hydrophone along a single path. Besides the direct path there are reflections from the sea surface and the seabed; the surface reflection inverts the pressure, and every reflection returns attenuated and late. The figure places the ping in the water column: each path's length sets its delay, &tau; = <i>L</i>&thinsp;/&thinsp;<i>c</i>, with <i>c</i> &asymp; 1500 m/s. Move the seabed depth <i>d</i> and the sampling rate <i>f</i><sub>s</sub>, and press Play to watch the arrivals reach the hydrophone in the order the physics dictates.</p>
+
+  {% include figures/multipath-echoes.html %}
+
+  <p>The hydrophone sums the delayed copies and samples the result every <i>T</i><sub>s</sub> — the discrete-time model <i>y</i>(<i>n</i>) = &Sigma;<sub>l</sub> <i>h</i>(<i>l</i>)<i>x</i>(<i>n</i> &minus; <i>l</i>) + <i>w</i>(<i>n</i>) is exactly this sum, written in samples.</p>
+</main>
+</body>
+</html>

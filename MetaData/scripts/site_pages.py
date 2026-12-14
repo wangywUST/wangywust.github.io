@@ -2,17 +2,51 @@
 
 from __future__ import annotations
 
+import re
+
 from common import ROOT, load, value
 
 
 REPOSITORY = ROOT.parent
+CONFIG = REPOSITORY / "_config.yml"
 START = "<!-- METADATA:{name}:START -->"
 END = "<!-- METADATA:{name}:END -->"
 
 
+def _site_origins() -> tuple[str, ...]:
+    """Site base URLs declared in _config.yml (url / canonical keys)."""
+    text = CONFIG.read_text(encoding="utf-8")
+    origins: list[str] = []
+    for match in re.finditer(r"^(?:url|canonical):\s*(\S+)", text, re.MULTILINE):
+        origin = match.group(1).strip("\"'").rstrip("/")
+        if origin not in origins:
+            origins.append(origin)
+    return tuple(origins)
+
+
+SITE_ORIGINS = _site_origins()
+
+
+def site_relative(url: str | None) -> str | None:
+    """Rewrite absolute links to this site as site-relative paths.
+
+    The metadata JSON keeps absolute URLs so resume PDFs and the Word form
+    stay clickable; Jekyll pages need relative ones so local preview and the
+    live site behave the same. External links pass through unchanged.
+    """
+    if not url:
+        return url
+    for origin in SITE_ORIGINS:
+        if url == origin:
+            return "/"
+        if url.startswith(origin + "/"):
+            return url[len(origin):]
+    return url
+
+
 def md_item(item: dict, language: str) -> str:
     primary = value(item, "primary", language)
-    url = item.get("url")
+    url = site_relative(item.get("url"))
     label = f"[{primary}]({url})" if url else primary
     secondary = value(item, "secondary", language)
     date = value(item, "date", language)

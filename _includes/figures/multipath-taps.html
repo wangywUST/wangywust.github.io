@@ -159,7 +159,7 @@
     outline-offset: 1px;
   }
 
-  /* The three paths, as one ruled block: name, delay, gain, phase. */
+  /* The three paths, as one ruled block: name, delay, signed gain. */
   .mt-paths {
     margin-top: 0.9em;
     border-top: 1px solid var(--mt-rule);
@@ -167,7 +167,7 @@
 
   .mt-path {
     display: grid;
-    grid-template-columns: 9.5em repeat(3, minmax(0, 1fr));
+    grid-template-columns: 12em repeat(2, minmax(0, 1fr));
     gap: 0.4em 1.4em;
     align-items: center;
     padding: 0.5em 0;
@@ -300,7 +300,7 @@
   }
 
   #mt-bins {
-    height: 324px;
+    height: 430px;
   }
 
   #mt-delayline {
@@ -377,21 +377,18 @@
   <div class="mt-paths">
     <div class="mt-path mt-row-a">
       <span class="mt-name"><i>A</i> · direct</span>
-      <label class="mt-field">τ <input id="mt-delayA" type="range" min="0" max="2" step="0.05" value="0" aria-label="Path A delay, in microseconds"><b id="mt-delayA-v">0.00 μs</b></label>
-      <label class="mt-field">|a| <input id="mt-gainA" type="range" min="0" max="1" step="0.05" value="1" aria-label="Path A magnitude"><b id="mt-gainA-v">1.00</b></label>
-      <label class="mt-field">∠φ <input id="mt-phaseA" type="range" min="-180" max="180" step="15" value="0" aria-label="Path A phase, in degrees"><b id="mt-phaseA-v">0°</b></label>
+      <label class="mt-field">τ <input id="mt-delayA" type="range" min="0" max="2" step="0.05" value="0" aria-label="Path A delay, in milliseconds"><b id="mt-delayA-v">0.00 ms</b></label>
+      <label class="mt-field"><i>c</i> <input id="mt-gainA" type="range" min="-1" max="1" step="0.05" value="1" aria-label="Path A gain, signed"><b id="mt-gainA-v">1.00</b></label>
     </div>
     <div class="mt-path mt-row-b">
       <span class="mt-name"><i>B</i> · first reflection</span>
-      <label class="mt-field">τ <input id="mt-delayB" type="range" min="0" max="2" step="0.05" value="0.55" aria-label="Path B delay, in microseconds"><b id="mt-delayB-v">0.55 μs</b></label>
-      <label class="mt-field">|a| <input id="mt-gainB" type="range" min="0" max="1" step="0.05" value="0.6" aria-label="Path B magnitude"><b id="mt-gainB-v">0.60</b></label>
-      <label class="mt-field">∠φ <input id="mt-phaseB" type="range" min="-180" max="180" step="15" value="45" aria-label="Path B phase, in degrees"><b id="mt-phaseB-v">45°</b></label>
+      <label class="mt-field">τ <input id="mt-delayB" type="range" min="0" max="2" step="0.05" value="0.55" aria-label="Path B delay, in milliseconds"><b id="mt-delayB-v">0.55 ms</b></label>
+      <label class="mt-field"><i>c</i> <input id="mt-gainB" type="range" min="-1" max="1" step="0.05" value="0.6" aria-label="Path B gain, signed"><b id="mt-gainB-v">0.60</b></label>
     </div>
     <div class="mt-path mt-row-c">
       <span class="mt-name"><i>C</i> · second reflection</span>
-      <label class="mt-field">τ <input id="mt-delayC" type="range" min="0" max="2" step="0.05" value="1.3" aria-label="Path C delay, in microseconds"><b id="mt-delayC-v">1.30 μs</b></label>
-      <label class="mt-field">|a| <input id="mt-gainC" type="range" min="0" max="1" step="0.05" value="0.3" aria-label="Path C magnitude"><b id="mt-gainC-v">0.30</b></label>
-      <label class="mt-field">∠φ <input id="mt-phaseC" type="range" min="-180" max="180" step="15" value="-60" aria-label="Path C phase, in degrees"><b id="mt-phaseC-v">−60°</b></label>
+      <label class="mt-field">τ <input id="mt-delayC" type="range" min="0" max="2" step="0.05" value="1.3" aria-label="Path C delay, in milliseconds"><b id="mt-delayC-v">1.30 ms</b></label>
+      <label class="mt-field"><i>c</i> <input id="mt-gainC" type="range" min="-1" max="1" step="0.05" value="-0.3" aria-label="Path C gain, signed"><b id="mt-gainC-v">−0.30</b></label>
     </div>
   </div>
 
@@ -412,7 +409,7 @@
 
   <table class="mt-table">
     <thead>
-      <tr><th>tap l</th><th>contributing paths</th><th>h(l)</th><th>|h(l)|</th><th>∠h(l)</th></tr>
+      <tr><th>tap l</th><th>contributing paths</th><th>h(l)</th></tr>
     </thead>
     <tbody id="mt-tbody"></tbody>
   </table>
@@ -435,11 +432,11 @@
       const delayLine = $('mt-delayline');
       const tbody = $('mt-tbody');
 
-      const MAX_US = 2;   /* the delay axis, in microseconds */
+      const MAX_US = 2;   /* the delay axis, in milliseconds */
       const PATHS = [
-        { key: 'A', delay: 'mt-delayA', gain: 'mt-gainA', phase: 'mt-phaseA', color: '--mt-p1' },
-        { key: 'B', delay: 'mt-delayB', gain: 'mt-gainB', phase: 'mt-phaseB', color: '--mt-p2' },
-        { key: 'C', delay: 'mt-delayC', gain: 'mt-gainC', phase: 'mt-phaseC', color: '--mt-p3' }
+        { key: 'A', delay: 'mt-delayA', gain: 'mt-gainA', color: '--mt-p1' },
+        { key: 'B', delay: 'mt-delayB', gain: 'mt-gainB', color: '--mt-p2' },
+        { key: 'C', delay: 'mt-delayC', gain: 'mt-gainC', color: '--mt-p3' }
       ];
 
       /* −0.000 reads as 0.000, and a hyphen as a minus sign. */
@@ -512,36 +509,19 @@
         ctx.fillText(str, x, y);
       }
 
-      const complexFromPolar = (mag, deg) => ({
-        re: mag * Math.cos((deg * Math.PI) / 180),
-        im: mag * Math.sin((deg * Math.PI) / 180)
-      });
-      const magnitude = (z) => Math.hypot(z.re, z.im);
-      const phaseDeg = (z) => (Math.atan2(z.im, z.re) * 180) / Math.PI;
-
-      function complexText(z) {
-        const re = Math.abs(z.re) < 0.005 ? 0 : z.re;
-        const im = Math.abs(z.im) < 0.005 ? 0 : z.im;
-        if (im === 0) return num(re, 2);
-        if (re === 0) return num(im, 2) + 'j';
-        return num(re, 2) + ' ' + (im >= 0 ? '+' : '−') + ' ' + num(Math.abs(im), 2) + 'j';
-      }
-
       function getState() {
         const fsMHz = parseFloat(fsSlider.value);
         const tsUs = 1 / fsMHz;
         const paths = PATHS.map((meta) => {
           const delayUs = parseFloat($('' + meta.delay).value);
-          const gain = parseFloat($('' + meta.gain).value);
-          const phase = parseFloat($('' + meta.phase).value);
+          const c = parseFloat($('' + meta.gain).value);
           return {
             ...meta,
             delayUs,
-            gain,
-            phase,
+            c,
+            on: Math.abs(c) > 1e-9,
             exactIndex: delayUs / tsUs,
-            tapIndex: Math.round(delayUs / tsUs),
-            coefficient: complexFromPolar(gain, phase)
+            tapIndex: Math.round(delayUs / tsUs)
           };
         });
         return { fsMHz, tsUs, paths };
@@ -554,50 +534,46 @@
       /* The two models of how continuous delays become taps.
          'sampled': what a receiver actually does.  Band-limiting turns each
            arrival into a pulse g(τ − τp) = sinc((τ − τp)/Ts); sampling at
-           τ = l·Ts gives h(l) = Σp cp · sinc(l − τp/Ts).
+           τ = l·Ts gives h(l) = Σp cp · sinc(l − τp/Ts).  The gains cp are
+           real and signed: a surface reflection inverts the pressure.
          'bin': the textbook approximation.  Each arrival is credited wholly
            to its nearest sample, l = round(τp/Ts). */
       function buildTaps(state) {
         const taps = new Map();
-        const active = state.paths.filter((q) => q.gain > 0);
+        const active = state.paths.filter((q) => q.on);
         if (model === 'bin') {
           active.forEach((path) => {
-            if (!taps.has(path.tapIndex)) taps.set(path.tapIndex, { coefficient: { re: 0, im: 0 }, paths: [] });
+            if (!taps.has(path.tapIndex)) taps.set(path.tapIndex, { value: 0, paths: [] });
             const entry = taps.get(path.tapIndex);
-            entry.coefficient.re += path.coefficient.re;
-            entry.coefficient.im += path.coefficient.im;
+            entry.value += path.c;
             entry.paths.push(path);
           });
           return taps;
         }
         const last = Math.round(MAX_US / state.tsUs);
         for (let l = 0; l <= last; l++) {
-          const entry = { coefficient: { re: 0, im: 0 }, paths: [], weights: [] };
+          const entry = { value: 0, paths: [], weights: [] };
           active.forEach((path) => {
             const g = sinc(l - path.exactIndex);
-            entry.coefficient.re += path.coefficient.re * g;
-            entry.coefficient.im += path.coefficient.im * g;
-            if (Math.abs(path.gain * g) >= SIGNIFICANT) {
+            entry.value += path.c * g;
+            if (Math.abs(path.c * g) >= SIGNIFICANT) {
               entry.paths.push(path);
               entry.weights.push(g);
             }
           });
-          if (magnitude(entry.coefficient) >= SIGNIFICANT) taps.set(l, entry);
+          if (Math.abs(entry.value) >= SIGNIFICANT) taps.set(l, entry);
         }
         return taps;
       }
 
-      /* The band-limited continuous response |Σp cp · sinc((τ − τp)/Ts)|. */
+      /* The band-limited continuous response Σp cp · sinc((τ − τp)/Ts). */
       function bandlimited(state, tauUs) {
-        let re = 0;
-        let im = 0;
+        let v = 0;
         state.paths.forEach((path) => {
-          if (path.gain <= 0) return;
-          const g = sinc((tauUs - path.delayUs) / state.tsUs);
-          re += path.coefficient.re * g;
-          im += path.coefficient.im * g;
+          if (!path.on) return;
+          v += path.c * sinc((tauUs - path.delayUs) / state.tsUs);
         });
-        return Math.hypot(re, im);
+        return v;
       }
 
       /* A tap fed by one path keeps that path's colour; a mixture is ink. */
@@ -651,7 +627,7 @@
         const p = prepare(binsCanvas);
         if (!p) return;
         const { ctx, w, h } = p;
-        const L = 52;
+        const L = 58;
         const R = 16;
         const pw = w - L - R;
         if (pw <= 0) return;
@@ -664,18 +640,25 @@
         const x = (us) => L + (us / spanUs) * pw;
         const toUs = (px) => ((px - L) / pw) * spanUs;
 
-        const topY = 34;            /* tallest arrival */
-        const topBase = 112;        /* the τ axis */
-        const botTop = 176;         /* tallest tap */
-        const botBase = h - 46;     /* the l axis */
+        /* Two signed strips on one delay axis.  Upper: arrivals c·δ(τ − τp),
+           zero line at topBase.  Lower: taps h(l), zero line at botBase.
+           Tick labels sit below each strip, clear of downward stems. */
+        const topY = 34;            /* tallest positive arrival */
+        const topBase = 92;         /* upper zero line */
+        const topNeg = 150;         /* deepest negative arrival */
+        const tauLab = topNeg + 20; /* τ tick labels */
+        const botTop = 222;         /* tallest positive tap */
+        const botBase = 296;        /* lower zero line */
+        const botNeg = h - 64;      /* deepest negative tap */
+        const lLab = botNeg + 21;   /* l tick labels */
 
         /* The band-limited curve, one value per pixel (sampled model only). */
         const curve = [];
         if (sampled) {
           for (let px = L; px <= L + pw; px += 1) curve.push(bandlimited(state, toUs(px)));
         }
-        const maxGain = Math.max(1, ...state.paths.map((q) => q.gain));
-        const maxMag = Math.max(1, ...curve, ...indices.map((l) => magnitude(taps.get(l).coefficient)));
+        const maxGain = Math.max(1, ...state.paths.map((q) => Math.abs(q.c)));
+        const maxMag = Math.max(1, ...curve.map(Math.abs), ...indices.map((l) => Math.abs(taps.get(l).value)));
         const yTop = (v) => topBase - (v / maxGain) * (topBase - topY);
         const yBot = (v) => botBase - (v / maxMag) * (botBase - botTop);
         const binLeft = (l) => x(Math.max(0, (l - 0.5) * tsUs));
@@ -689,23 +672,23 @@
             ctx.save();
             ctx.globalAlpha = 0.1;
             ctx.fillStyle = tapColor(pal, taps.get(l));
-            ctx.fillRect(binLeft(l), topY - 8, binRight(l) - binLeft(l), botBase - topY + 8);
+            ctx.fillRect(binLeft(l), topY - 8, binRight(l) - binLeft(l), botNeg - topY + 8);
             ctx.restore();
           });
           for (let l = 0; l <= lastBin; l++) {
             const e = x((l + 0.5) * tsUs);
-            if (e < L + pw - 1) stroke(ctx, e, topY - 8, e, botBase, pal.rule, 1);
+            if (e < L + pw - 1) stroke(ctx, e, topY - 8, e, botNeg, pal.rule, 1);
           }
         } else {
           /* The sampling instants τ = l·Ts, as hairlines through both halves. */
           for (let l = 0; l <= lastBin; l++) {
-            stroke(ctx, x(l * tsUs), topY - 8, x(l * tsUs), botBase, pal.rule, 1);
+            stroke(ctx, x(l * tsUs), topY - 8, x(l * tsUs), botNeg, pal.rule, 1);
           }
         }
 
         /* A width marker, |← Ts →|, over the first interval that is clear
            of every arrival and its label. */
-        const occupied = state.paths.map((q) => [x(q.delayUs) - 10, x(q.delayUs) + 80]);
+        const occupied = state.paths.map((q) => [x(q.delayUs) - 10, x(q.delayUs) + 92]);
         const span = (l) => sampled ? [x(l * tsUs) + 2, x((l + 1) * tsUs) - 2] : [binLeft(l) + 2, binRight(l) - 2];
         let free = -1;
         for (let l = 0; l < lastBin && free < 0; l++) {
@@ -718,29 +701,29 @@
           stroke(ctx, ma, my, mb, my, pal.muted, 1);
           stroke(ctx, ma, my - 4, ma, my + 4, pal.muted, 1);
           stroke(ctx, mb, my - 4, mb, my + 4, pal.muted, 1);
-          label(ctx, pal, 'Tₛ', (ma + mb) / 2, my - 4, 13, pal.muted, 'center', true, pal.surface);
+          label(ctx, pal, 'Tₛ', (ma + mb) / 2, my - 4, 15, pal.muted, 'center', true, pal.surface);
         }
 
         /* Axes. */
         stroke(ctx, L, topBase, L + pw, topBase, pal.axis, 1);
         stroke(ctx, L, botBase, L + pw, botBase, pal.ink, 1);
-        label(ctx, pal, '|a|', L - 10, topBase - 4, 13, pal.muted, 'right', false);
-        label(ctx, pal, '|h(l)|', L - 10, botBase - 4, 13, pal.muted, 'right', false);
+        label(ctx, pal, 'c', L - 10, topBase + 5, 15, pal.muted, 'right', true);
+        label(ctx, pal, 'h(l)', L - 10, botBase + 5, 15, pal.muted, 'right', true);
 
-        /* τ ticks in μs, under the upper axis. */
+        /* τ ticks in ms, under the upper strip. */
         const usStep = spanUs / pw * 60 > 0.5 ? 1 : 0.5;
         for (let t = 0; t <= spanUs + 1e-9; t += usStep) {
-          stroke(ctx, x(t), topBase, x(t), topBase + 4, pal.axis, 1);
-          label(ctx, pal, num(t, usStep < 1 ? 1 : 0), x(t), topBase + 18, 12, pal.muted, 'center', false, pal.surface);
+          stroke(ctx, x(t), topBase - 3, x(t), topBase + 3, pal.axis, 1);
+          label(ctx, pal, num(t, usStep < 1 ? 1 : 0), x(t), tauLab, 14, pal.muted, 'center', false, pal.surface);
         }
 
         /* l ticks under the lower axis; thin them out when bins are narrow. */
         const binPx = (tsUs / spanUs) * pw;
         const every = binPx >= 26 ? 1 : binPx >= 13 ? 2 : 5;
         for (let l = 0; l <= lastBin; l++) {
-          stroke(ctx, x(l * tsUs), botBase, x(l * tsUs), botBase + 4, pal.axis, 1);
+          stroke(ctx, x(l * tsUs), botBase - 3, x(l * tsUs), botBase + 3, pal.axis, 1);
           if (l % every === 0 || taps.has(l)) {
-            label(ctx, pal, String(l), x(l * tsUs), botBase + 19, 13, taps.has(l) ? pal.text : pal.muted, 'center', false, pal.surface);
+            label(ctx, pal, String(l), x(l * tsUs), lLab, 15, taps.has(l) ? pal.text : pal.muted, 'center', false, pal.surface);
           }
         }
 
@@ -757,15 +740,14 @@
           ctx.stroke();
           /* Each arrival's own position, carried straight down. */
           state.paths.forEach((path) => {
-            if (path.gain <= 0) return;
-            dashed(ctx, x(path.delayUs), topBase + 26, x(path.delayUs), botBase, pathColor(pal, path.key));
+            if (!path.on) return;
+            dashed(ctx, x(path.delayUs), tauLab + 8, x(path.delayUs), botNeg, pathColor(pal, path.key));
           });
         } else {
           /* Guides: from each arrival down to the bin it is rounded to. */
           state.paths.forEach((path) => {
-            if (path.gain <= 0) return;
-            const mag = magnitude(taps.get(path.tapIndex).coefficient);
-            dashed(ctx, x(path.delayUs), topBase + 26, x(path.tapIndex * tsUs), Math.max(topBase + 40, yBot(mag) - 26), pathColor(pal, path.key));
+            if (!path.on) return;
+            dashed(ctx, x(path.delayUs), tauLab + 8, x(path.tapIndex * tsUs), botBase - 4, pathColor(pal, path.key));
           });
         }
 
@@ -774,33 +756,34 @@
         state.paths.forEach((path) => {
           const color = pathColor(pal, path.key);
           const px = x(path.delayUs);
-          ctx.globalAlpha = path.gain > 0 ? 1 : 0.3;
-          stroke(ctx, px, topBase, px, yTop(path.gain), color, 2);
-          dot(ctx, px, yTop(path.gain), 3.5, color);
-          let ly = yTop(path.gain) - 8;
-          placed.forEach((q) => { if (Math.abs(q.x - px) < 70 && Math.abs(q.y - ly) < 14) ly = q.y - 15; });
+          ctx.globalAlpha = path.on ? 1 : 0.3;
+          const up = path.c >= 0;
+          stroke(ctx, px, topBase, px, yTop(path.c), color, 2);
+          dot(ctx, px, yTop(path.c), 3.5, color);
+          let ly = up ? yTop(path.c) - 8 : yTop(path.c) + 19;
+          placed.forEach((q) => { if (Math.abs(q.x - px) < 85 && Math.abs(q.y - ly) < 16) ly = up ? q.y - 17 : q.y + 17; });
           placed.push({ x: px, y: ly });
-          label(ctx, pal, path.key, px, ly, 14, color, 'center', true, pal.surface);
-          label(ctx, pal, 'τ/Tₛ = ' + num(path.exactIndex, 2), px + 9, ly, 12, pal.muted, 'left', false, pal.surface);
+          label(ctx, pal, path.key, px, ly, 16, color, 'center', true, pal.surface);
+          label(ctx, pal, 'τ/Tₛ = ' + num(path.exactIndex, 2), px + 9, ly, 14, pal.muted, 'left', false, pal.surface);
           ctx.globalAlpha = 1;
         });
 
         /* Taps.  One path keeps its colour; a mixture is drawn in ink. */
         indices.forEach((l) => {
           const entry = taps.get(l);
-          const mag = magnitude(entry.coefficient);
+          const v = entry.value;
           const color = tapColor(pal, entry);
           const xc = x(l * tsUs);
-          stroke(ctx, xc, botBase, xc, yBot(mag), color, 2.5);
-          dot(ctx, xc, yBot(mag), 4, color);
-          if (sampled && (binPx < 30 || mag < 0.1)) return;
+          stroke(ctx, xc, botBase, xc, yBot(v), color, 2.5);
+          dot(ctx, xc, yBot(v), 4, color);
+          if (sampled && (binPx < 30 || Math.abs(v) < 0.1)) return;
           const tag = !sampled && entry.paths.length > 1 ? entry.paths.map((q) => q.key).join('+') + ' = ' : '';
-          label(ctx, pal, tag + num(mag, 2), xc, yBot(mag) - 9, 13, pal.text, 'center', false, pal.surface);
+          label(ctx, pal, tag + num(v, 2), xc, v >= 0 ? yBot(v) - 9 : yBot(v) + 20, 15, pal.text, 'center', false, pal.surface);
         });
 
         /* Axis titles last, over everything, so nothing strikes them out. */
-        label(ctx, pal, 'physical delay τ (μs), continuous', L + pw, topBase + 36, 13, pal.muted, 'right', false, pal.surface);
-        label(ctx, pal, 'tap index l, drawn at τ = l·Tₛ', L + pw, botBase + 38, 13, pal.muted, 'right', false, pal.surface);
+        label(ctx, pal, 'physical delay τ (ms), continuous', L + pw, tauLab + 19, 15, pal.muted, 'right', false, pal.surface);
+        label(ctx, pal, 'tap index l, drawn at τ = l·Tₛ', L + pw, lLab + 19, 15, pal.muted, 'right', false, pal.surface);
       }
 
       /* The transversal filter: x(n) runs through delays along the top, a
@@ -813,7 +796,7 @@
         const { ctx, w, h } = p;
         const indices = [...taps.keys()].sort((a, b) => a - b);
         if (!indices.length) {
-          label(ctx, pal, 'no nonzero taps', w / 2, h / 2, 14, pal.muted, 'center', false);
+          label(ctx, pal, 'no nonzero taps', w / 2, h / 2, 16, pal.muted, 'center', false);
           return;
         }
 
@@ -837,18 +820,18 @@
         const outX = sumX + 90;
 
         /* Input and the delay chain. */
-        label(ctx, pal, 'x(n)', inX - 6, lineY + 5, 15, pal.text, 'right', true);
+        label(ctx, pal, 'x(n)', inX - 6, lineY + 5, 17, pal.text, 'right', true);
         stroke(ctx, inX, lineY, tapX(n - 1), lineY, pal.axis, 1.25);
         const delayBox = (cx, k) => {
           const text = 'z' + '⁻' + sup(k);
-          ctx.font = '14px ' + pal.font;
+          ctx.font = '16px ' + pal.font;
           const bw = Math.max(40, ctx.measureText(text).width + 18);
           ctx.fillStyle = pal.surface;
           ctx.fillRect(cx - bw / 2, lineY - boxH / 2, bw, boxH);
           ctx.lineWidth = 1;
           ctx.strokeStyle = pal.ink;
           ctx.strokeRect(cx - bw / 2, lineY - boxH / 2, bw, boxH);
-          label(ctx, pal, text, cx, lineY + 5, 14, pal.text, 'center', false);
+          label(ctx, pal, text, cx, lineY + 5, 16, pal.text, 'center', false);
         };
         if (lead) delayBox((inX + tapX(0)) / 2, shown[0]);
         for (let i = 1; i < n; i++) delayBox((tapX(i - 1) + tapX(i)) / 2, shown[i] - shown[i - 1]);
@@ -864,16 +847,16 @@
           arrowHead(ctx, tx, busY, 'down', pal.axis);
 
           const text = 'h(' + l + ')';
-          ctx.font = '14px ' + pal.font;
+          ctx.font = '16px ' + pal.font;
           const bw = Math.max(48, ctx.measureText(text).width + 18);
           ctx.fillStyle = pal.surface;
           ctx.fillRect(tx - bw / 2, gainY - 13, bw, 26);
           ctx.lineWidth = 1.25;
           ctx.strokeStyle = pal.accent;
           ctx.strokeRect(tx - bw / 2, gainY - 13, bw, 26);
-          label(ctx, pal, text, tx, gainY + 5, 14, pal.accent, 'center', false);
+          label(ctx, pal, text, tx, gainY + 5, 16, pal.accent, 'center', false);
           if (pitch >= 130) {
-            label(ctx, pal, complexText(entry.coefficient), tx + 8, busY - 14, 12, pal.muted, 'left', false, pal.surface);
+            label(ctx, pal, '= ' + num(entry.value, 2), tx + 8, busY - 14, 14, pal.muted, 'left', false, pal.surface);
           }
         });
         arrowHead(ctx, sumX - 15, busY, 'right', pal.axis);
@@ -886,33 +869,32 @@
         ctx.lineWidth = 1.5;
         ctx.strokeStyle = pal.ink;
         ctx.stroke();
-        label(ctx, pal, 'Σ', sumX, busY + 5, 16, pal.text, 'center', false);
+        label(ctx, pal, 'Σ', sumX, busY + 5, 18, pal.text, 'center', false);
         stroke(ctx, sumX, busY - 52, sumX, busY - 16, pal.axis, 1.25);
         arrowHead(ctx, sumX, busY - 15, 'down', pal.axis);
-        label(ctx, pal, 'w(n)', sumX, busY - 58, 15, pal.text, 'center', true);
+        label(ctx, pal, 'w(n)', sumX, busY - 58, 17, pal.text, 'center', true);
         stroke(ctx, sumX + 15, busY, outX - 36, busY, pal.ink, 1.5);
         arrowHead(ctx, outX - 34, busY, 'right', pal.ink);
-        label(ctx, pal, 'y(n)', outX - 28, busY + 5, 15, pal.text, 'left', true);
+        label(ctx, pal, 'y(n)', outX - 28, busY + 5, 17, pal.text, 'left', true);
 
         if (indices.length > n) {
-          label(ctx, pal, '+ ' + (indices.length - n) + ' more branch' + (indices.length - n > 1 ? 'es' : '') + ' (see the table)', w / 2, h - 6, 13, pal.muted, 'center', false);
+          label(ctx, pal, '+ ' + (indices.length - n) + ' more branch' + (indices.length - n > 1 ? 'es' : '') + ' (see the table)', w / 2, h - 8, 15, pal.muted, 'center', false);
         }
       }
 
       function renderTable(taps) {
         const indices = [...taps.keys()].sort((a, b) => a - b);
         if (!indices.length) {
-          tbody.innerHTML = '<tr><td colspan="5">all path magnitudes are zero</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="3">all path gains are zero</td></tr>';
           return;
         }
         tbody.innerHTML = indices
           .map((l) => {
             const entry = taps.get(l);
-            const z = entry.coefficient;
+            const terms = entry.paths.map((q, i) => num(q.c, 2) + (entry.weights ? ' × ' + num(entry.weights[i], 2) : '') + ' (' + q.key + ')');
             return (
-              '<tr><td>' + l + '</td><td>' + entry.paths.map((q, i) => 'Path ' + q.key + (entry.weights ? ' × ' + num(entry.weights[i], 2) : '')).join(', ') +
-              '</td><td>' + complexText(z) + '</td><td>' + num(magnitude(z), 2) +
-              '</td><td>' + (magnitude(z) < 0.005 ? '—' : num(phaseDeg(z), 1) + '°') + '</td></tr>'
+              '<tr><td>' + l + '</td><td>' + terms.join(' + ').replace(/\+ −/g, '− ') +
+              '</td><td>' + num(entry.value, 2) + '</td></tr>'
             );
           })
           .join('');
@@ -931,19 +913,18 @@
         $('mt-model-bin').setAttribute('aria-pressed', String(model === 'bin'));
         $('mt-model-sampled').setAttribute('aria-pressed', String(model === 'sampled'));
         $('mt-bins-cap').innerHTML = model === 'bin'
-          ? 'approximation: each arrival is credited to its nearest sample, bin l = round(τ/T<sub>s</sub>); arrivals in one bin add as complex gains'
+          ? 'approximation: each arrival is credited to its nearest sample, bin l = round(τ/T<sub>s</sub>); arrivals in one bin add their signed gains'
           : 'what the receiver does: band-limiting spreads each arrival into a pulse (grey curve), and the taps are its samples at τ = l·T<sub>s</sub>';
         $('mt-count-label').textContent = model === 'bin' ? 'nonzero taps' : 'taps with |h(l)| ≥ ' + SIGNIFICANT;
         $('mt-fs-v').textContent = num(state.fsMHz, 0);
         $('mt-ts').textContent = num(state.tsUs, 3);
         const indices = [...taps.keys()].sort((a, b) => a - b);
-        $('mt-count').textContent = num(indices.filter((l) => magnitude(taps.get(l).coefficient) >= 0.005).length, 0);
+        $('mt-count').textContent = num(indices.filter((l) => Math.abs(taps.get(l).value) >= 0.005).length, 0);
         $('mt-max').textContent = num(indices.length ? Math.max(...indices) : 0, 0);
 
         PATHS.forEach((meta) => {
-          $('' + meta.delay + '-v').textContent = num(parseFloat($('' + meta.delay).value), 2) + ' μs';
+          $('' + meta.delay + '-v').textContent = num(parseFloat($('' + meta.delay).value), 2) + ' ms';
           $('' + meta.gain + '-v').textContent = num(parseFloat($('' + meta.gain).value), 2);
-          $('' + meta.phase + '-v').textContent = num(parseFloat($('' + meta.phase).value), 0) + '°';
         });
 
         renderTable(taps);
@@ -952,7 +933,7 @@
       }
 
       PATHS.forEach((meta) => {
-        ['' + meta.delay, '' + meta.gain, '' + meta.phase].forEach((id) => {
+        ['' + meta.delay, '' + meta.gain].forEach((id) => {
           $(id).addEventListener('input', render);
         });
       });
@@ -960,9 +941,9 @@
 
       const DEFAULTS = {
         'mt-fs': 4,
-        'mt-delayA': 0, 'mt-gainA': 1, 'mt-phaseA': 0,
-        'mt-delayB': 0.55, 'mt-gainB': 0.6, 'mt-phaseB': 45,
-        'mt-delayC': 1.3, 'mt-gainC': 0.3, 'mt-phaseC': -60
+        'mt-delayA': 0, 'mt-gainA': 1,
+        'mt-delayB': 0.55, 'mt-gainB': 0.6,
+        'mt-delayC': 1.3, 'mt-gainC': -0.3
       };
 
       function setPreset(values) {
@@ -975,23 +956,23 @@
       $('mt-preset-separate').addEventListener('click', () => setPreset(DEFAULTS));
       $('mt-preset-constructive').addEventListener('click', () => setPreset({
         'mt-fs': 4,
-        'mt-delayA': 0, 'mt-gainA': 1, 'mt-phaseA': 0,
-        'mt-delayB': 0.55, 'mt-gainB': 0.6, 'mt-phaseB': 20,
-        'mt-delayC': 0.6, 'mt-gainC': 0.3, 'mt-phaseC': 20
+        'mt-delayA': 0, 'mt-gainA': 1,
+        'mt-delayB': 0.55, 'mt-gainB': 0.6,
+        'mt-delayC': 0.6, 'mt-gainC': 0.3
       }));
       $('mt-preset-destructive').addEventListener('click', () => setPreset({
         'mt-fs': 4,
-        'mt-delayA': 0, 'mt-gainA': 1, 'mt-phaseA': 0,
-        'mt-delayB': 0.55, 'mt-gainB': 0.6, 'mt-phaseB': 0,
-        'mt-delayC': 0.6, 'mt-gainC': 0.6, 'mt-phaseC': 180
+        'mt-delayA': 0, 'mt-gainA': 1,
+        'mt-delayB': 0.55, 'mt-gainB': 0.6,
+        'mt-delayC': 0.6, 'mt-gainC': -0.6
       }));
       $('mt-preset-half').addEventListener('click', () => {
         model = 'sampled';
         setPreset({
           'mt-fs': 2,
-          'mt-delayA': 0, 'mt-gainA': 1, 'mt-phaseA': 0,
-          'mt-delayB': 1.25, 'mt-gainB': 0.6, 'mt-phaseB': 45,
-          'mt-delayC': 2, 'mt-gainC': 0.3, 'mt-phaseC': -60
+          'mt-delayA': 0, 'mt-gainA': 1,
+          'mt-delayB': 1.25, 'mt-gainB': 0.6,
+          'mt-delayC': 2, 'mt-gainC': -0.3
         });
       });
       $('mt-reset').addEventListener('click', () => {
