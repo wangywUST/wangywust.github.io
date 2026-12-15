@@ -6,7 +6,7 @@
 #    .\serve.ps1 -Reload        同上，并开启改文件即时刷新(livereload)
 #    .\serve.ps1 -Build         只静态构建到 _site/，不启动服务器
 #    .\serve.ps1 -NoBrowser     启动服务器但不自动打开浏览器
-#    .\serve.ps1 -Port 5000     指定端口（默认 4000）
+#    .\serve.ps1 -Port 5000     指定端口（默认 4011）
 #
 #  原理：使用 github-pages gem（GitHub Pages 官方构建环境的同款依赖），
 #        因此本地产出的页面与 github.com 托管后的效果一致。
@@ -15,7 +15,7 @@ param(
     [switch]$Build,
     [switch]$NoBrowser,
     [switch]$Reload,
-    [int]$Port = 4000
+    [int]$Port = 4011
 )
 
 $ErrorActionPreference = 'Stop'
@@ -94,7 +94,7 @@ if (-not (Test-Path 'vendor\bundle')) {
 # ---------- 3. 构建 / 启动 ----------
 if ($Build) {
     Write-Step '静态构建中（输出目录 _site/）...'
-    bundle exec jekyll build
+    bundle exec jekyll build --config "_config.yml,_config.preview.yml"
     if ($LASTEXITCODE -eq 0) {
         Write-Host "`n构建完成：$PSScriptRoot\_site" -ForegroundColor Green
         Write-Host '可用浏览器直接打开 _site\index.html 查看。'
@@ -102,7 +102,7 @@ if ($Build) {
     exit $LASTEXITCODE
 }
 
-$jekyllArgs = @('serve', '--host', '127.0.0.1', '--port', "$Port")
+$jekyllArgs = @('serve', '--config', '_config.yml,_config.preview.yml', '--host', '127.0.0.1', '--port', "$Port")
 if ($Reload) { $jekyllArgs += '--livereload'; $jekyllArgs += '--livereload-port', "$($Port + 35729)" }
 
 $url = "http://127.0.0.1:$Port/"

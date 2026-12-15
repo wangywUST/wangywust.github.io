@@ -1,9 +1,9 @@
 ﻿# ============================================================
 #  stop-preview.ps1 —— 停止本地预览服务器
-#  用法: .\stop-preview.ps1          (默认关 4000 端口)
+#  用法: .\stop-preview.ps1          (默认关 4011 端口)
 #        .\stop-preview.ps1 -Port 5000
 # ============================================================
-param([int]$Port = 4000)
+param([int]$Port = 4011)
 
 $conns = Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue
 if (-not $conns) {

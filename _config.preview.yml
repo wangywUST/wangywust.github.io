@@ -1,0 +1,2 @@
+# Keep local builds independent of GitHub API access in the default theme.
+github: false
