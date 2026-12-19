@@ -1,0 +1,64 @@
+---
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A two-path channel multiplies a ship&rsquo;s spectrum</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  body {
+    margin: 0;
+    padding: 36px 20px 56px;
+    background: #ffffff;
+    color: #000000;
+    font-family: 'Crimson Pro', Georgia, 'Times New Roman', Times, serif;
+    font-size: 22px;
+    line-height: 1.7;
+  }
+
+  main {
+    max-width: 1040px;
+    margin: 0 auto;
+  }
+
+  h1 {
+    margin: 0 0 0.5em;
+    font-size: 1.8rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  p {
+    margin: 0 0 1.2em;
+    text-align: justify;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    body {
+      background: #111418;
+      color: #e5e7eb;
+    }
+  }
+</style>
+</head>
+<body>
+<!--
+  Standalone copy of the figure that chapter 1 embeds inline.  The figure
+  itself lives in _includes/figures/multipath-comb.html; this page only
+  gives it the page's typeface and a short introduction, so the two
+  can never drift apart.
+-->
+<main>
+  <h1>A two-path channel multiplies a ship&rsquo;s spectrum</h1>
+  <p>A moored hydrophone hears a passing ship along the direct path and after one reflection from the seabed, <i>D</i> samples later. The channel is <i>h</i>(<i>n</i>) = &delta;(<i>n</i>) + <i>g</i>&delta;(<i>n</i> &minus; <i>D</i>), and by the convolution property the received spectrum is the radiated spectrum multiplied by |<i>H</i>|.</p>
+
+  {% include figures/multipath-comb.html %}
+
+  <p>Notches fall at odd multiples of <i>f</i><sub>s</sub>/(2<i>D</i>) and are spaced <i>f</i><sub>s</sub>/<i>D</i> = 1/&tau; apart. A machinery line inside a notch is received weaker than the ship radiates it; measuring the notch spacing gives the extra delay &tau; of the reflected path.</p>
+</main>
+</body>
+</html>

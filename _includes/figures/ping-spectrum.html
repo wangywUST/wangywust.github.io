@@ -1,0 +1,729 @@
+<!--
+  Interactive figure — the spectrum of an intercepted CW sonar ping.
+
+  Top panel: the water between a distant active sonar and the intercepting
+  hydrophone, at the instant the hydrophone's 40 ms record opens.  The ping
+  is a wave packet c·T metres long whose front is c·t0 metres away.
+  Middle panel: the record x(n) the hydrophone samples at 8 kHz.
+  Bottom panel: |X(e^{jω})| over one period.  It shows the DTFT properties
+  of §2.1.2 at work: multiplying the rectangular envelope by cos(ω0 n)
+  moves the envelope's spectrum to ±ω0; the pulse duration sets the
+  main-lobe width 2/T; the arrival time changes only the phase.
+
+  Included inline with Jekyll's include tag, so it lives in the page's own
+  typography and scrolls with the page: no iframe, no card of its own, no
+  second scrollbar.  Everything is scoped under .ps-figure, and the script
+  finds its own figure through document.currentScript, so the same fragment
+  also serves the standalone page ping_spectrum_interactive.html.
+-->
+<style>
+  .ps-figure {
+    --ps-ink: #111827;
+    --ps-text: #26364a;
+    --ps-muted: #52647a;
+    --ps-rule: #d6dce4;
+    --ps-axis: #9aa5b4;
+    --ps-ping: #2563eb;
+    --ps-env: #d97706;
+    --ps-mark: #d32f2f;
+    --ps-link: #1e40af;
+    --ps-surface: #ffffff;
+    --ps-scene-h: 150px;
+    --ps-trace-h: 190px;
+    --ps-spec-h: 260px;
+
+    margin: 1.8em 0 1.4em;
+    font-size: 18px;
+    line-height: 1.5;
+    color: var(--ps-text);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  .ps-figure *,
+  .ps-figure *::before,
+  .ps-figure *::after {
+    box-sizing: border-box;
+  }
+
+  .ps-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5em 1.6em;
+    padding: 0.55em 0;
+    border-top: 1px solid var(--ps-rule);
+    border-bottom: 1px solid var(--ps-rule);
+  }
+
+  .ps-slider {
+    flex: 1 1 200px;
+    max-width: 300px;
+    display: flex;
+    align-items: center;
+    gap: 0.8em;
+    min-width: 0;
+  }
+
+  .ps-slider label {
+    font-style: italic;
+    white-space: nowrap;
+  }
+
+  .ps-figure input[type='range'] {
+    -webkit-appearance: none;
+    appearance: none;
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 24px;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .ps-figure input[type='range']::-webkit-slider-runnable-track {
+    height: 2px;
+    border-radius: 1px;
+    background: linear-gradient(
+      to right,
+      var(--ps-ink) var(--ps-fill, 50%),
+      var(--ps-rule) var(--ps-fill, 50%)
+    );
+  }
+
+  .ps-figure input[type='range']::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    margin-top: -6px;
+    border: 1.5px solid var(--ps-ink);
+    border-radius: 50%;
+    background: var(--ps-surface);
+    box-shadow: 0 1px 2px rgba(17, 24, 39, 0.18);
+  }
+
+  .ps-figure input[type='range']::-moz-range-track {
+    height: 2px;
+    border-radius: 1px;
+    background: var(--ps-rule);
+  }
+
+  .ps-figure input[type='range']::-moz-range-progress {
+    height: 2px;
+    background: var(--ps-ink);
+  }
+
+  .ps-figure input[type='range']::-moz-range-thumb {
+    width: 11px;
+    height: 11px;
+    border: 1.5px solid var(--ps-ink);
+    border-radius: 50%;
+    background: var(--ps-surface);
+  }
+
+  .ps-figure input[type='range']:focus-visible {
+    outline: 2px solid var(--ps-link);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  .ps-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .ps-actions button {
+    position: relative;
+    margin: 0;
+    padding: 0.2em 0.6em;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    color: var(--ps-link);
+    font: inherit;
+    cursor: pointer;
+    transition: background-color 120ms ease-out;
+  }
+
+  .ps-actions button + button::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 24%;
+    bottom: 24%;
+    width: 1px;
+    background: var(--ps-rule);
+  }
+
+  .ps-actions button:hover {
+    background-color: rgba(15, 23, 42, 0.02);
+  }
+
+  .ps-actions button:active {
+    background-color: rgba(15, 23, 42, 0.045);
+  }
+
+  .ps-actions button:focus-visible {
+    outline: 2px solid var(--ps-link);
+    outline-offset: 1px;
+  }
+
+  .ps-state {
+    margin: 0.8em 0 0;
+    text-align: left;
+    color: var(--ps-muted);
+  }
+
+  .ps-figure b {
+    font-weight: 600;
+    color: var(--ps-text);
+  }
+
+  .ps-dot {
+    padding: 0 0.45em;
+  }
+
+  .ps-panel {
+    margin: 1.3em 0 0;
+    min-width: 0;
+  }
+
+  .ps-panel figcaption {
+    margin-bottom: 0.45em;
+    text-align: center;
+    color: var(--ps-muted);
+  }
+
+  .ps-panel canvas {
+    display: block;
+    width: 100%;
+  }
+
+  #ps-scene {
+    height: var(--ps-scene-h);
+  }
+
+  #ps-trace {
+    height: var(--ps-trace-h);
+  }
+
+  #ps-spec {
+    height: var(--ps-spec-h);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .ps-figure {
+      --ps-ink: #f3f4f6;
+      --ps-text: #dbe5f0;
+      --ps-muted: #afbdcc;
+      --ps-rule: #343a43;
+      --ps-axis: #6b7684;
+      --ps-ping: #60a5fa;
+      --ps-env: #fbbf24;
+      --ps-mark: #f87171;
+      --ps-link: #93c5fd;
+      --ps-surface: #181c22;
+    }
+
+    .ps-actions button:hover {
+      background-color: rgba(255, 255, 255, 0.04);
+    }
+
+    .ps-actions button:active {
+      background-color: rgba(255, 255, 255, 0.08);
+    }
+  }
+
+  @media screen and (max-width: 780px) {
+    .ps-figure {
+      --ps-scene-h: 130px;
+      --ps-trace-h: 160px;
+      --ps-spec-h: 210px;
+    }
+  }
+</style>
+<figure class="ps-figure">
+  <div class="ps-controls">
+    <div class="ps-slider">
+      <label for="ps-f0"><i>f</i><sub>0</sub></label>
+      <input id="ps-f0" type="range" min="0.5" max="3.5" step="0.05" value="2" aria-label="Ping centre frequency in kilohertz">
+    </div>
+    <div class="ps-slider">
+      <label for="ps-dur"><i>T</i></label>
+      <input id="ps-dur" type="range" min="2" max="20" step="0.5" value="10" aria-label="Ping duration in milliseconds">
+    </div>
+    <div class="ps-slider">
+      <label for="ps-t0"><i>t</i><sub>0</sub></label>
+      <input id="ps-t0" type="range" min="0" max="20" step="0.125" value="8" aria-label="Arrival time of the ping in the record, in milliseconds">
+    </div>
+    <div class="ps-actions">
+      <button type="button" id="ps-play">Play</button>
+      <button type="button" id="ps-reset">Reset</button>
+    </div>
+  </div>
+
+  <p class="ps-state">
+    ping: <i>f</i><sub>0</sub> = <b id="ps-f0-v">2.00</b> kHz (<i>ω</i><sub>0</sub> = <b id="ps-w0">0.500</b>π), <i>T</i> = <b id="ps-T">10.0</b> ms = <b id="ps-N">80</b> samples, arrives at <i>t</i><sub>0</sub> = <b id="ps-t0-v">8.000</b> ms = sample <b id="ps-n0">64</b><span class="ps-dot">·</span>main lobe <b id="ps-lo">1.90</b>–<b id="ps-hi">2.10</b> kHz, width 2/<i>T</i> = <b id="ps-bw">200</b> Hz<span class="ps-dot">·</span>phase of <i>X</i> at <i>f</i><sub>0</sub>: <b id="ps-ph">0</b>°
+  </p>
+
+  <figure class="ps-panel">
+    <figcaption>The water at the instant the hydrophone's 40 ms record opens. The ping, a wave packet <i>c</i><i>T</i> long, is still <i>c</i><i>t</i><sub>0</sub> away and travelling towards the hydrophone at <i>c</i> ≈ 1500 m/s.</figcaption>
+    <canvas id="ps-scene" role="img" aria-label="A strip of sea: a wave packet travels from a distant active sonar towards a hydrophone on the right"></canvas>
+  </figure>
+
+  <figure class="ps-panel">
+    <figcaption>The record <i>x</i>(<i>n</i>), sampled at <i>f</i><sub>s</sub> = 8 kHz: a cosine of frequency <i>ω</i><sub>0</sub> under a rectangular envelope of <i>N</i> samples, starting at sample <i>n</i><sub>0</sub>.</figcaption>
+    <canvas id="ps-trace" role="img" aria-label="The sampled record: zero, then a cosine burst of N samples, then zero"></canvas>
+  </figure>
+
+  <figure class="ps-panel">
+    <figcaption>Blue: |<i>X</i>(<i>e</i><sup><i>jω</i></sup>)| of the record, over one period, scaled so a lobe peaks near 1. Dashed orange: the envelope's own spectrum, drawn at half height and centred at 0 — the cosine moves two such half-height copies to ±<i>f</i><sub>0</sub>.</figcaption>
+    <canvas id="ps-spec" role="img" aria-label="Magnitude spectrum with two main lobes at plus and minus f0, and the envelope spectrum dashed at zero frequency"></canvas>
+  </figure>
+
+  <script>
+    (() => {
+      const script = document.currentScript;
+      const root = script && script.closest('.ps-figure');
+      if (!root || root.dataset.psReady) return;
+      root.dataset.psReady = 'true';
+
+      const $ = (id) => root.querySelector('#' + id);
+      const f0Slider = $('ps-f0');
+      const durSlider = $('ps-dur');
+      const t0Slider = $('ps-t0');
+      const playBtn = $('ps-play');
+      const resetBtn = $('ps-reset');
+      const scene = $('ps-scene');
+      const trace = $('ps-trace');
+      const spec = $('ps-spec');
+
+      const FS = 8;        /* sampling rate, kHz = samples per ms */
+      const C = 1.5;       /* speed of sound, metres per ms */
+      const REC = 40;      /* record length, ms */
+      const NREC = REC * FS;
+      const NF = 1601;     /* frequency grid over one period */
+      const STEP_MS = 110; /* the clock's beat while playing */
+
+      let playing = false;
+      let last = performance.now();
+      let onScreen = true;
+
+      const num = (value, digits) => {
+        let text = value.toFixed(digits);
+        if (/^-0(\.0+)?$/.test(text)) text = text.slice(1);
+        return text.replace('-', '−');
+      };
+
+      function palette() {
+        const style = getComputedStyle(root);
+        const read = (name) => style.getPropertyValue(name).trim();
+        return {
+          ink: read('--ps-ink'),
+          text: read('--ps-text'),
+          muted: read('--ps-muted'),
+          rule: read('--ps-rule'),
+          axis: read('--ps-axis'),
+          ping: read('--ps-ping'),
+          env: read('--ps-env'),
+          mark: read('--ps-mark'),
+          surface: read('--ps-surface'),
+          font: style.fontFamily
+        };
+      }
+
+      function prepare(canvas) {
+        const w = canvas.clientWidth;
+        const h = canvas.clientHeight;
+        if (!w || !h) return null;
+        const dpr = Math.max(1, window.devicePixelRatio || 1);
+        const pw = Math.round(w * dpr);
+        const ph = Math.round(h * dpr);
+        if (canvas.width !== pw || canvas.height !== ph) {
+          canvas.width = pw;
+          canvas.height = ph;
+        }
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+        return { ctx, w, h };
+      }
+
+      function stroke(ctx, x1, y1, x2, y2, color, width, dash) {
+        ctx.beginPath();
+        ctx.setLineDash(dash || []);
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.lineWidth = width;
+        ctx.strokeStyle = color;
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      function label(ctx, pal, str, x, y, size, color, align, italic, halo) {
+        ctx.font = (italic ? 'italic ' : '') + size + 'px ' + pal.font;
+        ctx.textAlign = align;
+        ctx.textBaseline = 'alphabetic';
+        if (halo) {
+          ctx.lineWidth = 4;
+          ctx.lineJoin = 'round';
+          ctx.strokeStyle = halo;
+          ctx.strokeText(str, x, y);
+        }
+        ctx.fillStyle = color;
+        ctx.fillText(str, x, y);
+      }
+
+      function dot(ctx, x, y, r, color) {
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, 2 * Math.PI);
+        ctx.fillStyle = color;
+        ctx.fill();
+      }
+
+      /* The current setting, in the units the reader sees. */
+      function state() {
+        const f0 = parseFloat(f0Slider.value);
+        const T = parseFloat(durSlider.value);
+        const t0 = parseFloat(t0Slider.value);
+        const N = Math.round(T * FS);
+        const n0 = Math.round(t0 * FS);
+        const w0 = (2 * Math.PI * f0) / FS;
+        return { f0, T, t0, N, n0, w0 };
+      }
+
+      /* The record: zero, then N samples of cos(ω0 (n − n0)), then zero. */
+      function record(s) {
+        const x = new Float64Array(NREC);
+        for (let n = s.n0; n < Math.min(NREC, s.n0 + s.N); n++) {
+          x[n] = Math.cos(s.w0 * (n - s.n0));
+        }
+        return x;
+      }
+
+      /* The DTFT at one frequency, straight from the definition. */
+      function dtft(x, s, w) {
+        let re = 0;
+        let im = 0;
+        for (let n = s.n0; n < Math.min(NREC, s.n0 + s.N); n++) {
+          re += x[n] * Math.cos(w * n);
+          im -= x[n] * Math.sin(w * n);
+        }
+        return [re, im];
+      }
+
+      function drawScene(pal, s) {
+        const p = prepare(scene);
+        if (!p) return;
+        const { ctx, w, h } = p;
+        const L = 16;
+        const R = 44;
+        const top = 22;
+        const bottom = 26;
+        const pw = w - L - R;
+        if (pw <= 0) return;
+
+        /* Distance from the hydrophone, metres; the strip shows 0 … 62 m. */
+        const SPAN = 62;
+        const xAt = (m) => w - R - (m / SPAN) * pw;
+        const midY = top + (h - top - bottom) / 2;
+        const amp = (h - top - bottom) * 0.3;
+
+        stroke(ctx, L, top, w - R + 40, top, pal.axis, 1);
+        label(ctx, pal, 'sea surface', L, top - 7, 13, pal.muted, 'left', false);
+        stroke(ctx, L, h - bottom, w - R + 40, h - bottom, pal.axis, 1);
+        for (let x = L; x < w - R + 40; x += 26) {
+          stroke(ctx, x, h - bottom, x - 6, h - bottom + 6, pal.axis, 1);
+        }
+
+        /* The hydrophone. */
+        const hx = xAt(0);
+        ctx.beginPath();
+        ctx.arc(hx, midY, 5, 0, 2 * Math.PI);
+        ctx.strokeStyle = pal.text;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        dot(ctx, hx, midY, 1.5, pal.text);
+        label(ctx, pal, 'hydrophone', hx, midY - 12, 13, pal.muted, 'center', false, pal.surface);
+
+        /* The ping: a packet between c·t0 and c·(t0 + T) from the hydrophone,
+           drawn at its true wavelength c / f0. */
+        const front = C * s.t0;
+        const back = C * (s.t0 + s.T);
+        const lambda = C / s.f0;
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(L, top + 1, pw + R - 1, h - top - bottom - 2);
+        ctx.clip();
+        ctx.beginPath();
+        let started = false;
+        const x1 = Math.max(L, xAt(back));
+        const x2 = xAt(front);
+        for (let x = x1; x <= x2; x += 0.5) {
+          const m = ((w - R - x) / pw) * SPAN;
+          const y = midY - amp * Math.cos((2 * Math.PI * (m - front)) / lambda);
+          if (!started) {
+            ctx.moveTo(x, y);
+            started = true;
+          } else {
+            ctx.lineTo(x, y);
+          }
+        }
+        ctx.strokeStyle = pal.ping;
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        ctx.restore();
+
+        /* Direction of travel. */
+        const ax = x2 + 6;
+        if (ax < hx - 14) {
+          stroke(ctx, ax, midY, ax + 12, midY, pal.ping, 1.5);
+          ctx.beginPath();
+          ctx.moveTo(ax + 12, midY - 4);
+          ctx.lineTo(ax + 17, midY);
+          ctx.lineTo(ax + 12, midY + 4);
+          ctx.fillStyle = pal.ping;
+          ctx.fill();
+        }
+
+        /* Brackets: c·t0 from the front to the hydrophone, c·T along the packet. */
+        const by = h - bottom - 8;
+        if (front > 0.4) {
+          stroke(ctx, x2, by, hx, by, pal.muted, 1);
+          stroke(ctx, x2, by - 4, x2, by + 4, pal.muted, 1);
+          stroke(ctx, hx, by - 4, hx, by + 4, pal.muted, 1);
+          label(ctx, pal, 'ct₀ = ' + num(front, 1) + ' m', (x2 + hx) / 2, by - 5, 13, pal.muted, 'center', false, pal.surface);
+        }
+        const ty = top + 15;
+        const bx1 = Math.max(L, xAt(back));
+        stroke(ctx, bx1, ty, x2, ty, pal.ping, 1);
+        stroke(ctx, x2, ty - 4, x2, ty + 4, pal.ping, 1);
+        if (xAt(back) >= L) stroke(ctx, bx1, ty - 4, bx1, ty + 4, pal.ping, 1);
+        label(ctx, pal, 'cT = ' + num(C * s.T, 1) + ' m', (bx1 + x2) / 2, ty - 3, 13, pal.ping, 'center', false, pal.surface);
+
+        label(ctx, pal, '← from the active sonar', L + 2, h - bottom + 19, 13, pal.muted, 'left', false);
+      }
+
+      function drawTrace(pal, s, x) {
+        const p = prepare(trace);
+        if (!p) return;
+        const { ctx, w, h } = p;
+        const L = 40;
+        const R = 16;
+        const top = 14;
+        const bottom = 30;
+        const pw = w - L - R;
+        const ph = h - top - bottom;
+        if (pw <= 0 || ph <= 0) return;
+
+        const xAt = (t) => L + (t / REC) * pw;
+        const yAt = (v) => top + ph / 2 - (v / 1.25) * (ph / 2);
+
+        stroke(ctx, L, yAt(0), L + pw, yAt(0), pal.axis, 1);
+        [1, -1].forEach((v) => {
+          stroke(ctx, L - 5, yAt(v), L, yAt(v), pal.axis, 1);
+          label(ctx, pal, num(v, 0), L - 9, yAt(v) + 4.5, 12, pal.muted, 'right', false);
+        });
+        for (let t = 0; t <= REC; t += 5) {
+          stroke(ctx, xAt(t), h - bottom, xAt(t), h - bottom + 4, pal.axis, 1);
+          label(ctx, pal, String(t), xAt(t), h - bottom + 18, 12, pal.muted, 'center', false);
+        }
+        label(ctx, pal, 't (ms)', w - R, yAt(0) - 8, 12, pal.muted, 'right', false, pal.surface);
+
+        /* The envelope's edges. */
+        const tA = s.n0 / FS;
+        const tB = (s.n0 + s.N) / FS;
+        stroke(ctx, xAt(tA), top, xAt(tA), h - bottom, pal.env, 1, [4, 3]);
+        stroke(ctx, xAt(tB), top, xAt(tB), h - bottom, pal.env, 1, [4, 3]);
+        stroke(ctx, xAt(tA), yAt(1), xAt(tB), yAt(1), pal.env, 1, [4, 3]);
+        stroke(ctx, xAt(tA), yAt(-1), xAt(tB), yAt(-1), pal.env, 1, [4, 3]);
+
+        /* The samples, joined by a hairline so the burst reads as one. */
+        ctx.beginPath();
+        for (let n = 0; n < NREC; n++) {
+          const xx = xAt(n / FS);
+          const yy = yAt(x[n]);
+          if (n === 0) ctx.moveTo(xx, yy);
+          else ctx.lineTo(xx, yy);
+        }
+        ctx.strokeStyle = pal.ping;
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
+        const spacing = pw / NREC;
+        const r = spacing < 2.5 ? 1 : 1.6;
+        for (let n = s.n0; n < Math.min(NREC, s.n0 + s.N); n++) {
+          dot(ctx, xAt(n / FS), yAt(x[n]), r, pal.ping);
+        }
+
+        label(ctx, pal, 'x(n)', L + 6, top + 12, 15, pal.text, 'left', true, pal.surface);
+      }
+
+      function drawSpec(pal, s, x) {
+        const p = prepare(spec);
+        if (!p) return;
+        const { ctx, w, h } = p;
+        const L = 40;
+        const R = 16;
+        const top = 16;
+        const bottom = 34;
+        const pw = w - L - R;
+        const ph = h - top - bottom;
+        if (pw <= 0 || ph <= 0) return;
+
+        /* f in kHz from −fs/2 to fs/2, i.e. ω from −π to π. */
+        const xAt = (f) => L + ((f + FS / 2) / FS) * pw;
+        const YMAX = 1.15;
+        const yAt = (v) => top + ph * (1 - v / YMAX);
+        const scale = 2 / s.N;   /* a lobe of height N/2 maps to 1 */
+
+        stroke(ctx, L, yAt(0), L + pw, yAt(0), pal.axis, 1);
+        stroke(ctx, xAt(0), top, xAt(0), yAt(0), pal.rule, 1);
+        [0.5, 1].forEach((v) => {
+          stroke(ctx, L - 5, yAt(v), L, yAt(v), pal.axis, 1);
+          label(ctx, pal, num(v, 1), L - 9, yAt(v) + 4.5, 12, pal.muted, 'right', false);
+        });
+        for (let f = -4; f <= 4; f += 1) {
+          stroke(ctx, xAt(f), yAt(0), xAt(f), yAt(0) + 4, pal.axis, 1);
+          label(ctx, pal, num(f, 0), xAt(f), yAt(0) + 17, 12, pal.muted, 'center', false);
+        }
+        label(ctx, pal, 'f (kHz)', w - R, yAt(0) - 8, 12, pal.muted, 'right', false, pal.surface);
+        label(ctx, pal, '−π', xAt(-4), yAt(0) + 30, 12, pal.muted, 'center', true);
+        label(ctx, pal, 'π', xAt(4), yAt(0) + 30, 12, pal.muted, 'center', true);
+        label(ctx, pal, 'ω = 0', xAt(0), yAt(0) + 30, 12, pal.muted, 'center', true);
+
+        /* The envelope's own spectrum, |sin(Nω/2) / sin(ω/2)| · (1/N) · 2 · ½:
+           drawn at the height of one shifted copy, so the reader can see it
+           is the same shape that appears at ±f0. */
+        ctx.beginPath();
+        for (let i = 0; i < NF; i++) {
+          const f = -FS / 2 + (i * FS) / (NF - 1);
+          const om = (2 * Math.PI * f) / FS;
+          const d = Math.abs(Math.sin(om / 2)) < 1e-12 ? s.N : Math.sin((s.N * om) / 2) / Math.sin(om / 2);
+          const v = Math.abs(d) / s.N;
+          if (i === 0) ctx.moveTo(xAt(f), yAt(v));
+          else ctx.lineTo(xAt(f), yAt(v));
+        }
+        ctx.setLineDash([4, 3]);
+        ctx.strokeStyle = pal.env;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        /* The record's spectrum, from the definition. */
+        ctx.beginPath();
+        for (let i = 0; i < NF; i++) {
+          const f = -FS / 2 + (i * FS) / (NF - 1);
+          const [re, im] = dtft(x, s, (2 * Math.PI * f) / FS);
+          const v = Math.min(YMAX, Math.hypot(re, im) * scale);
+          if (i === 0) ctx.moveTo(xAt(f), yAt(v));
+          else ctx.lineTo(xAt(f), yAt(v));
+        }
+        ctx.strokeStyle = pal.ping;
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        /* The main-lobe nulls f0 ± 1/T, on the positive-frequency lobe. */
+        const bw = 1 / s.T;   /* kHz, since T is in ms */
+        const lo = s.f0 - bw;
+        const hi = s.f0 + bw;
+        const my = yAt(1.07);
+        stroke(ctx, xAt(lo), my, xAt(hi), my, pal.mark, 1);
+        stroke(ctx, xAt(lo), my - 4, xAt(lo), yAt(0), pal.mark, 1, [2, 3]);
+        stroke(ctx, xAt(hi), my - 4, xAt(hi), yAt(0), pal.mark, 1, [2, 3]);
+        label(ctx, pal, '2/T', xAt(hi) + 6, my + 4.5, 13, pal.mark, 'left', true, pal.surface);
+        label(ctx, pal, 'f₀', xAt(s.f0), yAt(0) - 6, 13, pal.text, 'center', true, pal.surface);
+        label(ctx, pal, '−f₀', xAt(-s.f0), yAt(0) - 6, 13, pal.text, 'center', true, pal.surface);
+
+        label(ctx, pal, '|X|', L + 6, top + 12, 15, pal.text, 'left', true, pal.surface);
+      }
+
+      function fill(slider) {
+        const lo = parseFloat(slider.min);
+        const hi = parseFloat(slider.max);
+        const v = parseFloat(slider.value);
+        slider.style.setProperty('--ps-fill', (((v - lo) / (hi - lo)) * 100).toFixed(1) + '%');
+      }
+
+      function render() {
+        const pal = palette();
+        const s = state();
+        const x = record(s);
+
+        [f0Slider, durSlider, t0Slider].forEach(fill);
+
+        $('ps-f0-v').textContent = num(s.f0, 2);
+        $('ps-w0').textContent = num(s.w0 / Math.PI, 3);
+        $('ps-T').textContent = num(s.T, 1);
+        $('ps-N').textContent = s.N;
+        $('ps-t0-v').textContent = num(s.t0, 3);
+        $('ps-n0').textContent = s.n0;
+        $('ps-lo').textContent = num(s.f0 - 1 / s.T, 2);
+        $('ps-hi').textContent = num(s.f0 + 1 / s.T, 2);
+        $('ps-bw').textContent = num(2000 / s.T, 0);
+        const [re, im] = dtft(x, s, s.w0);
+        $('ps-ph').textContent = num((Math.atan2(im, re) * 180) / Math.PI, 0);
+
+        drawScene(pal, s);
+        drawTrace(pal, s, x);
+        drawSpec(pal, s, x);
+      }
+
+      function setPlaying(next) {
+        playing = next;
+        last = performance.now();
+        playBtn.textContent = playing ? 'Pause' : 'Play';
+      }
+
+      [f0Slider, durSlider, t0Slider].forEach((sl) => sl.addEventListener('input', render));
+
+      playBtn.addEventListener('click', () => setPlaying(!playing));
+
+      resetBtn.addEventListener('click', () => {
+        f0Slider.value = 2;
+        durSlider.value = 10;
+        t0Slider.value = 8;
+        setPlaying(false);
+        render();
+      });
+
+      /* Play brings the ping closer: t0 counts down one sample per beat,
+         then the next ping starts 20 ms away again. */
+      function tick(now) {
+        if (playing && onScreen && now - last >= STEP_MS) {
+          let t0 = parseFloat(t0Slider.value) - 0.125;
+          if (t0 < 0) t0 = 20;
+          t0Slider.value = t0;
+          last = now;
+          render();
+        }
+        requestAnimationFrame(tick);
+      }
+
+      if ('ResizeObserver' in window) {
+        const observer = new ResizeObserver(render);
+        observer.observe(scene);
+        observer.observe(trace);
+        observer.observe(spec);
+      } else {
+        window.addEventListener('resize', render);
+      }
+
+      const dark = window.matchMedia('(prefers-color-scheme: dark)');
+      if (dark.addEventListener) dark.addEventListener('change', render);
+
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);
+
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver((entries) => {
+          onScreen = entries[0].isIntersecting;
+        }).observe(root);
+      }
+
+      setPlaying(false);
+      render();
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</figure>

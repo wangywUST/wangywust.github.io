@@ -1,0 +1,514 @@
+<!--
+  Interactive figure — the spectrum of a rectangular envelope.
+
+  Top panel: rect_N(n), the on/off envelope of a CW ping that the sonar keeps
+  switched on for N samples (T = N / fs at fs = 8 kHz).
+  Bottom panel: |D_N(e^{jω})| = |sin(Nω/2) / sin(ω/2)| over one period,
+  with the peak N at ω = 0, the first zeros at ±2π/N and the main lobe
+  between them drawn in the accent colour.  One slider, N.
+
+  Included inline with Jekyll's include tag; scoped under .dk-figure; the
+  script finds its own figure through document.currentScript, so the same
+  fragment also serves dirichlet_kernel_interactive.html.
+-->
+<style>
+  .dk-figure {
+    --dk-ink: #111827;
+    --dk-text: #26364a;
+    --dk-muted: #52647a;
+    --dk-rule: #d6dce4;
+    --dk-axis: #9aa5b4;
+    --dk-accent: #2563eb;
+    --dk-mark: #d32f2f;
+    --dk-link: #1e40af;
+    --dk-surface: #ffffff;
+    --dk-time-h: 170px;
+    --dk-spec-h: 280px;
+
+    margin: 1.8em 0 1.4em;
+    font-size: 18px;
+    line-height: 1.5;
+    color: var(--dk-text);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  .dk-figure *,
+  .dk-figure *::before,
+  .dk-figure *::after {
+    box-sizing: border-box;
+  }
+
+  .dk-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5em 1.6em;
+    padding: 0.55em 0;
+    border-top: 1px solid var(--dk-rule);
+    border-bottom: 1px solid var(--dk-rule);
+  }
+
+  .dk-slider {
+    flex: 1 1 280px;
+    max-width: 560px;
+    display: flex;
+    align-items: center;
+    gap: 0.8em;
+    min-width: 0;
+  }
+
+  .dk-slider label {
+    font-style: italic;
+  }
+
+  .dk-figure input[type='range'] {
+    -webkit-appearance: none;
+    appearance: none;
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 24px;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .dk-figure input[type='range']::-webkit-slider-runnable-track {
+    height: 2px;
+    border-radius: 1px;
+    background: linear-gradient(
+      to right,
+      var(--dk-ink) var(--dk-fill, 50%),
+      var(--dk-rule) var(--dk-fill, 50%)
+    );
+  }
+
+  .dk-figure input[type='range']::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    margin-top: -6px;
+    border: 1.5px solid var(--dk-ink);
+    border-radius: 50%;
+    background: var(--dk-surface);
+    box-shadow: 0 1px 2px rgba(17, 24, 39, 0.18);
+  }
+
+  .dk-figure input[type='range']::-moz-range-track {
+    height: 2px;
+    border-radius: 1px;
+    background: var(--dk-rule);
+  }
+
+  .dk-figure input[type='range']::-moz-range-progress {
+    height: 2px;
+    background: var(--dk-ink);
+  }
+
+  .dk-figure input[type='range']::-moz-range-thumb {
+    width: 11px;
+    height: 11px;
+    border: 1.5px solid var(--dk-ink);
+    border-radius: 50%;
+    background: var(--dk-surface);
+  }
+
+  .dk-figure input[type='range']:focus-visible {
+    outline: 2px solid var(--dk-link);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  .dk-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .dk-actions button {
+    position: relative;
+    margin: 0;
+    padding: 0.2em 0.6em;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    color: var(--dk-link);
+    font: inherit;
+    cursor: pointer;
+    transition: background-color 120ms ease-out;
+  }
+
+  .dk-actions button + button::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 24%;
+    bottom: 24%;
+    width: 1px;
+    background: var(--dk-rule);
+  }
+
+  .dk-actions button:hover {
+    background-color: rgba(15, 23, 42, 0.02);
+  }
+
+  .dk-actions button:active {
+    background-color: rgba(15, 23, 42, 0.045);
+  }
+
+  .dk-actions button:focus-visible {
+    outline: 2px solid var(--dk-link);
+    outline-offset: 1px;
+  }
+
+  .dk-state {
+    margin: 0.8em 0 0;
+    text-align: left;
+    color: var(--dk-muted);
+  }
+
+  .dk-figure b {
+    font-weight: 600;
+    color: var(--dk-text);
+  }
+
+  .dk-dot {
+    padding: 0 0.45em;
+  }
+
+  .dk-panel {
+    margin: 1.3em 0 0;
+    min-width: 0;
+  }
+
+  .dk-panel figcaption {
+    margin-bottom: 0.45em;
+    text-align: center;
+    color: var(--dk-muted);
+  }
+
+  .dk-panel canvas {
+    display: block;
+    width: 100%;
+  }
+
+  #dk-time {
+    height: var(--dk-time-h);
+  }
+
+  #dk-spec {
+    height: var(--dk-spec-h);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .dk-figure {
+      --dk-ink: #f3f4f6;
+      --dk-text: #dbe5f0;
+      --dk-muted: #afbdcc;
+      --dk-rule: #343a43;
+      --dk-axis: #6b7684;
+      --dk-accent: #60a5fa;
+      --dk-mark: #f87171;
+      --dk-link: #93c5fd;
+      --dk-surface: #181c22;
+    }
+
+    .dk-actions button:hover {
+      background-color: rgba(255, 255, 255, 0.04);
+    }
+
+    .dk-actions button:active {
+      background-color: rgba(255, 255, 255, 0.08);
+    }
+  }
+
+  @media screen and (max-width: 780px) {
+    .dk-figure {
+      --dk-time-h: 140px;
+      --dk-spec-h: 230px;
+    }
+  }
+</style>
+<figure class="dk-figure">
+  <div class="dk-controls">
+    <div class="dk-slider">
+      <label for="dk-n">N</label>
+      <input id="dk-n" type="range" min="2" max="40" step="1" value="8" aria-label="Envelope length N in samples">
+    </div>
+    <div class="dk-actions">
+      <button type="button" id="dk-minus">N − 1</button>
+      <button type="button" id="dk-plus">N + 1</button>
+      <button type="button" id="dk-reset">Reset</button>
+    </div>
+  </div>
+
+  <p class="dk-state">
+    <i>N</i> = <b id="dk-nv">8</b> samples = <i>T</i> = <b id="dk-T">1.000</b> ms at <i>f</i><sub>s</sub> = 8 kHz<span class="dk-dot">·</span>peak |<i>D</i><sub><i>N</i></sub>| = <b id="dk-peak">8</b><span class="dk-dot">·</span>first zeros at <i>ω</i> = ±<b id="dk-z">0.250</b>π, i.e. ±<i>f</i><sub>s</sub>/<i>N</i> = ±<b id="dk-zh">1000</b> Hz<span class="dk-dot">·</span>main lobe <b id="dk-bw">2000</b> Hz = 2/<i>T</i> wide
+  </p>
+
+  <figure class="dk-panel">
+    <figcaption>The envelope rect<sub><i>N</i></sub>(<i>n</i>): the sonar keeps its tone switched on for <i>N</i> samples, then off.</figcaption>
+    <canvas id="dk-time" role="img" aria-label="Stem plot of the rectangular envelope: N samples equal to one, the rest zero"></canvas>
+  </figure>
+
+  <figure class="dk-panel">
+    <figcaption>|<i>D</i><sub><i>N</i></sub>(<i>e</i><sup><i>jω</i></sup>)| = |sin(<i>Nω</i>/2) / sin(<i>ω</i>/2)| over one period. Blue: the main lobe between the first zeros ±2π/<i>N</i>. Grey: the sidelobes, with zeros every 2π/<i>N</i>.</figcaption>
+    <canvas id="dk-spec" role="img" aria-label="Magnitude of the Dirichlet kernel: a main lobe of height N at zero frequency, between zeros at plus and minus 2 pi over N, and smaller sidelobes"></canvas>
+  </figure>
+
+  <script>
+    (() => {
+      const script = document.currentScript;
+      const root = script && script.closest('.dk-figure');
+      if (!root || root.dataset.dkReady) return;
+      root.dataset.dkReady = 'true';
+
+      const $ = (id) => root.querySelector('#' + id);
+      const slider = $('dk-n');
+      const timeCanvas = $('dk-time');
+      const specCanvas = $('dk-spec');
+
+      const FS = 8;        /* kHz */
+      const NSHOW = 44;    /* samples drawn in the time panel: n = −2 … 41 */
+      const NF = 1201;
+
+      const num = (value, digits) => {
+        let text = value.toFixed(digits);
+        if (/^-0(\.0+)?$/.test(text)) text = text.slice(1);
+        return text.replace('-', '−');
+      };
+
+      function palette() {
+        const style = getComputedStyle(root);
+        const read = (name) => style.getPropertyValue(name).trim();
+        return {
+          ink: read('--dk-ink'),
+          text: read('--dk-text'),
+          muted: read('--dk-muted'),
+          rule: read('--dk-rule'),
+          axis: read('--dk-axis'),
+          accent: read('--dk-accent'),
+          mark: read('--dk-mark'),
+          surface: read('--dk-surface'),
+          font: style.fontFamily
+        };
+      }
+
+      function prepare(canvas) {
+        const w = canvas.clientWidth;
+        const h = canvas.clientHeight;
+        if (!w || !h) return null;
+        const dpr = Math.max(1, window.devicePixelRatio || 1);
+        const pw = Math.round(w * dpr);
+        const ph = Math.round(h * dpr);
+        if (canvas.width !== pw || canvas.height !== ph) {
+          canvas.width = pw;
+          canvas.height = ph;
+        }
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+        return { ctx, w, h };
+      }
+
+      function stroke(ctx, x1, y1, x2, y2, color, width, dash) {
+        ctx.beginPath();
+        ctx.setLineDash(dash || []);
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.lineWidth = width;
+        ctx.strokeStyle = color;
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      function label(ctx, pal, str, x, y, size, color, align, italic, halo) {
+        ctx.font = (italic ? 'italic ' : '') + size + 'px ' + pal.font;
+        ctx.textAlign = align;
+        ctx.textBaseline = 'alphabetic';
+        if (halo) {
+          ctx.lineWidth = 4;
+          ctx.lineJoin = 'round';
+          ctx.strokeStyle = halo;
+          ctx.strokeText(str, x, y);
+        }
+        ctx.fillStyle = color;
+        ctx.fillText(str, x, y);
+      }
+
+      function dot(ctx, x, y, r, color) {
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, 2 * Math.PI);
+        ctx.fillStyle = color;
+        ctx.fill();
+      }
+
+      /* |sin(Nω/2) / sin(ω/2)|, with its limit N at ω = 0. */
+      function mag(N, om) {
+        const s = Math.sin(om / 2);
+        if (Math.abs(s) < 1e-9) return N;
+        return Math.abs(Math.sin((N * om) / 2) / s);
+      }
+
+      function drawTime(pal, N) {
+        const p = prepare(timeCanvas);
+        if (!p) return;
+        const { ctx, w, h } = p;
+        const L = 40;
+        const R = 16;
+        const top = 18;
+        const bottom = 30;
+        const pw = w - L - R;
+        const ph = h - top - bottom;
+        if (pw <= 0 || ph <= 0) return;
+
+        const n0 = -2;
+        const xAt = (n) => L + ((n - n0) / (NSHOW - 1)) * pw;
+        const yAt = (v) => top + ph * (1 - v / 1.25);
+
+        stroke(ctx, L, yAt(0), L + pw, yAt(0), pal.axis, 1);
+        stroke(ctx, L - 5, yAt(1), L, yAt(1), pal.axis, 1);
+        label(ctx, pal, '1', L - 9, yAt(1) + 4.5, 12, pal.muted, 'right', false);
+
+        for (let n = n0; n < n0 + NSHOW; n++) {
+          const on = n >= 0 && n < N;
+          const x = xAt(n);
+          if (on) {
+            stroke(ctx, x, yAt(0), x, yAt(1), pal.accent, 1.4);
+            dot(ctx, x, yAt(1), 3, pal.accent);
+          } else {
+            dot(ctx, x, yAt(0), 2.2, pal.axis);
+          }
+        }
+
+        /* The duration bracket over the on-samples. */
+        const by = yAt(1) - 10;
+        stroke(ctx, xAt(0), by, xAt(N - 1), by, pal.muted, 1);
+        stroke(ctx, xAt(0), by - 4, xAt(0), by + 4, pal.muted, 1);
+        stroke(ctx, xAt(N - 1), by - 4, xAt(N - 1), by + 4, pal.muted, 1);
+        label(ctx, pal, 'N = ' + N + ' samples, T = ' + num(N / FS, 3) + ' ms', (xAt(0) + xAt(N - 1)) / 2, by - 5, 13, pal.muted, 'center', false, pal.surface);
+
+        const every = pw / (NSHOW - 1) < 30 ? 5 : 1;
+        for (let n = 0; n < n0 + NSHOW - 2; n += every) {
+          label(ctx, pal, String(n), xAt(n), yAt(0) + 18, 12, pal.muted, 'center', false, pal.surface);
+        }
+        label(ctx, pal, 'n', L + pw + 4, yAt(0) + 18, 14, pal.text, 'right', true);
+      }
+
+      function drawSpec(pal, N) {
+        const p = prepare(specCanvas);
+        if (!p) return;
+        const { ctx, w, h } = p;
+        const L = 40;
+        const R = 16;
+        const top = 22;
+        const bottom = 46;
+        const pw = w - L - R;
+        const ph = h - top - bottom;
+        if (pw <= 0 || ph <= 0) return;
+
+        const xAt = (om) => L + ((om + Math.PI) / (2 * Math.PI)) * pw;
+        const YMAX = N * 1.15;
+        const yAt = (v) => top + ph * (1 - v / YMAX);
+        const z = (2 * Math.PI) / N;
+
+        stroke(ctx, L, yAt(0), L + pw, yAt(0), pal.axis, 1);
+        stroke(ctx, xAt(0), top, xAt(0), yAt(0), pal.rule, 1);
+
+        /* Sidelobes in grey, then the main lobe in the accent colour. */
+        const curve = (from, to, color, width) => {
+          ctx.beginPath();
+          let started = false;
+          for (let i = 0; i < NF; i++) {
+            const om = -Math.PI + (2 * Math.PI * i) / (NF - 1);
+            if (om < from - 1e-12 || om > to + 1e-12) continue;
+            const x = xAt(om);
+            const y = yAt(mag(N, om));
+            if (!started) {
+              ctx.moveTo(x, y);
+              started = true;
+            } else {
+              ctx.lineTo(x, y);
+            }
+          }
+          ctx.strokeStyle = color;
+          ctx.lineWidth = width;
+          ctx.stroke();
+        };
+        curve(-Math.PI, -z, pal.muted, 1.2);
+        curve(z, Math.PI, pal.muted, 1.2);
+        curve(-z, z, pal.accent, 2);
+
+        /* All zeros, at multiples of 2π/N. */
+        for (let k = 1; k * z <= Math.PI + 1e-9; k++) {
+          [-1, 1].forEach((s) => {
+            if (k * z < Math.PI - 1e-9 || s === 1) dot(ctx, xAt(s * k * z), yAt(0), 1.8, pal.muted);
+          });
+        }
+
+        /* The peak N, and the first zeros ±2π/N. */
+        stroke(ctx, xAt(0) - 6, yAt(N), xAt(0) + 6, yAt(N), pal.mark, 1);
+        label(ctx, pal, 'N = ' + N, xAt(0) + 10, yAt(N) + 4.5, 13, pal.mark, 'left', true, pal.surface);
+        [-1, 1].forEach((s) => {
+          stroke(ctx, xAt(s * z), yAt(0), xAt(s * z), yAt(N * 0.55), pal.mark, 1, [3, 3]);
+          dot(ctx, xAt(s * z), yAt(0), 3, pal.mark);
+        });
+        label(ctx, pal, '−2π/N', xAt(-z) - 4, yAt(N * 0.55) - 4, 13, pal.mark, 'right', true, pal.surface);
+        label(ctx, pal, '2π/N', xAt(z) + 4, yAt(N * 0.55) - 4, 13, pal.mark, 'left', true, pal.surface);
+        const my = yAt(N * 0.4);
+        stroke(ctx, xAt(-z), my, xAt(z), my, pal.accent, 1);
+        label(ctx, pal, 'main lobe', xAt(z) + 6, my + 4.5, 13, pal.accent, 'left', false, pal.surface);
+
+        /* Two scales under the axis: ω in rad/sample and f in kHz. */
+        const ticks = [-1, -0.5, 0, 0.5, 1];
+        ticks.forEach((t) => {
+          const x = xAt(t * Math.PI);
+          stroke(ctx, x, yAt(0), x, yAt(0) + 4, pal.axis, 1);
+          const name = t === 0 ? '0' : (t < 0 ? '−' : '') + (Math.abs(t) === 1 ? 'π' : 'π/2');
+          label(ctx, pal, name, x, yAt(0) + 17, 12, pal.muted, 'center', true, pal.surface);
+          label(ctx, pal, num((t * FS) / 2, 0) + ' kHz', x, yAt(0) + 33, 12, pal.muted, 'center', false, pal.surface);
+        });
+        label(ctx, pal, 'ω', L + pw, yAt(0) - 8, 14, pal.text, 'right', true, pal.surface);
+      }
+
+      function render() {
+        const pal = palette();
+        const N = parseInt(slider.value, 10);
+        slider.style.setProperty('--dk-fill', (((N - 2) / 38) * 100).toFixed(1) + '%');
+        $('dk-nv').textContent = N;
+        $('dk-T').textContent = num(N / FS, 3);
+        $('dk-peak').textContent = N;
+        $('dk-z').textContent = num(2 / N, 3);
+        $('dk-zh').textContent = num((FS * 1000) / N, 0);
+        $('dk-bw').textContent = num((2 * FS * 1000) / N, 0);
+        drawTime(pal, N);
+        drawSpec(pal, N);
+      }
+
+      const setN = (n) => {
+        slider.value = Math.max(2, Math.min(40, n));
+        render();
+      };
+      slider.addEventListener('input', render);
+      $('dk-minus').addEventListener('click', () => setN(parseInt(slider.value, 10) - 1));
+      $('dk-plus').addEventListener('click', () => setN(parseInt(slider.value, 10) + 1));
+      $('dk-reset').addEventListener('click', () => setN(8));
+
+      if ('ResizeObserver' in window) {
+        const observer = new ResizeObserver(render);
+        observer.observe(timeCanvas);
+        observer.observe(specCanvas);
+      } else {
+        window.addEventListener('resize', render);
+      }
+
+      const dark = window.matchMedia('(prefers-color-scheme: dark)');
+      if (dark.addEventListener) dark.addEventListener('change', render);
+
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);
+
+      render();
+    })();
+  </script>
+</figure>

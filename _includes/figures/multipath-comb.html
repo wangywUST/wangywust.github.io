@@ -1,0 +1,600 @@
+<!--
+  Interactive figure — a two-path channel multiplies a ship's radiated
+  spectrum.
+
+  Top panel: the water column in cross-section.  A ship's propeller near
+  the surface radiates noise; a moored hydrophone hears it along the direct
+  path and after one seabed reflection, drawn by the mirror-image
+  construction.  The extra path length sets the extra delay D samples.
+  Bottom panel, three rows on one frequency axis (0 … fs/2):
+    |X|  the radiated spectrum — a broadband floor and machinery lines,
+    |H|  the channel h(n) = δ(n) + g δ(n − D), |H| = |1 + g e^{−jωD}|,
+    |Y|  what the hydrophone records, |Y| = |H| |X| (convolution property).
+
+  Included inline with Jekyll's include tag; scoped under .mc-figure; the
+  script finds its own figure through document.currentScript, so the same
+  fragment also serves multipath_comb_interactive.html.
+-->
+<style>
+  .mc-figure {
+    --mc-ink: #111827;
+    --mc-text: #26364a;
+    --mc-muted: #52647a;
+    --mc-rule: #d6dce4;
+    --mc-axis: #9aa5b4;
+    --mc-p1: #2563eb;
+    --mc-p2: #0f9f76;
+    --mc-line: #d32f2f;
+    --mc-link: #1e40af;
+    --mc-surface: #ffffff;
+    --mc-scene-h: 230px;
+    --mc-spec-h: 420px;
+
+    margin: 1.8em 0 1.4em;
+    font-size: 18px;
+    line-height: 1.5;
+    color: var(--mc-text);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  .mc-figure *,
+  .mc-figure *::before,
+  .mc-figure *::after {
+    box-sizing: border-box;
+  }
+
+  .mc-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5em 1.6em;
+    padding: 0.55em 0;
+    border-top: 1px solid var(--mc-rule);
+    border-bottom: 1px solid var(--mc-rule);
+  }
+
+  .mc-slider {
+    flex: 1 1 240px;
+    max-width: 340px;
+    display: flex;
+    align-items: center;
+    gap: 0.8em;
+    min-width: 0;
+  }
+
+  .mc-slider label {
+    font-style: italic;
+    white-space: nowrap;
+  }
+
+  .mc-figure input[type='range'] {
+    -webkit-appearance: none;
+    appearance: none;
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 24px;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .mc-figure input[type='range']::-webkit-slider-runnable-track {
+    height: 2px;
+    border-radius: 1px;
+    background: linear-gradient(
+      to right,
+      var(--mc-ink) var(--mc-fill, 50%),
+      var(--mc-rule) var(--mc-fill, 50%)
+    );
+  }
+
+  .mc-figure input[type='range']::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    margin-top: -6px;
+    border: 1.5px solid var(--mc-ink);
+    border-radius: 50%;
+    background: var(--mc-surface);
+    box-shadow: 0 1px 2px rgba(17, 24, 39, 0.18);
+  }
+
+  .mc-figure input[type='range']::-moz-range-track {
+    height: 2px;
+    border-radius: 1px;
+    background: var(--mc-rule);
+  }
+
+  .mc-figure input[type='range']::-moz-range-progress {
+    height: 2px;
+    background: var(--mc-ink);
+  }
+
+  .mc-figure input[type='range']::-moz-range-thumb {
+    width: 11px;
+    height: 11px;
+    border: 1.5px solid var(--mc-ink);
+    border-radius: 50%;
+    background: var(--mc-surface);
+  }
+
+  .mc-figure input[type='range']:focus-visible {
+    outline: 2px solid var(--mc-link);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  .mc-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .mc-actions button {
+    position: relative;
+    margin: 0;
+    padding: 0.2em 0.6em;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    color: var(--mc-link);
+    font: inherit;
+    cursor: pointer;
+    transition: background-color 120ms ease-out;
+  }
+
+  .mc-actions button + button::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 24%;
+    bottom: 24%;
+    width: 1px;
+    background: var(--mc-rule);
+  }
+
+  .mc-actions button:hover {
+    background-color: rgba(15, 23, 42, 0.02);
+  }
+
+  .mc-actions button:active {
+    background-color: rgba(15, 23, 42, 0.045);
+  }
+
+  .mc-actions button:focus-visible {
+    outline: 2px solid var(--mc-link);
+    outline-offset: 1px;
+  }
+
+  .mc-state {
+    margin: 0.8em 0 0;
+    text-align: left;
+    color: var(--mc-muted);
+  }
+
+  .mc-figure b {
+    font-weight: 600;
+    color: var(--mc-text);
+  }
+
+  .mc-dot {
+    padding: 0 0.45em;
+  }
+
+  .mc-panel {
+    margin: 1.3em 0 0;
+    min-width: 0;
+  }
+
+  .mc-panel figcaption {
+    margin-bottom: 0.45em;
+    text-align: center;
+    color: var(--mc-muted);
+  }
+
+  .mc-panel canvas {
+    display: block;
+    width: 100%;
+  }
+
+  #mc-scene {
+    height: var(--mc-scene-h);
+  }
+
+  #mc-spec {
+    height: var(--mc-spec-h);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .mc-figure {
+      --mc-ink: #f3f4f6;
+      --mc-text: #dbe5f0;
+      --mc-muted: #afbdcc;
+      --mc-rule: #343a43;
+      --mc-axis: #6b7684;
+      --mc-p1: #60a5fa;
+      --mc-p2: #34d399;
+      --mc-line: #f87171;
+      --mc-link: #93c5fd;
+      --mc-surface: #181c22;
+    }
+
+    .mc-actions button:hover {
+      background-color: rgba(255, 255, 255, 0.04);
+    }
+
+    .mc-actions button:active {
+      background-color: rgba(255, 255, 255, 0.08);
+    }
+  }
+
+  @media screen and (max-width: 780px) {
+    .mc-figure {
+      --mc-scene-h: 190px;
+      --mc-spec-h: 360px;
+    }
+  }
+</style>
+<figure class="mc-figure">
+  <div class="mc-controls">
+    <div class="mc-slider">
+      <label for="mc-d"><i>D</i></label>
+      <input id="mc-d" type="range" min="1" max="16" step="1" value="4" aria-label="Extra delay of the seabed path, in samples">
+    </div>
+    <div class="mc-slider">
+      <label for="mc-g"><i>g</i></label>
+      <input id="mc-g" type="range" min="0.1" max="0.95" step="0.05" value="0.5" aria-label="Gain of the seabed reflection">
+    </div>
+    <div class="mc-actions">
+      <button type="button" id="mc-reset">Reset</button>
+    </div>
+  </div>
+
+  <p class="mc-state">
+    seabed depth <b id="mc-depth">10.6</b> m<span class="mc-dot">·</span>extra path <b id="mc-dl">0.75</b> m = <b id="mc-tau">0.500</b> ms = <i>D</i> = <b id="mc-dv">4</b> samples<span class="mc-dot">·</span>notches at <b id="mc-notch">1.00, 3.00</b> kHz, spaced <i>f</i><sub>s</sub>/<i>D</i> = <b id="mc-sp">2.00</b> kHz
+  </p>
+  <p class="mc-state">
+    received line levels, |<i>H</i>| at each line: <b id="mc-lines">…</b>
+  </p>
+
+  <figure class="mc-panel">
+    <figcaption>A ship's propeller near the surface radiates noise; a moored hydrophone hears it along the direct path and after one reflection from the seabed. Raising <i>D</i> lowers the seabed, which lengthens the reflected path by <i>c</i><i>D</i><i>T</i><sub>s</sub> with <i>c</i> ≈ 1500 m/s and <i>f</i><sub>s</sub> = 8 kHz.</figcaption>
+    <canvas id="mc-scene" role="img" aria-label="Cross-section of the water column: a ship's propeller near the surface, a moored hydrophone, the direct path and a seabed-reflected path"></canvas>
+  </figure>
+
+  <figure class="mc-panel">
+    <figcaption>Three spectra on one frequency axis, 0 to <i>f</i><sub>s</sub>/2. Top: what the ship radiates, a broadband floor and machinery lines at multiples of 600 Hz. Middle: the channel |<i>H</i>| = |1 + <i>g</i><i>e</i><sup>−<i>jωD</i></sup>|. Bottom: what the hydrophone records, the product of the two.</figcaption>
+    <canvas id="mc-spec" role="img" aria-label="Three stacked spectra: the radiated spectrum with lines, the comb-shaped channel magnitude, and their product"></canvas>
+  </figure>
+
+  <script>
+    (() => {
+      const script = document.currentScript;
+      const root = script && script.closest('.mc-figure');
+      if (!root || root.dataset.mcReady) return;
+      root.dataset.mcReady = 'true';
+
+      const $ = (id) => root.querySelector('#' + id);
+      const dSlider = $('mc-d');
+      const gSlider = $('mc-g');
+      const resetBtn = $('mc-reset');
+      const scene = $('mc-scene');
+      const spec = $('mc-spec');
+
+      const FS = 8;      /* kHz */
+      const C = 1.5;     /* metres per ms */
+      const ZS = 3;      /* propeller depth, m */
+      const ZR = 8;      /* hydrophone depth, m */
+      const XR = 40;     /* horizontal range, m */
+      const LINES = [0.6, 1.2, 1.8, 2.4, 3.0, 3.6];   /* kHz */
+      const NF = 801;
+
+      const num = (value, digits) => {
+        let text = value.toFixed(digits);
+        if (/^-0(\.0+)?$/.test(text)) text = text.slice(1);
+        return text.replace('-', '−');
+      };
+
+      function palette() {
+        const style = getComputedStyle(root);
+        const read = (name) => style.getPropertyValue(name).trim();
+        return {
+          ink: read('--mc-ink'),
+          text: read('--mc-text'),
+          muted: read('--mc-muted'),
+          rule: read('--mc-rule'),
+          axis: read('--mc-axis'),
+          p1: read('--mc-p1'),
+          p2: read('--mc-p2'),
+          line: read('--mc-line'),
+          surface: read('--mc-surface'),
+          font: style.fontFamily
+        };
+      }
+
+      function prepare(canvas) {
+        const w = canvas.clientWidth;
+        const h = canvas.clientHeight;
+        if (!w || !h) return null;
+        const dpr = Math.max(1, window.devicePixelRatio || 1);
+        const pw = Math.round(w * dpr);
+        const ph = Math.round(h * dpr);
+        if (canvas.width !== pw || canvas.height !== ph) {
+          canvas.width = pw;
+          canvas.height = ph;
+        }
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+        return { ctx, w, h };
+      }
+
+      function stroke(ctx, x1, y1, x2, y2, color, width, dash) {
+        ctx.beginPath();
+        ctx.setLineDash(dash || []);
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.lineWidth = width;
+        ctx.strokeStyle = color;
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      function label(ctx, pal, str, x, y, size, color, align, italic, halo) {
+        ctx.font = (italic ? 'italic ' : '') + size + 'px ' + pal.font;
+        ctx.textAlign = align;
+        ctx.textBaseline = 'alphabetic';
+        if (halo) {
+          ctx.lineWidth = 4;
+          ctx.lineJoin = 'round';
+          ctx.strokeStyle = halo;
+          ctx.strokeText(str, x, y);
+        }
+        ctx.fillStyle = color;
+        ctx.fillText(str, x, y);
+      }
+
+      function dot(ctx, x, y, r, color) {
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, 2 * Math.PI);
+        ctx.fillStyle = color;
+        ctx.fill();
+      }
+
+      /* Geometry from the delay: the reflected path is D·Ts·c longer than
+         the direct one; the mirror-image construction gives the seabed
+         depth that makes it so. */
+      function channel() {
+        const D = parseInt(dSlider.value, 10);
+        const g = parseFloat(gSlider.value);
+        const L0 = Math.hypot(XR, ZR - ZS);
+        const dl = (C * D) / FS;
+        const L1 = L0 + dl;
+        const depth = (Math.sqrt(L1 * L1 - XR * XR) + ZS + ZR) / 2;
+        const mirror = 2 * depth - ZS;
+        const xb = (XR * (mirror - depth)) / (mirror - ZR);
+        return { D, g, L0, L1, dl, depth, xb, tau: D / FS };
+      }
+
+      /* The ship's radiated spectrum: a smooth broadband floor. */
+      const floor = (f) => 0.32 / (1 + (f / 1.6) * (f / 1.6)) + 0.06;
+      const H = (ch, f) => {
+        const om = (2 * Math.PI * f) / FS;
+        return Math.hypot(1 + ch.g * Math.cos(om * ch.D), ch.g * Math.sin(om * ch.D));
+      };
+
+      function drawScene(pal, ch) {
+        const p = prepare(scene);
+        if (!p) return;
+        const { ctx, w, h } = p;
+        const L = 44;
+        const R = 70;
+        const top = 34;
+        const bottom = 26;
+        if (w - L - R <= 0) return;
+
+        const ZMAX = 15;
+        const px = (xm) => L + (xm / XR) * (w - L - R);
+        const py = (zm) => top + (zm / ZMAX) * (h - top - bottom);
+
+        [5, 10, 15].forEach((zm) => {
+          stroke(ctx, L - 6, py(zm), L, py(zm), pal.axis, 1);
+          label(ctx, pal, zm + ' m', L - 10, py(zm) + 4.5, 12, pal.muted, 'right', false);
+        });
+
+        stroke(ctx, L, py(0), w - 8, py(0), pal.axis, 1);
+        stroke(ctx, L, py(ch.depth), w - 8, py(ch.depth), pal.axis, 1);
+        for (let x = L; x < w - 8; x += 26) {
+          stroke(ctx, x, py(ch.depth), x - 7, py(ch.depth) + 7, pal.axis, 1);
+        }
+        label(ctx, pal, 'seabed', w - 10, py(ch.depth) + 18, 13, pal.muted, 'right', false, pal.surface);
+
+        /* The ship: a hull on the surface, the propeller below it. */
+        const sx = px(0);
+        ctx.beginPath();
+        ctx.moveTo(sx - 26, py(0) - 9);
+        ctx.lineTo(sx + 22, py(0) - 9);
+        ctx.lineTo(sx + 14, py(0));
+        ctx.lineTo(sx - 20, py(0));
+        ctx.closePath();
+        ctx.strokeStyle = pal.text;
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        stroke(ctx, sx - 16, py(0), sx - 16, py(ZS), pal.axis, 1);
+        dot(ctx, sx - 16, py(ZS), 3.5, pal.text);
+        label(ctx, pal, 'target ship', sx + 26, py(0) - 12, 13, pal.muted, 'left', false);
+        const S = [px(0) - 16, py(ZS)];
+
+        /* The moored hydrophone. */
+        const Rx = [px(XR), py(ZR)];
+        stroke(ctx, Rx[0], Rx[1], Rx[0], py(ch.depth), pal.axis, 1, [3, 3]);
+        ctx.beginPath();
+        ctx.arc(Rx[0], Rx[1], 5, 0, 2 * Math.PI);
+        ctx.strokeStyle = pal.text;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        dot(ctx, Rx[0], Rx[1], 1.5, pal.text);
+        label(ctx, pal, 'hydrophone', Rx[0], Rx[1] - 12, 13, pal.muted, 'center', false, pal.surface);
+
+        /* Direct path, and the seabed path through its reflection point. */
+        stroke(ctx, S[0], S[1], Rx[0], Rx[1], pal.p1, 1.5);
+        const B = [px(ch.xb), py(ch.depth)];
+        ctx.beginPath();
+        ctx.moveTo(S[0], S[1]);
+        ctx.lineTo(B[0], B[1]);
+        ctx.lineTo(Rx[0], Rx[1]);
+        ctx.strokeStyle = pal.p2;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        dot(ctx, B[0], B[1], 2.5, pal.p2);
+
+        label(ctx, pal, 'direct ' + num(ch.L0, 2) + ' m', (S[0] + Rx[0]) / 2, (S[1] + Rx[1]) / 2 - 8, 13, pal.p1, 'center', false, pal.surface);
+        label(ctx, pal, 'seabed ' + num(ch.L1, 2) + ' m, gain g = ' + num(ch.g, 2), B[0], B[1] - 10, 13, pal.p2, 'center', false, pal.surface);
+      }
+
+      function drawSpec(pal, ch) {
+        const p = prepare(spec);
+        if (!p) return;
+        const { ctx, w, h } = p;
+        const L = 44;
+        const R = 16;
+        const top = 8;
+        const bottom = 30;
+        const gap = 18;
+        const pw = w - L - R;
+        const rowH = (h - top - bottom - 2 * gap) / 3;
+        if (pw <= 0 || rowH <= 0) return;
+
+        const xAt = (f) => L + (f / (FS / 2)) * pw;
+        const rows = [
+          { name: '|X|  radiated', max: 1.15 },
+          { name: '|H|  channel', max: 2 },
+          { name: '|Y| = |H||X|  received', max: 1.15 * 1.95 }
+        ];
+        const yAt = (r, v) => top + r * (rowH + gap) + rowH * (1 - v / rows[r].max);
+
+        /* Notches of |H|: ωD = (2k + 1)π, i.e. f = (2k + 1) fs / (2D). */
+        const notches = [];
+        for (let k = 0; ; k++) {
+          const f = ((2 * k + 1) * FS) / (2 * ch.D);
+          if (f > FS / 2 + 1e-9) break;
+          notches.push(f);
+        }
+        notches.forEach((f) => {
+          stroke(ctx, xAt(f), top, xAt(f), top + 3 * rowH + 2 * gap, pal.rule, 1, [3, 3]);
+        });
+
+        rows.forEach((row, r) => {
+          stroke(ctx, L, yAt(r, 0), L + pw, yAt(r, 0), pal.axis, 1);
+          stroke(ctx, L, yAt(r, 0), L, yAt(r, row.max), pal.axis, 1);
+          label(ctx, pal, row.name, L + 6, yAt(r, row.max) + 13, 14, pal.text, 'left', true, pal.surface);
+        });
+        [1].forEach((v) => {
+          [0, 1, 2].forEach((r) => {
+            stroke(ctx, L - 5, yAt(r, v), L, yAt(r, v), pal.axis, 1);
+            label(ctx, pal, '1', L - 9, yAt(r, v) + 4.5, 12, pal.muted, 'right', false);
+          });
+        });
+
+        const curve = (r, fn, color, width) => {
+          ctx.beginPath();
+          for (let i = 0; i < NF; i++) {
+            const f = (i * FS) / 2 / (NF - 1);
+            const y = yAt(r, Math.min(rows[r].max, fn(f)));
+            if (i === 0) ctx.moveTo(xAt(f), y);
+            else ctx.lineTo(xAt(f), y);
+          }
+          ctx.strokeStyle = color;
+          ctx.lineWidth = width;
+          ctx.stroke();
+        };
+
+        curve(0, floor, pal.ink, 1.2);
+        curve(1, (f) => H(ch, f), pal.p2, 1.6);
+        stroke(ctx, L, yAt(1, 1), L + pw, yAt(1, 1), pal.rule, 1);
+        curve(2, (f) => floor(f) * H(ch, f), pal.ink, 1.2);
+
+        /* The machinery lines: height 1 at the source, |H| at the hydrophone. */
+        LINES.forEach((f) => {
+          const x = xAt(f);
+          stroke(ctx, x, yAt(0, floor(f)), x, yAt(0, 1), pal.line, 1.6);
+          dot(ctx, x, yAt(0, 1), 2.5, pal.line);
+          const hv = H(ch, f);
+          stroke(ctx, x, yAt(1, 0), x, yAt(1, hv), pal.rule, 1);
+          dot(ctx, x, yAt(1, hv), 2.5, pal.line);
+          stroke(ctx, x, yAt(2, floor(f) * hv), x, yAt(2, hv), pal.line, 1.6);
+          dot(ctx, x, yAt(2, hv), 2.5, pal.line);
+        });
+
+        for (let f = 0; f <= 4; f += 0.5) {
+          const yb = yAt(2, 0);
+          stroke(ctx, xAt(f), yb, xAt(f), yb + 4, pal.axis, 1);
+          label(ctx, pal, num(f, 1), xAt(f), yb + 17, 12, pal.muted, 'center', false);
+        }
+        label(ctx, pal, 'f (kHz)', w - R, yAt(2, 0) - 8, 12, pal.muted, 'right', false, pal.surface);
+      }
+
+      function fill(slider) {
+        const lo = parseFloat(slider.min);
+        const hi = parseFloat(slider.max);
+        const v = parseFloat(slider.value);
+        slider.style.setProperty('--mc-fill', (((v - lo) / (hi - lo)) * 100).toFixed(1) + '%');
+      }
+
+      function render() {
+        const pal = palette();
+        const ch = channel();
+        fill(dSlider);
+        fill(gSlider);
+
+        $('mc-depth').textContent = num(ch.depth, 1);
+        $('mc-dl').textContent = num(ch.dl, 2);
+        $('mc-tau').textContent = num(ch.tau, 3);
+        $('mc-dv').textContent = ch.D;
+        const notches = [];
+        for (let k = 0; ; k++) {
+          const f = ((2 * k + 1) * FS) / (2 * ch.D);
+          if (f > FS / 2 + 1e-9) break;
+          notches.push(f);
+        }
+        $('mc-notch').textContent =
+          notches.length > 6
+            ? notches.slice(0, 5).map((f) => num(f, 2)).join(', ') + ', …'
+            : notches.map((f) => num(f, 2)).join(', ');
+        $('mc-sp').textContent = num(FS / ch.D, 2);
+        $('mc-lines').textContent = LINES.map((f) => {
+          const hv = H(ch, f);
+          return num(f, 1) + ' kHz ×' + num(hv, 2) + ' (' + num(20 * Math.log10(hv), 1) + ' dB)';
+        }).join(' · ');
+
+        drawScene(pal, ch);
+        drawSpec(pal, ch);
+      }
+
+      dSlider.addEventListener('input', render);
+      gSlider.addEventListener('input', render);
+      resetBtn.addEventListener('click', () => {
+        dSlider.value = 4;
+        gSlider.value = 0.5;
+        render();
+      });
+
+      if ('ResizeObserver' in window) {
+        const observer = new ResizeObserver(render);
+        observer.observe(scene);
+        observer.observe(spec);
+      } else {
+        window.addEventListener('resize', render);
+      }
+
+      const dark = window.matchMedia('(prefers-color-scheme: dark)');
+      if (dark.addEventListener) dark.addEventListener('change', render);
+
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);
+
+      render();
+    })();
+  </script>
+</figure>

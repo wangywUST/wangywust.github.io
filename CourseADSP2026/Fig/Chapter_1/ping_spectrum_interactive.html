@@ -1,0 +1,64 @@
+---
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The spectrum of an intercepted sonar ping</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  body {
+    margin: 0;
+    padding: 36px 20px 56px;
+    background: #ffffff;
+    color: #000000;
+    font-family: 'Crimson Pro', Georgia, 'Times New Roman', Times, serif;
+    font-size: 22px;
+    line-height: 1.7;
+  }
+
+  main {
+    max-width: 1040px;
+    margin: 0 auto;
+  }
+
+  h1 {
+    margin: 0 0 0.5em;
+    font-size: 1.8rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  p {
+    margin: 0 0 1.2em;
+    text-align: justify;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    body {
+      background: #111418;
+      color: #e5e7eb;
+    }
+  }
+</style>
+</head>
+<body>
+<!--
+  Standalone copy of the figure that chapter 1 embeds inline.  The figure
+  itself lives in _includes/figures/ping-spectrum.html; this page only
+  gives it the page's typeface and a short introduction, so the two
+  can never drift apart.
+-->
+<main>
+  <h1>The spectrum of an intercepted sonar ping</h1>
+  <p>A hydrophone records 40&nbsp;ms of sea noise at 8&nbsp;kHz, and a CW ping from a distant active sonar arrives somewhere inside the record. The ping is a cosine of frequency <i>f</i><sub>0</sub> under a rectangular envelope of duration <i>T</i>. Move <i>f</i><sub>0</sub>, <i>T</i> and the arrival time <i>t</i><sub>0</sub>, and watch what each does to the magnitude spectrum.</p>
+
+  {% include figures/ping-spectrum.html %}
+
+  <p>The cosine moves the envelope&rsquo;s spectrum to &plusmn;<i>f</i><sub>0</sub>, so the lobe centre measures the ping&rsquo;s frequency. The main lobe is 2/<i>T</i> wide, so its width measures the duration. The arrival time changes only the phase, never the magnitude.</p>
+</main>
+</body>
+</html>

@@ -18,16 +18,13 @@
 - [Part I: Digital Signals and DSP Overview](#part-i-digital-signals-and-dsp-overview)
   - [1.1 Basic Types and Examples of Digital Signals](#11-basic-types-and-examples-of-digital-signals)
     - [1.1.1 Speech Signals](#111-speech-signals)
-    - [1.1.2 Image Signals](#112-image-signals)
-    - [1.1.3 Video Signals](#113-video-signals)
-    - [1.1.4 Underwater Acoustic Signals](#114-underwater-acoustic-signals)
-    - [1.1.5 Active Sonar Pulses](#115-active-sonar-pulses)
+    - [1.1.2 Underwater Acoustic Signals](#112-underwater-acoustic-signals)
+    - [1.1.3 Active Sonar Pulses](#113-active-sonar-pulses)
   - [1.2 Applications of Digital Signal Processing](#12-applications-of-digital-signal-processing)
   - [1.3 General Digital Signal Processing System](#13-general-digital-signal-processing-system)
     - [1.3.1 System Pipeline](#131-system-pipeline)
     - [1.3.2 Sampling Theorem and Bandlimited Condition](#132-sampling-theorem-and-bandlimited-condition)
     - [1.3.3 Bandpass Signals and the Bandpass Sampling Theorem](#133-bandpass-signals-and-the-bandpass-sampling-theorem)
-    - [1.3.4 Spectral Translation: Up-Conversion and the Apparent Doubling of Bandwidth](#134-spectral-translation-up-conversion-and-the-apparent-doubling-of-bandwidth)
   - [1.4 Elementary Sequences (Fundamental Building Blocks)](#14-elementary-sequences-fundamental-building-blocks)
     - [1.4.1 Unit Impulse $\delta(n)$](#141-unit-impulse-deltan)
     - [1.4.2 Unit Step $u(n)$](#142-unit-step-un)
@@ -58,22 +55,15 @@
       - [Numerical Example: What Goes Wrong When $N$ Is Too Small?](#numerical-example-what-goes-wrong-when-n-is-too-small)
     - [2.3.3 Main Properties and Uses of the DFT](#233-main-properties-and-uses-of-the-dft)
   - [2.4 Fast Fourier Transform (FFT)](#24-fast-fourier-transform-fft)
-    - [2.4.4 Divide-and-Conquer Strategy and Twiddle Factor Properties](#244-divide-and-conquer-strategy-and-twiddle-factor-properties)
-    - [2.4.5 Radix-2 DIT and DIF FFT](#245-radix-2-dit-and-dif-fft)
+    - [2.4.1 Divide-and-Conquer Strategy and Twiddle Factor Properties](#241-divide-and-conquer-strategy-and-twiddle-factor-properties)
+    - [2.4.2 Radix-2 DIT and DIF FFT](#242-radix-2-dit-and-dif-fft)
       - [Decimation-in-Time (DIT) FFT](#decimation-in-time-dit-fft)
       - [Decimation-in-Frequency (DIF) FFT](#decimation-in-frequency-dif-fft)
-    - [2.4.1 How Much Faster Is FFT than Direct DFT on a CPU?](#241-how-much-faster-is-fft-than-direct-dft-on-a-cpu)
+    - [2.4.3 Computational Complexity](#243-computational-complexity)
+    - [2.4.4 Bit-Reversal Permutation](#244-bit-reversal-permutation)
+    - [2.4.5 How Much Faster Is the FFT on a CPU?](#245-how-much-faster-is-the-fft-on-a-cpu)
       - [CPU experiment: matrix DFT versus NumPy FFT](#cpu-experiment-matrix-dft-versus-numpy-fft)
-    - [2.4.2 Is FFT Actually Deployed on CPUs in Real Systems?](#242-is-fft-actually-deployed-on-cpus-in-real-systems)
-    - [2.4.3 When Can a GPU Greatly Accelerate FFT?](#243-when-can-a-gpu-greatly-accelerate-fft)
-      - [Case 1: many independent transforms](#case-1-many-independent-transforms)
-      - [Case 2: one sufficiently large transform](#case-2-one-sufficiently-large-transform)
-      - [Case 3: the data already resides on the GPU](#case-3-the-data-already-resides-on-the-gpu)
-      - [Why GPU FFT is not identical to neural-network acceleration](#why-gpu-fft-is-not-identical-to-neural-network-acceleration)
-      - [GPU, FPGA, and DSP are all parallel](#gpu-fpga-and-dsp-are-all-parallel)
-      - [Practical decision guide](#practical-decision-guide)
-    - [2.4.6 Computational Complexity](#246-computational-complexity)
-    - [2.4.7 Bit-Reversal Permutation](#247-bit-reversal-permutation)
+    - [2.4.6 Where Does the FFT Run in a Sonar Receiver?](#246-where-does-the-fft-run-in-a-sonar-receiver)
 - [Part III: Digital Filter Structures and Design](#part-iii-digital-filter-structures-and-design)
   - [3.0 Characterizing Discrete-Time Systems](#30-characterizing-discrete-time-systems)
     - [3.0.1 The Difference Equation — Computational Recipe for a Filter](#301-the-difference-equation--computational-recipe-for-a-filter)
@@ -106,7 +96,7 @@
     - [4.3.2 Four Types of Linear-Phase FIR Filters](#432-four-types-of-linear-phase-fir-filters)
     - [4.3.3 Applicable Filter Types per Class](#433-applicable-filter-types-per-class)
   - [4.4 Positive Semi-Definite Sequences](#44-positive-semi-definite-sequences)
-    - [4.4.1 Autocorrelation Sequences and Power Spectral Non-Negativity](#441-autocorrelation-sequences-and-power-spectral-non-negativity)
+    - [4.4.1 Autocorrelation Sequences and Spectral Non-Negativity](#441-autocorrelation-sequences-and-spectral-non-negativity)
     - [4.4.2 Theorem 1.2: Zero Pairing in Rational Positive Semi-Definite Sequences](#442-theorem-12-zero-pairing-in-rational-positive-semi-definite-sequences)
 - [Chapter 1 Summary](#chapter-1-summary)
   - [Looking Ahead](#looking-ahead)
@@ -125,10 +115,10 @@ All symbols used in this chapter are collected below. Where one symbol carries d
 | $n$ | Discrete time index ($n \in \mathbb{Z}$) | sample |
 | $f$ | [Analog cyclic frequency](#sym-f) | Hz |
 | $f_s = 1/T_s$ | [Sampling rate](#sym-fs) | Hz |
-| $f_c$ | [Carrier frequency (§1.3.4)](#134-spectral-translation-up-conversion-and-the-apparent-doubling-of-bandwidth) | Hz |
 | $f_1,\, f_2$ | [Lower/upper band edges of a bandpass signal (§1.3.3)](#133-bandpass-signals-and-the-bandpass-sampling-theorem) | Hz |
 | $T_s = 1/f_s$ | [Sampling period](#sym-fs) | s/sample |
 | $B$ | [Signal bandwidth (one-sided baseband)](#sym-B) | Hz |
+| $T$ | **(a)** [Pulse duration of a sonar ping (§1.1.3, §2.1.2)](#sym-rect); **(b)** [Record length $N/f_s$ (§2.1.2)](#212-main-properties-of-the-dtft) | s |
 | $\Omega = 2\pi f \in [-\pi/T_s,\,\pi/T_s]$ | [Analog angular frequency](#sym-Omega) | rad/s |
 | $\omega = \Omega T_s \in [-\pi,\pi]$ | [Digital angular frequency](#how-to-interpret-radsample) | rad/sample |
 | $\omega_k = 2\pi k/N$ | $k$-th [DFT frequency bin (§2.3.1)](#231-from-dtft-to-dft-uniform-frequency-sampling) | rad/sample |
@@ -138,7 +128,7 @@ All symbols used in this chapter are collected below. Where one symbol carries d
 | $\Delta\omega = \omega_s - \omega_p$ | [Filter transition bandwidth (§3.3.2)](#sym-delta-omega) | rad/sample |
 | $k$ | [DFT bin index (§2.3.1)](#231-from-dtft-to-dft-uniform-frequency-sampling); summation index (context determines) | — |
 | $l$ | [Multipath channel tap index (§1.4.6)](#how-to-interpret-a-multipath-channel-tap) | — |
-| $m$ | [Image row index (§1.1.2)](#112-image-signals); [FIR coefficient index (§3.1.1)](#311-direct-form--transversal-filter) | — |
+| $m$ | [FIR coefficient index (§3.1.1)](#311-direct-form--transversal-filter) | — |
 | $q$ | [Integer subsampling factor in bandpass sampling theorem (§1.3.3)](#133-bandpass-signals-and-the-bandpass-sampling-theorem) | — |
 
 <a id="sym-f"></a>The analog cyclic frequency $f$ counts how many complete cycles of a sinusoid pass each second. $f$ hertz means $f$ cycles per second, so one cycle lasts $T = 1/f$ seconds. Drag $f$ and press Play: the dot traces $x_a(t)=\sin(2\pi f t)$ over 4 seconds, and the bracket under the plot marks one cycle. The circle at the left shows the same clock as a rotation: its point turns through $2\pi$ radians — one full turn — for every cycle of the wave, and its height is exactly the wave's value at that instant.
@@ -217,8 +207,6 @@ Move the $\omega$ slider, then use Play, Step, or Reset: the rotating phasor on 
 |--------|-----------|
 | $x_a(t)$ | Continuous-time (analog) input signal |
 | $y_a(t)$ | Continuous-time (analog) output signal, after digital-to-analog conversion ([§1.3.1](#131-system-pipeline)) |
-| $p(t) = \sum_{n}\delta(t-nT_s)$ | Ideal Dirac comb (impulse train) used in sampling model |
-| $x_s(t) = x_a(t)\cdot p(t)$ | Ideally sampled signal |
 | $x(n) = x_a(nT_s)$ | Discrete-time sequence (uniform samples of $x_a$) |
 | $y(n)$ | Discrete-time output sequence |
 | $h(n)$ | Impulse response of a discrete-time LTI system |
@@ -226,12 +214,12 @@ Move the $\omega$ slider, then use Play, Step, or Reset: the rotating phasor on 
 | $h_{ap}(n)$ | Impulse response of an allpass filter |
 | $h_m(n)$ | Impulse response of a minimum-phase filter |
 | $r_x(n) = x(n)\ast x^{\ast}(-n)$ | Autocorrelation sequence of $x(n)$ |
+| $r_{xy}(n)=\sum_k x(k)y^{\ast}(k-n)$ | [Cross-correlation of $x(n)$ and $y(n)$](#sym-rxy) |
+| $\mathrm{rect}_N(n)$ | [Rectangular envelope: $1$ for $0\le n\le N-1$, $0$ otherwise](#sym-rect) |
 | $\tilde{x}(n) = x(\langle n\rangle_N)$ | Periodic extension of finite-length $x(n)$, period $N$ |
 | $\delta(n)$ | Unit impulse: $1$ at $n=0$, $0$ elsewhere |
 | $u(n)$ | Unit step: $1$ for $n\ge 0$, $0$ for $n<0$ |
 | $\alpha^n u(n)$ | Causal exponential sequence with scalar base $\alpha$ |
-| $x(m,n)$ | 2D image signal (intensity at pixel row $m$, column $n$) |
-| $x_k(m,n)$ | $k$-th video frame |
 | $w(n)$ | **(a)** Window function in FIR design (§3.3.2); **(b)** [Additive ambient noise in the multipath model (§1.4.6)](#sym-multipath) — context determines |
 
 ### Transforms and Spectral Functions
@@ -239,18 +227,18 @@ Move the $\omega$ slider, then use Play, Step, or Reset: the rotating phasor on 
 | Symbol | Definition |
 |--------|-----------|
 | $X_a(f)$ | Continuous Fourier transform of $x_a(t)$ |
-| $X_s(f)$ | Fourier transform of sampled signal $x_s(t)$; periodic copies of $X_a(f)$ at spacing $f_s$ |
 | $X(e^{j\omega}) = \sum_n x(n)e^{-j\omega n}$ | DTFT of $x(n)$ |
 | $X(z) = \sum_n x(n)z^{-n}$ | z-Transform of $x(n)$, $z\in\mathbb{C}$ |
 | $X(k) = \sum_{n=0}^{N-1}x(n)W_N^{nk}$ | $k$-th DFT coefficient (§2.3) |
 | $\tilde{X}(k)$ | DFS coefficient of periodic sequence $\tilde{x}(n)$ |
 | $H(e^{j\omega})$ | System frequency response (DTFT of $h(n)$) |
+| $D_N(e^{j\omega})$ | [DTFT of the rectangular envelope $\mathrm{rect}_N(n)$](#sym-rect) |
 | $H(z)$ | System transfer function (z-transform of $h(n)$) |
 | $W_N = e^{-j2\pi/N}$ | DFT twiddle factor |
 | $\mathbf{W}_N = [W_N^{kn}]$ | $N\times N$ DFT matrix with row/column indices $k,n=0,\ldots,N-1$ |
 | $R(e^{j\omega})$ | DTFT of autocorrelation $r_x(n)$ |
 | $R(z)$ | z-Transform of autocorrelation $r_x(n)$ |
-| $P_x(e^{j\omega}) = \lvert X(e^{j\omega})\rvert^2$ | Power spectral density (PSD) of $x(n)$ |
+| $P_x(e^{j\omega}) = \lvert X(e^{j\omega})\rvert^2$ | Energy spectral density of a deterministic $x(n)$ (§4.4.1); the power spectral density of a random signal is defined in Chapter 2 |
 | $\mathbf{R} = [r_x(i-j)]_{i,j}$ | Autocorrelation matrix (Hermitian Toeplitz) |
 
 ### Laplace and z-Domain Variables
@@ -258,25 +246,23 @@ Move the $\omega$ slider, then use Play, Step, or Reset: the rotating phasor on 
 | Symbol | Definition |
 |--------|-----------|
 | $s = \sigma + j\Omega$ | Complex Laplace frequency variable |
-| $\sigma = \mathrm{Re}(s)$ | Damping factor (unit: Np/s, Neper per second$^{\dagger}$); $\sigma<0$: exponential decay, $\sigma>0$: exponential growth, $\sigma=0$: pure sinusoid (imaginary axis) |
+| $\sigma = \mathrm{Re}(s)$ | Damping factor (unit: 1/s); $\sigma<0$: exponential decay, $\sigma>0$: exponential growth, $\sigma=0$: pure sinusoid (imaginary axis) |
 | $z = re^{j\omega}$ | Complex z-domain variable (polar form) |
 | $r = \lvert z\rvert = e^{\sigma T_s}$ | Magnitude of $z$ |
 | $z = e^{sT_s}$ | s-plane to z-plane mapping |
 | $\mathrm{ROC}$ | Region of Convergence: $\lbrace z\in\mathbb{C}:\sum_n\lvert x(n)\rvert\lvert z\rvert^{-n}<\infty\rbrace $ |
 | $\langle n\rangle_N = n\bmod N$ | Modulo-$N$ reduction of integer $n$ |
 
-> $^{\dagger}$**Neper (Np)** is a logarithmic unit for amplitude ratios based on the natural logarithm: $1\,\text{Np} = \ln(A_1/A_2)$, corresponding to an amplitude ratio of $e \approx 2.718$. Conversion: $1\,\text{Np} = 20/\ln(10)\,\text{dB} \approx 8.686\,\text{dB}$. In the Laplace domain, $s = \sigma + j\Omega$ corresponds to the time-domain signal $e^{st} = e^{\sigma t}e^{j\Omega t}$: the real part $\sigma$ (Np/s) sets the exponential growth/decay rate of the amplitude, while the imaginary part $\Omega$ (rad/s) sets the oscillation frequency. For example, $\sigma = -2\,\text{Np/s}$ means the amplitude decays to $e^{-2} \approx 13.5\%$ of its initial value per second.
-
 ### LTI System and Filter Parameters
 
 | Symbol | Definition |
 |--------|-----------|
 | $N$ | **(a)** DFT/FFT length (§2.3); **(b)** IIR filter order (§3.0, §3.2); **(c)** Length of FIR filter (§3.1.3); always stated in context |
-| $M$ | **(a)** FIR filter order (taps $= M+1$, §3.1); **(b)** Image height in pixels (§1.1.2) |
-| $a_k$ | Feedforward (numerator) coefficients of LCCDE |
-| $b_k$ | Feedback (denominator) coefficients of LCCDE ($b_0=1$ by convention) |
-| $A(z) = \sum_{k=0}^{M}a_k z^{-k}$ | Numerator polynomial of $H(z)$ |
-| $B(z) = \sum_{k=0}^{N}b_k z^{-k}$ | Denominator polynomial of $H(z)$ |
+| $M$ | FIR filter order (taps $= M+1$, §3.1); numerator order of an IIR filter |
+| $b_k$ | Feedforward (numerator) coefficients of the difference equation (§3.0.1) |
+| $a_k$ | Feedback (denominator) coefficients of the difference equation ($a_0=1$ by convention) |
+| $B(z) = \sum_{k=0}^{M}b_k z^{-k}$ | Numerator polynomial of $H(z)$ |
+| $A(z) = \sum_{k=0}^{N}a_k z^{-k}$ | Denominator polynomial of $H(z)$ |
 | $v(n)$ | Internal state variable in IIR Direct Form II (§3.2.2); distinct from unit step $u(n)$ |
 | $\delta_1,\,\delta_2$ | Passband ripple / stopband attenuation (linear scale) |
 | $R_p,\,A_s$ | Passband ripple / stopband attenuation (dB) |
@@ -314,10 +300,10 @@ Move the $\omega$ slider, then use Play, Step, or Reset: the rotating phasor on 
 
 ### Guiding Question
 
-An underwater vehicle samples a sonar echo at $f_s=8\,\text{kHz}$. The useful echo lasts $3.25\,\text{ms}$. One range cell holds $x(n)=[2,1,-1]$. The propagation path has two components, the direct path and a seabed reflection one sample later, so $h(n)=[1,0.5]$.
+An underwater vehicle samples an intercepted sonar pulse at $f_s=8\,\text{kHz}$. The pulse lasts $3.25\,\text{ms}$. To keep the arithmetic short, follow only its first three samples, $x(n)=[2,1,-1]$. The propagation path has two components, the direct path and a seabed reflection one sample later, so $h(n)=[1,0.5]$.
 
-1. How many samples cover the echo?
-2. What output $y(n)$ is recorded, and where is its peak?
+1. How many samples cover the whole pulse?
+2. What output $y(n)$ do the three samples $x(n)$ produce at the hydrophone, and where is its peak?
 3. Is the path causal and BIBO stable?
 
 Part I builds the tools needed to answer these questions. Question 1 needs the relation between the [sampling rate and the sampling period](#sym-fs), $T_s=1/f_s$. Questions 2 and 3 need the convolution sum and the tests for causality and BIBO stability, given in [§1.4.5](#145-from-impulses-to-convolution-lti-systems-causality-and-stability); [§1.4.6](#146-multipath-propagation-as-a-convolution) shows why a propagation path is such a system. The worked answer is at the [end of §1.4](#answer-to-the-guiding-question).
@@ -344,70 +330,46 @@ A **digital signal** is a discrete-time, discrete-amplitude representation of a 
 
 ### 1.1.1 Speech Signals
 
-A speech signal is a **one-dimensional time-domain discrete sequence**. A continuous pressure wave $x_a(t)$ is sampled at rate $f_s$ (typically 8–16 kHz for speech, 44.1 kHz for music) to produce $x(n) = x_a(nT_s)$ where $T_s = 1/f_s$.
+A speech signal is the most familiar **one-dimensional discrete-time sequence**. A continuous pressure wave $x_a(t)$ is sampled at rate $f_s$ (typically 8–16 kHz for speech, 44.1 kHz for music) to produce $x(n) = x_a(nT_s)$ where $T_s = 1/f_s$.
 
 > ![Figure 1.1 speech waveform](<./CourseADSP2026/Fig/Chapter_1/fig_1_1.png>)
 >
 > *Figure 1.1: A speech signal sampled at a fixed rate, shown as a discrete sequence in the time domain. Voiced segments (vowels) exhibit quasi-periodic structure; unvoiced segments (fricatives) appear noise-like.*
 
-### 1.1.2 Image Signals
-
-An image signal is a **two-dimensional discrete sequence** $x(m, n)$, where $(m, n)$ indexes the row and column of a pixel. Grayscale images have scalar values; color images have vector values (e.g., RGB). Standard digital image resolutions range from $320 \times 240$ (VGA) to $3840 \times 2160$ (4K).
-
-$$x(m, n), \quad m = 0, 1, \ldots, M-1;\; n = 0, 1, \ldots, N-1$$
-
-> ![Figure 1.2 image pixel](<./CourseADSP2026/Fig/Chapter_1/fig_1_2.jpg>)
->
-> *Figure 1.2: An image signal — 2D pixel array. Each element $x(m,n)$ stores intensity (grayscale) or a color vector.*
-
-### 1.1.3 Video Signals
-
-A video signal is a **dynamic image sequence**: a series of image frames $x_k(m,n)$ indexed by frame number $k$, captured at a frame rate (typically 25, 30, or 60 fps). Video introduces temporal correlation in addition to spatial correlation, requiring 3D signal processing.
-
-$$\text{Video:} \quad \lbrace x_k(m,n)\rbrace_{k=0}^{K-1}, \quad k = \text{frame index}$$
-
-The large data volume of uncompressed video (e.g., 1080p at 30 fps $\approx$ 1.5 Gbps) motivates video compression standards such as H.264, H.265/HEVC, and AV1.
-
-### 1.1.4 Underwater Acoustic Signals
+### 1.1.2 Underwater Acoustic Signals
 
 Underwater acoustic reconnaissance listens to the sea and asks what is out there. A hydrophone converts sound pressure into a voltage $x_a(t)$, and the receiver samples it at $f_s$ to obtain $x(n)=x_a(nT_s)$. A reconnaissance receiver records two main kinds of signal:
 
 - **Ship-radiated noise.** A ship or submarine radiates noise from its propeller and machinery. Its spectrum has a broadband part, from flow noise and propeller cavitation, and narrowband **line components**. Propeller lines sit at the blade rate (shaft rotation rate times the number of blades) and its harmonics. Line frequencies help identify a target, so passive sonar searches the spectrum for them, using the DFT and FFT of Part II.
-- **Intercepted active sonar pulses.** When another platform transmits a sonar ping, the reconnaissance receiver hears it on a one-way path, before the transmitter hears its own two-way echo. Common pulse types are CW tone bursts and LFM chirps (§1.1.5). Measuring a pulse's frequency, duration and repetition interval helps identify the emitter.
+- **Intercepted active sonar pulses.** When another platform transmits a sonar ping, the reconnaissance receiver hears it on a one-way path, before the transmitter hears its own two-way echo. Common pulse types are CW (continuous-wave) tone bursts, which hold one frequency, and LFM chirps, whose frequency sweeps (§1.1.3). Measuring a pulse's frequency, duration and repetition interval helps identify the emitter.
 
 Both reach the hydrophone through the same water, and neither arrives only once. Besides the direct path, each signal reaches the hydrophone after reflections from the sea surface and the seabed, and in deep water also along refracted paths. Each of these paths is longer than the direct one, so its copy arrives later and weaker, and a reflection from the sea surface also inverts the sign of the pressure. The hydrophone records the sum of all these copies, together with the ambient noise of the sea. This **multipath propagation** reshapes every signal the receiver records. §1.4.6 turns it into a model, once the convolution sum is available.
 
-### 1.1.5 Active Sonar Pulses
+### 1.1.3 Active Sonar Pulses
 
-§1.1.4 listed intercepted sonar pings among the signals a reconnaissance receiver records. Their shapes are not arbitrary. Each shape solves a problem of the transmitting sonar, so we first look at the pulse from the transmitter's side.
+§1.1.2 listed intercepted sonar pings among the signals a reconnaissance receiver records. Their shapes are not arbitrary: each shape solves a problem of the transmitting sonar. We first look at the pulse from the transmitter's side, then ask what the interceptor learns from it.
 
 An active sonar sends a pulse and listens for its echo. The echo delay $\tau$ gives the target range $R=c\tau/2$; the factor 2 is there because the sound travels out and back. With $c\approx 1500$ m/s, an echo that returns 10 s after the ping places the target at 7.5 km.
 
-The sonar asks two things of its pulse, and they conflict. First, the echo must stand above the ambient noise of the sea. The transducer limits the peak power, so the only way to put more energy into the echo is a longer pulse. Second, two targets close in range must give separate echoes. Echoes whose delays differ by less than the pulse duration $T$ overlap and merge into one. The **range resolution** is therefore $\Delta R = cT/2$, and fine resolution needs a short pulse.
+The sonar asks two things of its pulse, and they conflict. The echo must stand above the ambient noise of the sea, and because the transducer limits the peak power, more echo energy needs a longer pulse. Two targets close in range must also give separate echoes, and echoes whose delays differ by less than the pulse duration $T$ merge into one. The **range resolution** is therefore $\Delta R = cT/2$, and fine resolution needs a short pulse.
 
-**CW tone burst.** The simplest pulse is a sinusoid of one frequency $f_0$, switched on for $T$ seconds (CW, continuous wave). It meets the conflict head-on. A 1 s burst carries much energy but resolves only $\Delta R = 1500\times 1/2 = 750$ m. A 1 ms burst resolves 0.75 m but carries one thousandth of the energy. The CW pulse is still used, for another purpose. A moving target shifts the echo frequency (the Doppler shift), and on a single-frequency pulse this shift is easy to measure, so the sonar learns the target's radial speed.
+**CW tone burst.** The simplest pulse is a sinusoid of one frequency $f_0$, switched on for $T$ seconds (CW, continuous wave). It meets the conflict head-on. A 1 s burst carries much energy but resolves only $\Delta R = 1500\times 1/2 = 750$ m; a 1 ms burst resolves 0.75 m but carries one thousandth of the energy. The CW pulse is still used, for another purpose. A moving target shifts the echo frequency (the Doppler shift), and on a single-frequency pulse this shift is easy to measure, so the sonar learns the target's radial speed.
 
 **Linear frequency modulation (LFM, or chirp).** The chirp escapes the conflict. Its frequency rises linearly across the pulse. A chirp of duration $T$ that sweeps a bandwidth $B$ is
 
 $$x(t) = \text{rect}\!\left(\frac{t-T/2}{T}\right)\sin\!\big(2\pi f_0t+\pi\mu t^2\big), \quad \mu = B/T \text{ (chirp rate)}.$$
 
-The phase turns at the rate $f_0+\mu t$ cycles per second, so the instantaneous frequency rises linearly from $f_0$ to $f_0+B$ during the pulse. Figure 1.4 draws the case $f_0=0$.
+Here $\text{rect}(u)$ equals $1$ for $\lvert u\rvert\le\tfrac12$ and $0$ otherwise, so the factor $\text{rect}\big((t-T/2)/T\big)$ switches the sinusoid on for $0\le t\le T$ and off elsewhere. The phase turns at the rate $f_0+\mu t$ cycles per second, so the instantaneous frequency rises linearly from $f_0$ to $f_0+B$ during the pulse. Figure 1.2 draws the case $f_0=0$.
 
-> **Notation — rect.** The rectangular window is
-> $$\text{rect}(u) = \begin{cases} 1, & \lvert u\rvert \le \tfrac{1}{2} \\ 0, & \lvert u\rvert \gt \tfrac{1}{2} \end{cases}$$
-> (the value at the edges is a convention and does not matter). So $\text{rect}(t/T)$ is a gate of width $T$ centred on $t=0$, and $\text{rect}\big((t-T/2)/T\big)$ is open for $0\le t\le T$. It cuts the otherwise endless chirp down to one pulse of duration $T$: the sonar transmits for $T$ seconds, then stops.
+Because each part of the chirp has its own frequency, the receiver can delay the early, low-frequency part of an echo more than the late, high-frequency part, so that all parts line up in time and add into one short peak. This is **pulse compression**. The peak is about $1/B$ wide instead of $T$, so the range resolution becomes $\Delta R\approx c/(2B)$, while the energy is still that of the whole long pulse. With $T=1$ s and $B=1$ kHz, the chirp has the energy of the 1 s CW burst and the $1500/(2\times 1000)=0.75$ m resolution of the 1 ms burst. The receiver that performs the compression is the matched filter of Chapter 6, §5.
 
-Because each part of the chirp has its own frequency, the receiver can tell the start of an echo from its end. It delays the early, low-frequency part more than the late, high-frequency part, so that all parts of the echo line up in time and add into one short peak. This is **pulse compression**. The peak is about $1/B$ wide instead of $T$, so the range resolution becomes $\Delta R\approx c/(2B)$. The energy is still that of the whole long pulse.
-
-With $T=1$ s and $B=1$ kHz, the chirp carries the energy of the 1 s CW burst and resolves $1500/(2\times 1000)=0.75$ m, like the 1 ms burst. The product $BT=1000$ is the compression ratio. The receiver that performs the compression is the matched filter of Chapter 6, §5.
-
-**Stepped-frequency pulse trains.** A sonar must also decide how often to ping. An echo from range $R$ returns $2R/c$ after its ping. If the next ping on the same frequency goes out earlier, the late echo of the old ping lands in the listening window of the new one, and the sonar assigns it a wrong, too short range. To search out to 15 km, a single-frequency sonar must therefore wait $2\times 15000/1500 = 20$ s between pings, which gives a slow update on a moving target. A stepped-frequency train solves this. Successive pings use different centre frequencies $f_1, f_2, \ldots$. Each echo returns on its own frequency, so the receiver separates the echoes with filters and knows which ping each belongs to. With four frequencies, the sonar can ping every 5 s and still cover 15 km.
+**Stepped-frequency pulse trains.** A sonar must also decide how often to ping. An echo from range $R$ returns $2R/c$ after its ping. A single-frequency sonar that searches out to 15 km must therefore wait $2\times 15000/1500 = 20$ s between pings; if it pinged earlier, a late echo of the old ping would fall into the listening window of the new one and be assigned a wrong, too short range. A stepped-frequency train gives successive pings different centre frequencies $f_1, f_2, \ldots$, so each echo returns on its own frequency and the receiver knows which ping it belongs to. With four frequencies, the sonar can ping every 5 s and still cover 15 km.
 
 For the reconnaissance receiver, these design choices work in reverse. The transmitter chose its parameters for its own task, so measuring them from the samples $x(nT_s)$ reveals that task. The swept bandwidth $B$ gives the emitter's range resolution $c/(2B)$. The interval between pings on the same frequency gives the farthest range it is searching. When the sonar shortens this interval, or switches from long LFM pulses to short ones or to CW, it has often found a target and is tracking it. Together with the frequency pattern across pulses, these features also help identify the emitter type.
 
-> ![Figure 1.4](<./CourseADSP2026/Fig/Chapter_1/fig_1_4.png>)
+> ![Figure 1.2](<./CourseADSP2026/Fig/Chapter_1/fig_1_4.png>)
 >
-> *Figure 1.4: Active sonar pulses — (left) LFM chirp with linearly increasing instantaneous frequency; (right) stepped-frequency pulse train, with a different centre frequency for each ping.*
+> *Figure 1.2: Active sonar pulses — (left) LFM chirp with linearly increasing instantaneous frequency; (right) stepped-frequency pulse train, with a different centre frequency for each ping.*
 
 ---
 
@@ -454,56 +416,23 @@ In a reconnaissance receiver, the hydrophone delivers a continuous-time signal $
 
 $$x_a(t) \xrightarrow{\text{anti-aliasing filter}} \xrightarrow{\text{sampling at } f_s} x(n) \xrightarrow{\text{digital processing}} y(n) \longrightarrow \text{detections and parameter estimates}$$
 
-1. **Anti-aliasing filter**: Lowpass filter with cutoff $f_s/2$ — removes frequency components above $f_s/2$ to prevent aliasing.
+1. **Anti-aliasing filter**: a lowpass filter with cutoff $f_s/2$. It removes the frequency components above $f_s/2$ before sampling, because sampling would fold them onto the band of interest; §1.3.2 explains why the cutoff is exactly $f_s/2$.
+2. **Analog-to-digital conversion**: samples $x_a(t)$ at rate $f_s$, faster than $2B$ (§1.3.2), and quantizes each sample to $b$ bits.
 
-   > **Where do the periodic spectral copies come from?** Model ideal sampling as multiplication by an impulse train (a Dirac comb):
+   > **Why "$b$" bits?** Unlike the bound on $f_s$, the bit depth $b$ is an engineering choice, not a mathematical requirement. It sets $2^b$ amplitude levels. Each extra bit halves the quantization step, which lowers the quantization noise amplitude by a factor of 2, that is by about 6 dB:
    >
-   > $$x_s(t)=x_a(t)\,p(t),\qquad p(t)=\sum_n\delta(t-nT_s).$$
+   > $$\text{SQNR}\approx 6.02\,b+1.76\ \text{dB}$$
    >
-   > Multiplication in time is convolution in frequency. The Fourier transform of an impulse train with spacing $T_s$ is another impulse train, with spacing $f_s=1/T_s$:
-   >
-   > $$P(f)=f_s\sum_k\delta(f-kf_s).$$
-   >
-   > Convolving $X_a(f)$ with one impulse $\delta(f-kf_s)$ places a copy of $X_a(f)$ at $kf_s$. Summing over all $k$ gives the periodic spectrum
-   >
-   > $$X_s(f)=f_s\sum_k X_a(f-kf_s).$$
-   >
-   > *The same result without impulse trains.* At the sampling instants, frequencies $f$ and $f+kf_s$ produce identical samples, because $f_sT_s=1$:
-   >
-   > $$e^{j2\pi(f+kf_s)nT_s}=e^{j2\pi fnT_s}\,e^{j2\pi kn}=e^{j2\pi fnT_s}.$$
-   >
-   > The samples cannot tell these frequencies apart, so the sampled spectrum must repeat every $f_s$.
-   >
-   > **Why is the cutoff exactly $f_s/2$?** The baseband copy occupies $[-f_s/2,\,f_s/2]$ and the next copy occupies $[f_s/2,\,3f_s/2]$, so they meet at $f_s/2$. Any energy above $f_s/2$ that reaches the sampler falls into the neighbouring copy. After that, no digital filter can separate the two contributions: aliasing is irreversible. The frequency $f_s/2$ is called the **Nyquist frequency** (or folding frequency). The anti-aliasing filter enforces $B\le f_s/2$ *before* sampling, whether or not the input already satisfies it.
+   > for a full-scale sinusoid. Typical values: $b=16$ (CD audio) and $b=24$ (scientific acoustic recording).
 
-2. **Analog-to-digital conversion**: Samples $x_a(t)$ at rate $f_s \geq 2B$ and quantizes to $b$ bits.
-
-   > **Why $f_s \geq 2B$, and not $f_s \geq B$?** A real signal's spectrum is two-sided: it occupies $[-B,B]$, a total width of $2B$ (see *Why can frequency be negative?* in §1.3.2). All of that width must fit inside one spectral period $f_s$.
-   >
-   > A concrete failure at $f_s=B$: sample $x_a(t)=\cos(2\pi Bt)$ at $t=n/B$. Then
-   >
-   > $$x(n)=\cos(2\pi n)=1\quad\text{for every } n.$$
-   >
-   > The samples are constant. One sample per cycle cannot tell an oscillation from a constant; at least two samples per cycle are needed.
-   >
-   > **Why "$b$" bits?** Unlike $f_s\ge 2B$, the bit depth $b$ is an engineering choice, not a mathematical requirement. It sets $2^b$ amplitude levels and trades quantization noise against bit rate. Each extra bit adds about 6 dB of signal-to-quantization-noise ratio:
-   >
-   > $$\text{SQNR}\approx 6.02\,b+1.76\ \text{dB}.$$
-   >
-   > Typical values: $b=16$ (CD audio) and $b=24$ (studio and scientific acoustic recording).
-
-3. **Digital processing**: Filtering the samples with an impulse response $h(n)$ (§1.4.5), or more generally any digital signal processing algorithm.
-4. **Output**: The output of a reconnaissance receiver is information, not a waveform. It decides whether a signal is present and estimates its parameters: line frequencies, pulse duration, bandwidth, repetition interval and bearing. These results are displayed and recorded as numbers.
+3. **Digital processing**: filtering the samples with an impulse response $h(n)$ (§1.4.5), or more generally any digital signal processing algorithm.
+4. **Output**: the output of a reconnaissance receiver is information, not a waveform. It decides whether a signal is present and estimates its parameters: line frequencies, pulse duration, bandwidth, repetition interval and bearing. These results are displayed and recorded as numbers.
 
 Many textbooks end the chain differently. A digital-to-analog converter and a reconstruction filter turn $y(n)$ back into a continuous signal $y_a(t)$, as in audio playback. A reconnaissance receiver uses this step only on a side branch. The operator listens to the filtered hydrophone signal through headphones, because the ear is good at classifying ship noise.
 
 ### 1.3.2 Sampling Theorem and Bandlimited Condition
 
-<a id="sym-B"></a>**Nyquist–Shannon Sampling Theorem**: A continuous-time signal $x_a(t)$ with bandwidth $B$ Hz (i.e., $X_a(f) = 0$ for $\lvert f\rvert \gt B$) can be perfectly reconstructed from its samples $x(n) = x_a(nT_s)$ if and only if:
-
-$$f_s = \frac{1}{T_s} \geq 2B$$
-
-The minimum sampling rate $f_s = 2B$ is the **Nyquist rate**.
+<a id="sym-B"></a>A signal $x_a(t)$ has **bandwidth** $B$ Hz when its spectrum is zero outside $\lvert f\rvert\le B$, that is $X_a(f) = 0$ for $\lvert f\rvert \gt B$. The interval includes negative frequencies, and the box below explains why they appear.
 
 > **Why can frequency be negative?** Negative frequency comes from writing real signals with complex exponentials. By Euler's formula,
 >
@@ -517,6 +446,26 @@ The minimum sampling rate $f_s = 2B$ is the **Nyquist rate**.
 >
 > Geometrically, $e^{j2\pi ft}$ is a phasor that rotates counter-clockwise for $f>0$ and clockwise for $f<0$. A real signal is its projection onto the real axis, and the projection cannot tell the two directions apart. For a complex signal, such as I/Q baseband, $+f$ and $-f$ are independent. For example, the sign of a Doppler shift tells approach from recession.
 
+**Sampling repeats the spectrum.** At the sampling instants $t=nT_s$, the frequencies $f$ and $f+kf_s$ produce identical samples for every integer $k$, because $f_sT_s=1$:
+
+$$e^{j2\pi(f+kf_s)nT_s}=e^{j2\pi fnT_s}\,e^{j2\pi kn}=e^{j2\pi fnT_s}.$$
+
+The samples cannot tell these frequencies apart. The spectrum seen through the samples is therefore the analog spectrum $X_a(f)$ plus copies of it shifted by every multiple of $f_s$: it repeats with period $f_s$ (Figure 1.3).
+
+**Nyquist–Shannon sampling theorem.** The copies do not overlap when one period $f_s$ holds the whole two-sided band of width $2B$. A signal of bandwidth $B$ can therefore be reconstructed exactly from its samples $x(n) = x_a(nT_s)$ if
+
+$$f_s = \frac{1}{T_s} \gt 2B.$$
+
+The rate $2B$ is the **Nyquist rate**. Sampling exactly at $f_s=2B$ works only when the spectrum has no component at $\pm B$ itself: the samples of $\sin(2\pi Bt)$ taken at $t=n/(2B)$ are $\sin(\pi n)=0$ for every $n$, and the tone disappears.
+
+> **Why $2B$, and not $B$?** The occupied width is $2B$, because the spectrum is two-sided, and all of it must fit inside one period $f_s$. A concrete failure at $f_s=B$: sample $x_a(t)=\cos(2\pi Bt)$ at $t=n/B$. Then
+>
+> $$x(n)=\cos(2\pi n)=1\quad\text{for every } n.$$
+>
+> The samples are constant. One sample per cycle cannot tell an oscillation from a constant; more than two samples per cycle are needed.
+
+**Why the anti-aliasing cutoff is exactly $f_s/2$.** The baseband copy occupies $[-f_s/2,\,f_s/2]$ and the next copy occupies $[f_s/2,\,3f_s/2]$, so they meet at $f_s/2$. Any energy above $f_s/2$ that reaches the sampler falls into the neighbouring copy. After that, no digital filter can separate the two contributions: aliasing is irreversible. The frequency $f_s/2$ is called the **Nyquist frequency** (or folding frequency). The anti-aliasing filter of §1.3.1 enforces $B\le f_s/2$ *before* sampling, whether or not the input already satisfies it.
+
 The relationship between analog frequency $f$ and digital frequency $\omega$ is:
 
 $$\omega = 2\pi f T_s = \frac{2\pi f}{f_s}$$
@@ -525,9 +474,9 @@ Digital frequency $\omega \in [-\pi, \pi]$ corresponds to analog frequency $f \i
 
 **If $f_s \lt 2B$ (undersampling)**: Spectral replicas overlap → **aliasing** — high-frequency components masquerade as low-frequency ones, irreversibly corrupting the signal.
 
-> ![Figure 1.7](<./CourseADSP2026/Fig/Chapter_1/fig_1_7.png>)
+> ![Figure 1.3](<./CourseADSP2026/Fig/Chapter_1/fig_1_7.png>)
 >
-> *Figure 1.7: Sampling operation — (a) continuous-time spectrum $X_a(f)$ bandlimited to $B$; (b) discrete-time spectrum when $f_s \gt 2B$ (no aliasing); (c) discrete-time spectrum when $f_s \lt 2B$ (aliasing).*
+> *Figure 1.3: Sampling operation — (a) continuous-time spectrum $X_a(f)$ bandlimited to $B$; (b) discrete-time spectrum when $f_s \gt 2B$ (no aliasing); (c) discrete-time spectrum when $f_s \lt 2B$ (aliasing).*
 
 ### 1.3.3 Bandpass Signals and the Bandpass Sampling Theorem
 
@@ -554,27 +503,6 @@ Move $f_s$, drag on the middle panel, or press *Lowest rate*. Then move $f_1$: t
 > At $f_s=B$, the copies of the positive band alone already tile the whole axis, so the copies of the mirror band land directly on top of them. At $f_s=2B$ (possible when $f_2$ is an integer multiple of $B$), positive and mirror copies alternate edge to edge with no overlap.
 
 **General rule.** The minimum sampling rate equals the total width of the two-sided spectrum, wherever that spectrum sits: $2B$ for both baseband and bandpass signals. If the signal is first down-converted to complex I/Q baseband, $B$ complex samples per second suffice. That is still $2B$ real numbers per second.
-
-### 1.3.4 Spectral Translation: Up-Conversion and the Apparent Doubling of Bandwidth
-
-*Extension — optional reading.*
-
-A natural follow-up question: if a baseband signal $x(t)$ of bandwidth $B$ is **up-converted** to a carrier frequency $f_c$ — e.g. by mixing with a real carrier, $s(t) = x(t)\cos(2\pi f_ct)$ — does the resulting bandpass signal's bandwidth grow?
-
-By the modulation (frequency-shift) theorem,
-
-$$S(f) = \frac{1}{2}\big[X(f-f_c) + X(f+f_c)\big]$$
-
-Multiplying by $\cos(2\pi f_ct)$ creates two shifted copies of the whole two-sided spectrum $X(f)$, one at $+f_c$ and one at $-f_c$. Each copy keeps the full width $2B$:
-
-- Positive lobe: $[f_c - B,\, f_c + B]$
-- Mirror lobe: $[-f_c - B,\, -f_c + B]$
-
-Nothing has grown; the same shape has only moved. What changes is the label. A baseband signal's bandwidth is quoted as $B$, its highest frequency, because the negative half $[-B,0]$ is implied. A bandpass signal's bandwidth is quoted as its full one-sided width $f_2-f_1$ (§1.3.3), which here is $2B$. The physical spectrum is the same; only the convention differs.
-
-This is why **double-sideband (DSB)** modulation needs bandwidth $2B$: both sidebands are transmitted, and they are mirror images of each other. **Single-sideband (SSB)** modulation removes one of them, either by filtering or by mixing with a complex carrier $e^{j2\pi f_ct}$. It needs only $B$, at the cost of more complex hardware.
-
-For sampling, bandpass-sampling the DSB signal directly (§1.3.3) requires $f_s\ge 2(2B)=4B$. That is twice the rate needed for the baseband or SSB version.
 
 ---
 
@@ -618,19 +546,17 @@ $$u(n) = \sum_{k=0}^{\infty} \delta(n-k), \qquad \delta(n) = u(n) - u(n-1)$$
 
 The step is the running sum of the impulse; the impulse is the first difference of the step — a discrete-time analogy of integration and differentiation.
 
-> **Why $u(n)$ has no DTFT in the ordinary sense**: The absolute sum $\sum_{n=0}^{\infty}\lvert u(n)\rvert = \infty$ diverges, so the DTFT does not exist as a conventional integral. $u(n)$ is instead handled via the z-transform (ROC: $\lvert z\rvert>1$, §2.2.3) or via distribution theory (adding a Dirac delta at $\omega=0$ to the formal DTFT).
-
 ### 1.4.3 Real Exponential Sequence $\alpha^n u(n)$
 
 $$\alpha^n u(n) = \begin{cases} \alpha^n, & n \geq 0 \\ 0, & n < 0 \end{cases}$$
 
 | $\lvert\alpha\rvert$ | Behavior |
 |------------|----------|
-| $\lvert\alpha\rvert < 1$ | Decays to zero — stable causal system |
-| $\lvert\alpha\rvert = 1$ | Sustained oscillation (or DC for $\alpha=1$) |
-| $\lvert\alpha\rvert > 1$ | Grows without bound — unstable |
+| $\lvert\alpha\rvert < 1$ | Decays to zero |
+| $\lvert\alpha\rvert = 1$ | Neither decays nor grows: constant for $\alpha=1$, alternating $\pm1$ for $\alpha=-1$ |
+| $\lvert\alpha\rvert > 1$ | Grows without bound |
 
-This is the prototype impulse response of a first-order causal IIR filter. Its z-transform $\dfrac{1}{1-\alpha z^{-1}}$ (ROC: $\lvert z\rvert>\lvert\alpha\rvert$) is the single most-used entry in the z-transform table (§2.2.3).
+This sequence is the impulse response of the simplest recursive filter, $y(n)=\alpha y(n-1)+x(n)$: feed in $\delta(n)$ and each output is $\alpha$ times the previous one. §1.4.5 uses it as the standard example of a stable or unstable system, and §2.2.3 gives its z-transform.
 
 ### 1.4.4 Complex Exponential Sequence $e^{j\omega_0 n}$
 
@@ -664,7 +590,7 @@ Just as $e^{j\Omega t}$ is the building block of continuous-time Fourier analysi
 
 **The root cause of aliasing:**
 
-$e^{j\omega_0 n}$ is $2\pi$-periodic in $\omega_0$: $e^{j(\omega_0 + 2\pi)n} = e^{j\omega_0 n}$. So analog frequencies $f_0$ and $f_0+kf_s$ map to the same digital frequency and cannot be told apart after sampling (§1.3.1). This is why the anti-aliasing filter must cut off at $f_s/2$, that is $\omega=\pi$, before sampling.
+$e^{j\omega_0 n}$ is $2\pi$-periodic in $\omega_0$: $e^{j(\omega_0 + 2\pi)n} = e^{j\omega_0 n}$. So analog frequencies $f_0$ and $f_0+kf_s$ map to the same digital frequency and cannot be told apart after sampling (§1.3.2). This is why the anti-aliasing filter must cut off at $f_s/2$, that is $\omega=\pi$, before sampling.
 
 ### 1.4.5 From Impulses to Convolution: LTI Systems, Causality, and Stability
 
@@ -688,7 +614,7 @@ For example, $h(n)=\alpha^n u(n)$ (§1.4.3) is causal, and it is stable exactly 
 
 ### 1.4.6 Multipath Propagation as a Convolution
 
-<a id="sym-multipath"></a>§1.1.4 described how a sound reaches the hydrophone several times: along the direct path, and after reflections from the sea surface and the seabed. The convolution sum of §1.4.5 turns this description into a model. Assume for now that each path's extra delay is a whole number of samples. A path that arrives $l$ samples late contributes the copy $x(n-l)$, scaled by that path's gain, and the hydrophone adds the copies and the ambient noise:
+<a id="sym-multipath"></a>§1.1.2 described how a sound reaches the hydrophone several times: along the direct path, and after reflections from the sea surface and the seabed. The convolution sum of §1.4.5 turns this description into a model. Assume for now that each path's extra delay is a whole number of samples. A path that arrives $l$ samples late contributes the copy $x(n-l)$, scaled by that path's gain, and the hydrophone adds the copies and the ambient noise:
 
 $$y(n) = \underbrace{h(0)x(n)}_{\text{delay }0} + \underbrace{h(1)x(n-1)}_{\text{delay }1\text{ sample}} + \underbrace{h(2)x(n-2)}_{\text{delay }2\text{ samples}} + \cdots + w(n)$$
 
@@ -799,9 +725,9 @@ Things to try:
 
 ### Answer to the Guiding Question
 
-**Question.** $f_s=8\,\text{kHz}$, echo duration $3.25\,\text{ms}$, $x(n)=[2,1,-1]$, $h(n)=[1,0.5]$. (1) How many samples cover the echo? (2) What is $y(n)$, and where is its peak? (3) Is the path causal and BIBO stable?
+**Question.** $f_s=8\,\text{kHz}$, pulse duration $3.25\,\text{ms}$, first three samples $x(n)=[2,1,-1]$, $h(n)=[1,0.5]$. (1) How many samples cover the whole pulse? (2) What output $y(n)$ do the three samples produce, and where is its peak? (3) Is the path causal and BIBO stable?
 
-**(1) Number of samples.** The sampling interval is $T_s=1/8000=0.125\,\text{ms}$, so the echo occupies
+**(1) Number of samples.** The sampling interval is $T_s=1/8000=0.125\,\text{ms}$, so the pulse occupies
 
 $$N=f_sT=8000(3.25\times10^{-3})=26$$
 
@@ -824,7 +750,7 @@ Thus $y(n)=[2,2,-0.5,-0.5]$. The peak value $2$ occurs at both $n=0$ and $n=1$, 
 
 $$\sum_n|h(n)|=1+0.5=1.5<\infty.$$
 
-**Numerically, the useful record contains $26$ samples, the two-path output is $[2,2,-0.5,-0.5]$, the peak is $2$ at samples $0$ and $1$, and the system is causal and stable.**
+**Numerically, the pulse covers $26$ samples, the two-path output of its first three samples is $[2,2,-0.5,-0.5]$, the peak is $2$ at samples $0$ and $1$, and the system is causal and stable.**
 
 ---
 
@@ -844,7 +770,7 @@ Part I has followed a hydrophone signal into the receiver. §1.3 sampled it with
 
 What remains is the digital processing block of §1.3.1, where the samples $x(n)$ become $y(n)$ and then detections and estimates. Working in that block raises two questions, and together they organise the rest of this chapter.
 
-The first question is about the signal. Written as numbers in time, a record of hydrophone samples hides most of what an analyst wants to know, such as whether the propeller lines of §1.1.4 are present and at which frequencies. A transform answers this by describing the same sequence in another domain. The z-transform describes sequences and systems in the complex plane. Evaluated on the unit circle, it becomes the DTFT, the spectrum of the sequence. Sampled at $N$ frequencies, the DTFT becomes the DFT, which a computer can evaluate, and evaluate quickly with the FFT. Part II develops these transforms.
+The first question is about the signal. Written as numbers in time, a record of hydrophone samples hides most of what an analyst wants to know, such as whether the propeller lines of §1.1.2 are present and at which frequencies. A transform answers this by describing the same sequence in another domain. The z-transform describes sequences and systems in the complex plane. Evaluated on the unit circle, it becomes the DTFT, the spectrum of the sequence. Sampled at $N$ frequencies, the DTFT becomes the DFT, which a computer can evaluate, and evaluate quickly with the FFT. Part II develops these transforms.
 
 The second question is about the system. Once we know what a signal contains, we want a system that changes it in a chosen way, for example a filter that keeps the band around a target's lines and suppresses the noise elsewhere. Such a system can be described by its difference equation, its impulse response or its frequency response, and it is built either as an FIR or as an IIR filter. Part III covers these descriptions and the design of both filter types, and Part IV studies the special sequences and filters that later chapters rely on: allpass, minimum-phase, linear-phase and positive semi-definite.
 
@@ -889,7 +815,7 @@ $$x(n)=2\cos\!\left(\frac{\pi}{2}n\right),\qquad 0\le n\le7.$$
 
 Which two 8-point DFT bins contain the tone, what are their complex DFT values, and what physical frequencies do they represent? If an onboard processor computes the spectrum with a radix-2 FFT, how many complex multiplications are required instead of direct DFT evaluation, and what is the numerical reduction factor?
 
-Part I can describe and process the samples in time, but it cannot expose their frequency bins or explain the computational advantage of the FFT. Those are the transform tools developed in Part II.
+Part I can describe and process the samples in time, but not their frequency content. Part II builds the tools needed to answer these questions. The bins and their values need the DFT ([§2.3.1](#231-from-dtft-to-dft-uniform-frequency-sampling)), which samples the DTFT of [§2.1](#21-discrete-time-fourier-transform-dtft); the operation count needs the FFT ([§2.4.3](#243-computational-complexity)). The worked answer is at the [end of Part II](#answer-to-the-guiding-question-1).
 
 ---
 
@@ -916,7 +842,7 @@ $$\boxed{X(e^{j\omega}) = \sum_{n=-\infty}^{\infty} x(n)\, e^{-j\omega n}} \qqua
 
 $$\boxed{x(n) = \frac{1}{2\pi} \int_{-\pi}^{\pi} X(e^{j\omega})\, e^{j\omega n}\, d\omega} \qquad \text{(Inverse Transform)}$$
 
-**Why does this integral reconstruct $x(n)$?** The inverse formula is not a second definition; it is a consequence of the forward one. Start from the inverse and substitute the forward definition $X(e^{j\omega})=\sum_{k}x(k)e^{-j\omega k}$ inside the integral. Because the sum converges absolutely inside the ROC, the sum and the integral can be swapped, and the $e^{j\omega n}$ factor is independent of $k$, so it comes along:
+**Why does this integral reconstruct $x(n)$?** The inverse formula is not a second definition; it is a consequence of the forward one. Start from the inverse and substitute the forward definition $X(e^{j\omega})=\sum_{k}x(k)e^{-j\omega k}$ inside the integral. When $x(n)$ is absolutely summable, $\sum_n\lvert x(n)\rvert<\infty$ (a finite-length record always is), the sum converges for every $\omega$ and the sum and the integral can be swapped, and the $e^{j\omega n}$ factor is independent of $k$, so it comes along:
 
 $$x(n)
 = \frac{1}{2\pi}\int_{-\pi}^{\pi} X(e^{j\omega})\, e^{j\omega n}\, d\omega
@@ -936,47 +862,165 @@ $$x(n)
 
 So the forward and inverse transforms are consistent by construction: starting from the inverse $x(n)=\frac{1}{2\pi}\int_{-\pi}^{\pi} X(e^{j\omega})e^{j\omega n}\,d\omega$ and substituting the forward definition of $X(e^{j\omega})$ returns $x(n)$, and $e^{j\omega n}$ is the basis whose weights are $X(e^{j\omega})$.
 
-**Physical meaning — DTFT as z-transform on the unit circle**:
+**Physical meaning.** $X(e^{j\omega})$ tells how much of the complex exponential $e^{j\omega n}$ the sequence contains: its magnitude is the amplitude of that component, its angle the phase. Take the two-path channel of Part I, $h(n)=[1,0.5]$. Its DTFT has only two terms:
 
-The z-transform is $X(z) = \sum_{n=-\infty}^{\infty} x(n) z^{-n}$. Setting $z = e^{j\omega}$ (i.e., evaluating on the unit circle $\lvert z\rvert = 1$):
+$$H(e^{j\omega})=1+0.5\,e^{-j\omega}.$$
 
-$$X(e^{j\omega}) = X(z)\big\rvert_{z = e^{j\omega}}$$
+At $\omega=0$ the direct path and the seabed reflection add, $\lvert H(e^{j0})\rvert=1.5$. At $\omega=\pi$, where $e^{-j\pi}=-1$, they partly cancel, $\lvert H(e^{j\pi})\rvert=0.5$. With $f_s=8$ kHz, $\omega=\pi$ is $4$ kHz, so a propeller line near $4$ kHz reaches the hydrophone three times weaker in amplitude than an equally strong line near $0$ Hz. This is the statement of §1.4.6 that a line is scaled by the channel's frequency response at its frequency.
 
-The DTFT exists when the ROC (Region of Convergence) of $X(z)$ includes the unit circle.
+The reason the two terms add as phasors appears when one complex line $e^{j\omega n}$ is sent through the channel. The convolution of §1.4.5 gives
 
-*Note: The DTFT is obtained by evaluating the Z-transform on the unit circle ($z = e^{j\omega}$, $\lvert z\rvert = 1$). The ROC is the region in the complex $z$-plane where the Z-transform sum $\sum_n x(n)z^{-n}$ converges to a finite value. A **pole** is a value of $z$ at which $X(z) \to \infty$ (denominator of the rational $X(z)$ equals zero); the ROC therefore never contains any pole. For a causal stable system, all poles lie strictly inside the unit circle, so the ROC extends outward from the outermost pole and includes the unit circle — hence the DTFT exists. If any pole lies on or outside the unit circle, the ROC excludes the unit circle and the DTFT does not exist.*
+$$y(n)=e^{j\omega n}+0.5\,e^{j\omega(n-1)}=\big(1+0.5\,e^{-j\omega}\big)e^{j\omega n}=H(e^{j\omega})\,e^{j\omega n}.$$
+
+The output is the same line, multiplied by the complex number $H(e^{j\omega})$. The direct path contributes the phasor $1$. The reflection contributes a phasor of length $0.5$, turned back by the angle $\omega$, because it arrives one sample late and the line advances by $\omega$ radians per sample. A real line is the sum of two such complex lines, $\cos(\omega n)=\tfrac12\big(e^{j\omega n}+e^{-j\omega n}\big)$ (§1.4.4). The first is multiplied by $H(e^{j\omega})$ and the second by $H(e^{-j\omega})=1+0.5\,e^{j\omega}$, which is the complex conjugate of $H(e^{j\omega})$. The two output terms are therefore conjugates of each other, and their sum is twice the real part of either. Writing $H(e^{j\omega})=\lvert H(e^{j\omega})\rvert\,e^{j\angle H(e^{j\omega})}$ gives
+
+$$\cos(\omega n)\ \longrightarrow\ \tfrac12\Big[H(e^{j\omega})e^{j\omega n}+H^{\ast}(e^{j\omega})e^{-j\omega n}\Big]=\mathrm{Re}\big\{H(e^{j\omega})e^{j\omega n}\big\}=\lvert H(e^{j\omega})\rvert\cos\!\big(\omega n+\angle H(e^{j\omega})\big).$$
+
+The line comes out at the same frequency with two changes. Its amplitude is multiplied by the magnitude $\lvert H\rvert$, and its phase is shifted by the angle $\angle H$. A negative angle means the received line lags the direct-path copy, by $-\angle H/\omega$ samples. At $1$ kHz, for example, $H=1+0.5e^{-j\pi/4}$ has $\lvert H\rvert=1.40$ and $\angle H=-14.6^\circ$, so the received line peaks $0.33$ samples after the direct copy: between the direct arrival and the reflection, nearer the stronger direct one.
+
+The figure below shows both effects for a propeller line of frequency $f$. On the left, the reflection phasor is added tip to tail to the direct one; the length of the sum is $\lvert H\rvert$, and its angle from the real axis is $\angle H$. On the right are the samples of the line along each path, the reflected copy one sample late and at half the amplitude, and the sum the hydrophone records. The dashed lines mark the amplitude $\lvert H\rvert$, and the bracket at the top marks the lag of the received line's peak behind the direct copy's peak, which is the phase $\angle H$ converted into samples. The bottom panel collects $\lvert H\rvert$ for every frequency from $0$ to $4$ kHz. Move $f$, or press Play to sweep it. As $f$ rises the reflection phasor turns further back, from pointing along the direct phasor at $0$ Hz to pointing against it at $4$ kHz. The received line shrinks from $1.5$ to $0.5$, and its phase first lags more, then returns to $0$ at both ends of the band, where $H$ is real.
+
+{% include figures/two-path-response.html %}
 
 **Key structural properties**:
-- $X(e^{j\omega})$ is **$2\pi$-periodic**: $X(e^{j(\omega+2\pi)}) = X(e^{j\omega})$
-- For real $x(n)$: $X(e^{-j\omega}) = X^{\ast}(e^{j\omega})$ — conjugate symmetry, so the magnitude spectrum is even and the phase spectrum is odd
+- $X(e^{j\omega})$ is **$2\pi$-periodic**: $X(e^{j(\omega+2\pi)}) = X(e^{j\omega})$, because $e^{-j2\pi n}=1$ for every integer $n$
+- For real $x(n)$: $X(e^{-j\omega}) = X^{\ast}(e^{j\omega})$ — conjugate symmetry, so the magnitude spectrum is even and the phase spectrum is odd (derived in [§2.1.2](#212-main-properties-of-the-dtft))
 
 ### 2.1.2 Main Properties of the DTFT
 
-| Property | Time Domain | $\leftrightarrow$ | Frequency Domain |
-|----------|-------------|---|-----------------|
-| Linearity | $ax(n) + by(n)$ | $\leftrightarrow$ | $aX(e^{j\omega}) + bY(e^{j\omega})$ |
-| Time shift | $x(n - n_0)$ | $\leftrightarrow$ | $e^{-j\omega n_0} X(e^{j\omega})$ |
-| Frequency shift | $e^{j\omega_0 n} x(n)$ | $\leftrightarrow$ | $X(e^{j(\omega - \omega_0)})$ |
-| Modulation | $x(n)\cos\omega_0 n$ | $\leftrightarrow$ | $\frac{1}{2}[X(e^{j(\omega-\omega_0)}) + X(e^{j(\omega+\omega_0)})]$ |
-| Conjugate | $x^{\ast}(n)$ | $\leftrightarrow$ | $X^{\ast}(e^{-j\omega})$ |
-| Time reversal | $x(-n)$ | $\leftrightarrow$ | $X(e^{-j\omega})$ |
-| Convolution | $x(n) \ast y(n)$ | $\leftrightarrow$ | $X(e^{j\omega})Y(e^{j\omega})$ |
-| Correlation | $\sum_k x(k)y^{\ast}(k-n)$ | $\leftrightarrow$ | $X(e^{j\omega})Y^{\ast}(e^{j\omega})$ |
-| Multiplication | $x(n)y(n)$ | $\leftrightarrow$ | $\frac{1}{2\pi}\int_{-\pi}^{\pi} X(e^{j\theta})Y(e^{j(\omega-\theta)})d\theta$ |
-| Frequency differentiation | $n\cdot x(n)$ | $\leftrightarrow$ | $j\dfrac{d}{d\omega}X(e^{j\omega})$ |
-| Parseval's theorem | $\sum_{n} x(n)y^{\ast}(n)$ | $=$ | $\frac{1}{2\pi}\int_{-\pi}^{\pi} X(e^{j\omega})Y^{\ast}(e^{j\omega})d\omega$ |
+§2.1.1 computed the spectrum of the two-path channel straight from the definition. A receiver rarely needs to do that. Its questions are about changes: what happens to a spectrum when the signal arrives later, when a tone is switched on for only a few milliseconds, or when the sea adds a delayed copy. The properties of the DTFT answer such questions without evaluating a new sum each time. Each one follows from the definition in two or three lines. This section derives the properties the rest of the course uses and shows what each one tells a reconnaissance receiver. The table at the end collects them.
 
-**Energy form of Parseval's theorem** (setting $y = x$):
+**Linearity: the spectrum of a sum is the sum of the spectra.** The definition is a sum, so a weighted sum of sequences has the same weighted sum of transforms:
 
-$$\sum_{n=-\infty}^{\infty} \lvert x(n)\rvert^2 = \frac{1}{2\pi}\int_{-\pi}^{\pi} \lvert X(e^{j\omega})\rvert^2\, d\omega$$
+$$a\,x(n)+b\,y(n)\ \leftrightarrow\ \sum_n\big[a\,x(n)+b\,y(n)\big]e^{-j\omega n}=aX(e^{j\omega})+bY(e^{j\omega}).$$
 
-Total energy is preserved between the time and frequency domains.
+A hydrophone never records a target alone. It records the target's radiated noise $s(n)$ together with the ambient noise $w(n)$ of the sea, and by linearity the spectrum of the record is $S(e^{j\omega})+W(e^{j\omega})$. A propeller line of the target therefore shows up as a peak standing above the ambient-noise spectrum, and line detection means finding such peaks.
 
-> ![Figure 2.1](<./CourseADSP2026/Fig/Chapter_1/fig_2_1.png>)
->
-> *Figure 2.1: Frequency-domain view of an LTI system: the output spectrum equals the input spectrum multiplied point-wise by the system frequency response $H(e^{j\omega})$.  
-> **Top (aperiodic input):** $Y(e^{j\omega}) = X(e^{j\omega})\cdot H(e^{j\omega})$ — continuous DTFT spectra.  
-> **Bottom (periodic input):** $Y_k = X_k\cdot H(e^{j\omega_k})$ — discrete Fourier series (DFS) coefficients evaluated at $\omega_k = 2\pi k/N$.*
+**Time shift: a delay changes only the phase.** Delay the sequence by $n_0$ samples, insert it into the definition and substitute $m=n-n_0$:
+
+$$x(n-n_0)\ \leftrightarrow\ \sum_n x(n-n_0)e^{-j\omega n}=\sum_m x(m)e^{-j\omega(m+n_0)}=e^{-j\omega n_0}X(e^{j\omega}).$$
+
+The factor $e^{-j\omega n_0}$ has magnitude $1$. The magnitude spectrum is therefore unchanged, and the phase gains $-\omega n_0$, a straight line in $\omega$ with slope $-n_0$.
+
+Both halves of this result matter to an interceptor. An interceptor never knows when a ping was emitted, so the ping lands at an arbitrary place in its record. That does not affect the ping's frequency and bandwidth, because both are read from the magnitude spectrum.
+
+The delay itself is not lost, though: it sits in the phase. Two hydrophones a short distance apart hear the same wavefront $n_0$ samples apart, so at every frequency their spectra differ in phase by $\omega n_0$. At $f_s=8$ kHz a delay of $n_0=3$ samples ($0.375$ ms, an extra path of about $0.56$ m) gives a phase difference of $3\pi/4$, or $135^\circ$, at a $1$ kHz line ($\omega=\pi/4$). The delay between two hydrophones fixes the direction the sound came from, so measuring this phase gives a bearing.
+
+**Frequency shift: multiplying by a tone moves the spectrum.** Multiply the sequence by the complex exponential $e^{j\omega_0 n}$ of §1.4.4 and combine the two exponents in the definition:
+
+$$e^{j\omega_0 n}x(n)\ \leftrightarrow\ \sum_n x(n)e^{j\omega_0 n}e^{-j\omega n}=\sum_n x(n)e^{-j(\omega-\omega_0)n}=X(e^{j(\omega-\omega_0)}).$$
+
+The whole spectrum slides by $\omega_0$ along the frequency axis without changing shape. A real tone is the sum of two complex exponentials, $\cos(\omega_0 n)=\tfrac12\big(e^{j\omega_0 n}+e^{-j\omega_0 n}\big)$. Applying the frequency shift to each term and adding by linearity gives the **multiplication-by-cosine** property:
+
+$$x(n)\cos(\omega_0 n)\ \leftrightarrow\ \tfrac12\Big[X(e^{j(\omega-\omega_0)})+X(e^{j(\omega+\omega_0)})\Big].$$
+
+Two half-height copies of $X$ appear, one centred at $+\omega_0$ and one at $-\omega_0$.
+
+<a id="sym-rect"></a>This property gives the spectrum of the simplest active sonar ping. §1.1.3 called it a **CW pulse**, CW standing for *continuous wave*. The name refers to the waveform inside the pulse: one sinusoid of constant frequency $f_0$ and constant amplitude, with no frequency sweep as in a chirp. The pulse itself is not continuous. The sonar switches this tone on and then off again. Denote by $T$ the **pulse duration**, the time in seconds for which the tone is on. At the sampling rate $f_s$ the hydrophone then receives $N=Tf_s$ samples of the pulse; a $10$ ms ping sampled at $8$ kHz, for example, gives $N=80$ samples.
+
+In samples, the CW ping is therefore a cosine times the rectangular envelope $\mathrm{rect}_N(n)$, which equals $1$ for $0\le n\le N-1$ and $0$ otherwise. By the multiplication-by-cosine property, the ping's spectrum is built from the envelope's spectrum, so we compute that first. Denote the DTFT of the envelope by $D_N(e^{j\omega})$; the letter $D$ is for Dirichlet, after whom this function is often named. Inserting $\mathrm{rect}_N(n)$ into the definition of §2.1.1 keeps only the terms $0\le n\le N-1$, each with weight $1$:
+
+$$D_N(e^{j\omega})\;=\;\sum_{n=-\infty}^{\infty}\mathrm{rect}_N(n)\,e^{-j\omega n}\;=\;\sum_{n=0}^{N-1}e^{-j\omega n}.$$
+
+This is a finite geometric series with first term $1$ and ratio $q=e^{-j\omega}$. For $q\neq1$, that is $\omega\neq0$, its sum is $(1-q^N)/(1-q)$. To turn the quotient into real sines, factor $e^{-j\omega N/2}$ out of the numerator and $e^{-j\omega/2}$ out of the denominator. Each bracket then has the form $e^{j\theta}-e^{-j\theta}=2j\sin\theta$, the factors $2j$ cancel, and the two exponentials combine into $e^{-j\omega(N-1)/2}$:
+
+$$D_N(e^{j\omega})=\frac{1-e^{-j\omega N}}{1-e^{-j\omega}}=\frac{e^{-j\omega N/2}\big(e^{j\omega N/2}-e^{-j\omega N/2}\big)}{e^{-j\omega/2}\big(e^{j\omega/2}-e^{-j\omega/2}\big)}=e^{-j\omega(N-1)/2}\,\frac{\sin(N\omega/2)}{\sin(\omega/2)}.$$
+
+The factor $e^{-j\omega(N-1)/2}$ has magnitude $1$; it is the time-shift phase of an envelope centred at sample $(N-1)/2$. The magnitude is therefore $\lvert D_N(e^{j\omega})\rvert=\lvert\sin(N\omega/2)/\sin(\omega/2)\rvert$. At $\omega=0$ the series formula does not apply, but every term of the sum is $1$, so $\lvert D_N\rvert$ peaks at $N$. It first falls to zero at $\omega=\pm2\pi/N$, where $\sin(N\omega/2)=0$. The peak between these two zeros is the **main lobe**. Beyond them the magnitude keeps returning to zero, every $2\pi/N$, and the smaller humps in between are the **sidelobes**.
+
+The figure below draws the envelope and $\lvert D_N\rvert$ together, at the receiver's rate $f_s=8$ kHz, so that each $\omega$ also reads as a frequency in kHz. Move $N$, the number of samples the sonar keeps its tone on. A longer envelope gives a taller and narrower main lobe: the peak grows as $N$, while the first zeros close in as $\pm2\pi/N$. To read these zeros in hertz, convert units step by step, as in §1.4.4. The digital frequency $\omega$ counts radians per sample. One cycle is $2\pi$ radians, so $\omega/(2\pi)$ counts cycles per sample. The receiver takes $f_s$ samples per second, so multiplying by $f_s$ gives cycles per second, that is hertz:
+
+$$f=\frac{\omega}{2\pi}\ \frac{\text{cycles}}{\text{sample}}\times f_s\ \frac{\text{samples}}{\text{s}}=\frac{\omega f_s}{2\pi}\ \text{Hz}.$$
+
+Here $2\pi$ is only the number of radians in one cycle, and $f_s$ is fixed by the receiver, so this conversion holds for every $\omega$. For the first zero, $\omega=2\pi/N$ rad/sample, a component that completes exactly one cycle in $N$ samples, so $f=(2\pi/N)f_s/(2\pi)=f_s/N$ Hz. The two scales label the same axis: $\omega$ from $-\pi$ to $\pi$ rad/sample is $f$ from $-f_s/2$ to $f_s/2$ Hz, as on the axis of the figure below. A pulse has at least $N=2$ samples, so the first zero $2\pi/N$ never passes $\pi$, and $f_s/N$ never passes $f_s/2$. Because $N=Tf_s$, this is $f_s/N=1/T$, so the first zeros sit at $\pm1/T$ and a longer pulse has a narrower main lobe.
+
+{% include figures/dirichlet-kernel.html %}
+
+Applying the multiplication-by-cosine property to the ping $A\cos(\omega_0 n)\,\mathrm{rect}_N(n)$ gives its spectrum:
+
+$$A\cos(\omega_0 n)\,\mathrm{rect}_N(n)\ \leftrightarrow\ \tfrac{A}{2}\Big[D_N(e^{j(\omega-\omega_0)})+D_N(e^{j(\omega+\omega_0)})\Big].$$
+
+The spectrum has two main lobes, centred at $\pm\omega_0$, each $4\pi/N$ wide between its zeros. In hertz, $2\pi/N$ rad/sample is $f_s/N=1/T$ (shown above), so each lobe is $2/T$ wide, where $T$ is the pulse duration. The interceptor reads two parameters of the sonar off the magnitude spectrum. The lobe centre is the ping frequency $f_0$, and the lobe width gives the duration, $T=2/\text{width}$. For example, a $2$ kHz ping lasting $10$ ms has its main lobe from $1.9$ to $2.1$ kHz. The eight samples $2\cos(\pi n/2)$ of the guiding question are such a pulse, with $A=2$, $\omega_0=\pi/2$ and $N=8$. Their spectrum is therefore $D_8(e^{j(\omega-\pi/2)})+D_8(e^{j(\omega+\pi/2)})$, and §2.3.1 samples it at eight frequencies.
+
+The figure below follows such a ping from the water into the spectrum. A hydrophone records $40$ ms at $f_s=8$ kHz while a CW ping from a distant active sonar travels towards it. The top panel shows the water at the instant the record opens. When you move $f_0$, the two lobes slide along the axis as half-height copies of the dashed envelope spectrum. When you shorten $T$, both lobes widen as $2/T$. When you move the arrival time $t_0$, or press Play to bring the ping closer, the magnitude spectrum does not change at all. Only the phase read out at $f_0$ turns, by $-\omega_0$ per sample of delay, as the time-shift property predicts.
+
+{% include figures/ping-spectrum.html %}
+
+**Convolution: the sea multiplies the spectrum.** §1.4.6 modelled a multipath channel as the convolution $y(n)=\sum_k x(k)h(n-k)$. To transform it, split the exponential as $e^{-j\omega n}=e^{-j\omega k}e^{-j\omega(n-k)}$ and swap the two sums. The swap is allowed when both sequences are absolutely summable, as finite records always are. Then substitute $m=n-k$ in the inner sum:
+
+$$Y(e^{j\omega})=\sum_n\sum_k x(k)h(n-k)e^{-j\omega n}=\sum_k x(k)e^{-j\omega k}\sum_m h(m)e^{-j\omega m}=X(e^{j\omega})\,H(e^{j\omega}).$$
+
+A convolution in time becomes a product in frequency. Each frequency component of the input is scaled by $H(e^{j\omega})$ at its own frequency, and components at different frequencies do not mix. This is the result that §1.4.6 and §2.1.1 used: a line is scaled by the channel's frequency response at its frequency.
+
+Consider a direct path plus one seabed reflection that arrives $D$ samples later with gain $g$, so that $h(n)=\delta(n)+g\,\delta(n-D)$. The definition gives $\delta(n)\leftrightarrow1$, because only the $n=0$ term is nonzero. Linearity and the time shift then give $H$, and multiplying $H$ by its conjugate gives $\lvert H\rvert^2$:
+
+$$H(e^{j\omega})=1+g\,e^{-j\omega D},\qquad \lvert H(e^{j\omega})\rvert^2=(1+g\cos\omega D)^2+(g\sin\omega D)^2=1+g^2+2g\cos(\omega D).$$
+
+The magnitude swings between $1+g$, where $\omega D$ is a multiple of $2\pi$ and the two paths add, and $1-g$, where $\omega D$ is an odd multiple of $\pi$ and they partly cancel. (A surface reflection has $g<0$, which swaps peaks and notches.) The notches fall at $f=(2k+1)f_s/(2D)$ and are spaced $f_s/D=1/\tau$ apart, where $\tau=DT_s$ is the extra delay. The channel of §2.1.1 is the case $D=1$, $g=0.5$.
+
+For a reconnaissance receiver this comb works in both directions. A machinery line that falls into a notch is received weaker than the ship radiates it, so a received line level depends on the propagation path as well as on the target. In the other direction, the notch spacing measured on the ship's broadband noise gives the extra delay $\tau$, and $c\tau$ is the extra length of the reflected path.
+
+The figure below puts this channel into the water column. A target ship passes $40$ m from a moored hydrophone, which hears the propeller along the direct path and after one seabed reflection. The ship radiates a broadband floor plus machinery lines at multiples of $600$ Hz. Increase $D$ to lower the seabed, and the notches of $\lvert H\rvert$ crowd together; increase $g$ to deepen them. At $D=5$ the notches fall at $0.8$, $2.4$ and $4.0$ kHz, and the $2.4$ kHz line is received at only $1-g$ of its radiated level.
+
+{% include figures/multipath-comb.html %}
+
+**Multiplication: a finite record smears every line.** A product of two sequences is the mirror image of a convolution. Write $y(n)$ as its inverse DTFT (§2.1.1) with integration variable $\theta$, insert it into the definition, and swap the sum and the integral. The inner sum is then the definition of $X$ evaluated at $\omega-\theta$:
+
+$$x(n)y(n)\ \leftrightarrow\ \sum_n x(n)\Big[\frac{1}{2\pi}\int_{-\pi}^{\pi}Y(e^{j\theta})e^{j\theta n}d\theta\Big]e^{-j\omega n}=\frac{1}{2\pi}\int_{-\pi}^{\pi}Y(e^{j\theta})\sum_n x(n)e^{-j(\omega-\theta)n}\,d\theta=\frac{1}{2\pi}\int_{-\pi}^{\pi}Y(e^{j\theta})X(e^{j(\omega-\theta)})\,d\theta.$$
+
+A product in time becomes a convolution in frequency, taken over one $2\pi$ period.
+
+Every record a receiver analyses is such a product: the endless signal in the water times the window $\mathrm{rect}_N(n)$ of the record. Here $N$ counts the samples in the record, and $T=N/f_s$ is the **record length** in seconds, which plays the role the pulse duration played for the CW ping. The record's spectrum is therefore the true spectrum convolved with $D_N$, and every sharp line becomes a main lobe $2/T$ wide. Two lines closer than about $1/T$ merge into one lobe. Suppose two shafts turn at slightly different rates and radiate lines at $50$ Hz and $52$ Hz. The two lines can be told apart only in a record at least about $1/(2\,\text{Hz})=0.5$ s long. The CW ping above shows the same effect, with the window built into the signal itself.
+
+**Conjugation and time reversal.** Two one-line results prepare the correlation property. Conjugating the sequence conjugates the sum and flips the sign of $\omega$. Reversing time and substituting $m=-n$ also flips the sign of $\omega$:
+
+$$x^{\ast}(n)\ \leftrightarrow\ \sum_n x^{\ast}(n)e^{-j\omega n}=\Big[\sum_n x(n)e^{j\omega n}\Big]^{\ast}=X^{\ast}(e^{-j\omega}),\qquad x(-n)\ \leftrightarrow\ \sum_m x(m)e^{j\omega m}=X(e^{-j\omega}).$$
+
+A real sequence has $x^{\ast}(n)=x(n)$, so for it the first result reads $X(e^{j\omega})=X^{\ast}(e^{-j\omega})$. This is the conjugate symmetry quoted in §2.1.1. Applying both operations to the same sequence gives $x^{\ast}(-n)\leftrightarrow X^{\ast}(e^{j\omega})$.
+
+<a id="sym-rxy"></a>**Correlation: comparing two records.** The cross-correlation measures how well a record $x$ matches a record $y$ shifted by $n$ samples:
+
+$$r_{xy}(n)=\sum_k x(k)\,y^{\ast}(k-n).$$
+
+The factor $y^{\ast}(k-n)$ is the sequence $y^{\ast}(-m)$ evaluated at $m=n-k$. The sum is therefore the convolution of $x(n)$ with $y^{\ast}(-n)$, and the convolution property together with $x^{\ast}(-n)\leftrightarrow X^{\ast}(e^{j\omega})$ gives
+
+$$r_{xy}(n)=x(n)\ast y^{\ast}(-n)\ \leftrightarrow\ X(e^{j\omega})\,Y^{\ast}(e^{j\omega}).$$
+
+With $y=x$, the autocorrelation $r_x(n)$ has the transform $\lvert X(e^{j\omega})\rvert^2$, which is never negative; §4.4.1 builds on this fact.
+
+Return to the two hydrophones of the time-shift paragraph. Let the second hydrophone record $x(n)=y(n-n_0)$, the first record delayed by $n_0$. Then $r_{xy}(n)=\sum_k y(k-n_0)\,y^{\ast}(k-n)=r_y(n-n_0)$, which peaks at $n=n_0$ because an autocorrelation peaks at lag $0$. The cross-spectrum is $XY^{\ast}=e^{-j\omega n_0}\lvert Y\rvert^2$. Its magnitude is the common spectrum, and its phase is the time-shift line $-\omega n_0$. The interceptor can therefore measure the delay between the hydrophones in either domain: as the lag of the correlation peak, or as the phase slope of the cross-spectrum.
+
+**Parseval's theorem: energy is the same in both domains.** Set $n=0$ in the correlation property. On the time side, $r_{xy}(0)=\sum_k x(k)y^{\ast}(k)$. On the frequency side, the inverse DTFT of §2.1.1 evaluated at $n=0$ recovers $r_{xy}(0)$ from $XY^{\ast}$:
+
+$$\sum_n x(n)y^{\ast}(n)=r_{xy}(0)=\frac{1}{2\pi}\int_{-\pi}^{\pi}X(e^{j\omega})Y^{\ast}(e^{j\omega})\,d\omega.$$
+
+Setting $y=x$ gives the energy form:
+
+$$\sum_{n=-\infty}^{\infty}\lvert x(n)\rvert^2=\frac{1}{2\pi}\int_{-\pi}^{\pi}\lvert X(e^{j\omega})\rvert^2\,d\omega.$$
+
+The energy of a record can be counted sample by sample or frequency by frequency, and $\lvert X(e^{j\omega})\rvert^2/2\pi$ is the energy per unit of $\omega$. A receiver can therefore measure the energy in a band by integrating $\lvert X\rvert^2$ over that band. For the CW ping above, about $90\%$ of the energy lies inside the two main lobes. A detector that integrates over a band about $2/T$ wide around $f_0$ thus collects most of the ping's energy while admitting only the ambient noise in that band. This is why the band of an energy detector is matched to the expected ping duration.
+
+**Frequency differentiation.** Differentiating the definition term by term with respect to $\omega$ brings down a factor $-jn$. Multiplying both sides by $j$ gives the property:
+
+$$\frac{d}{d\omega}X(e^{j\omega})=\sum_n(-jn)\,x(n)e^{-j\omega n}\quad\Longrightarrow\quad n\,x(n)\ \leftrightarrow\ j\frac{d}{d\omega}X(e^{j\omega}).$$
+
+It is used mainly to obtain transform pairs that contain a factor $n$. Its z-transform counterpart gives the pair for $n\alpha^nu(n)$ in §2.2.3.
+
+The table collects the properties derived in this section, with what each one is used for.
+
+| Property | Time Domain | $\leftrightarrow$ | Frequency Domain | Use |
+|----------|-------------|---|-----------------|-----|
+| Linearity | $ax(n) + by(n)$ | $\leftrightarrow$ | $aX(e^{j\omega}) + bY(e^{j\omega})$ | Target lines stand above the ambient-noise spectrum |
+| Time shift | $x(n - n_0)$ | $\leftrightarrow$ | $e^{-j\omega n_0} X(e^{j\omega})$ | Magnitude does not depend on arrival time; delay sits in the phase |
+| Frequency shift | $e^{j\omega_0 n} x(n)$ | $\leftrightarrow$ | $X(e^{j(\omega - \omega_0)})$ | A tone moves the spectrum |
+| Multiplication by a cosine | $x(n)\cos\omega_0 n$ | $\leftrightarrow$ | $\frac{1}{2}[X(e^{j(\omega-\omega_0)}) + X(e^{j(\omega+\omega_0)})]$ | Ping spectrum: centre gives $f_0$, lobe width $2/T$ gives duration |
+| Conjugate | $x^{\ast}(n)$ | $\leftrightarrow$ | $X^{\ast}(e^{-j\omega})$ | Conjugate symmetry of real records |
+| Time reversal | $x(-n)$ | $\leftrightarrow$ | $X(e^{-j\omega})$ | Step towards the correlation property |
+| Convolution | $x(n) \ast y(n)$ | $\leftrightarrow$ | $X(e^{j\omega})Y(e^{j\omega})$ | Multipath scales each line; notch spacing gives the extra delay |
+| Correlation | $r_{xy}(n)=\sum_k x(k)y^{\ast}(k-n)$ | $\leftrightarrow$ | $X(e^{j\omega})Y^{\ast}(e^{j\omega})$ | Delay between two hydrophones; $\lvert X\rvert^2\ge0$ (§4.4.1) |
+| Multiplication | $x(n)y(n)$ | $\leftrightarrow$ | $\frac{1}{2\pi}\int_{-\pi}^{\pi} Y(e^{j\theta})X(e^{j(\omega-\theta)})d\theta$ | Record length limits how close two lines can be resolved |
+| Frequency differentiation | $n\cdot x(n)$ | $\leftrightarrow$ | $j\dfrac{d}{d\omega}X(e^{j\omega})$ | Transform pairs with a factor $n$ |
+| Parseval's theorem | $\sum_{n} x(n)y^{\ast}(n)$ | $=$ | $\frac{1}{2\pi}\int_{-\pi}^{\pi} X(e^{j\omega})Y^{\ast}(e^{j\omega})d\omega$ | Energy in a band; matching a detector band to the ping |
 
 ---
 
@@ -1003,25 +1047,15 @@ $$\text{ROC} = \lbrace z \in \mathbb{C} : \sum_{n=-\infty}^{\infty} \lvert x(n)\
 
 The ROC takes the form of an annulus $r_1 \lt \lvert z\rvert \lt r_2$ (two-sided sequences), $\lvert z\rvert \gt r_1$ (right-sided/causal), or $\lvert z\rvert \lt r_2$ (left-sided).
 
-**Inverse z-transform** via contour integration:
+**The DTFT is the z-transform on the unit circle.** Setting $z=e^{j\omega}$, that is $\lvert z\rvert=1$, in the definition gives back the DTFT of §2.1.1:
 
-$$x(n) = \frac{1}{2\pi j} \oint_C X(z) z^{n-1}\, dz$$
+$$X(e^{j\omega}) = X(z)\big\rvert_{z = e^{j\omega}}.$$
 
-where $C$ is a counterclockwise contour within the ROC. In practice, inverse z-transforms are computed via **partial fraction expansion**.
+The DTFT therefore exists when the ROC includes the unit circle.
 
-> **Not in the ROC is not the same as a pole.** The defining sum $\sum_n x(n)z^{-n}$ either converges (the point is in the ROC) or it does not (the point is outside the ROC). A **pole** is a stronger statement: it is a value $z_0$ at which $X(z)\to\infty$, which for a rational $X(z)$ means the denominator is zero at $z_0$. Every pole lies outside the open ROC, but the converse is false — most points outside the ROC are not poles, even some where the sum itself diverges to infinity.
->
-> Take $x(n)=\alpha^n u(n)$, whose z-transform is $X(z)=\frac{1}{1-\alpha z^{-1}}=\frac{z}{z-\alpha}$ with ROC $\lvert z\rvert>\lvert\alpha\rvert$ (§1.4.3). The table below evaluates three points outside the ROC. Only one of them is a pole:
->
-> | Point $z$ | Sum $\sum_{n=0}^{\infty}(\alpha/z)^n$ | Closed form $\frac{1}{1-\alpha z^{-1}}$ | Pole? |
-> |---|---|---|---|
-> | $z=\alpha$ | $\sum 1^n\to\infty$ | $\to\infty$ (denominator $0$) | **Yes** |
-> | $z=\alpha/2$ | $\sum 2^n\to\infty$ | $=-1$ (finite, denominator $-\alpha/2\neq 0$) | No |
-> | $z=-\alpha$ | $\sum (-1)^n$ oscillates, no limit | $=1/2$ (finite, denominator $-2\alpha\neq 0$) | No |
->
-> The first row is the genuine pole: the denominator vanishes, and both the sum and the closed form blow up. The second row is the trap: the sum diverges **to infinity**, just like at the pole, yet the point is **not** a pole — the closed form is finite there, and outside the ROC it is only the **continued closed form** of $X(z)$, not the z-transform's value. The third row shows a third kind of non-convergence (oscillation), also outside the ROC and also not a pole.
->
-> The rule to keep: **a pole must send the closed form $X(z)\to\infty$ (denominator zero); the sum diverging — even to infinity — does not by itself make a pole.** This is why a rational $X(z)$ has only finitely many isolated poles (the roots of one polynomial), and why the unit circle cannot be "all poles" — the circle is a continuum, the pole set is finite.
+**Inverse z-transform.** In this course an inverse z-transform is found by partial fraction expansion: write $X(z)$ as a sum of first-order terms $A_k/(1-p_kz^{-1})$ and read the sequence of each term from the table of §2.2.3, choosing the right-sided or left-sided entry that matches the ROC. (A general contour-integral formula also exists; it is not needed here.)
+
+> **A pole is not just any point outside the ROC.** A **pole** is a value $z_0$ at which the closed form $X(z)\to\infty$; for a rational $X(z)$ the denominator vanishes there. The ROC never contains a pole, but most points outside the ROC are not poles. For $x(n)=\alpha^n u(n)$, $X(z)=1/(1-\alpha z^{-1})$ with ROC $\lvert z\rvert>\lvert\alpha\rvert$ (§2.2.3). At $z=\alpha/2$ the defining sum $\sum 2^n$ diverges, yet the closed form equals $-1$: the sum is undefined there, but the point is not a pole.
 
 ### 2.2.2 Main Properties of the z-Transform
 
@@ -1036,7 +1070,6 @@ where $C$ is a counterclockwise contour within the ROC. In practice, inverse z-t
 | Correlation | $r_{xy}(n) = x(n)\ast y(-n)$ | $\leftrightarrow$ | $X(z)Y(z^{-1})$ | — |
 | z-domain differentiation | $n\cdot x(n)$ | $\leftrightarrow$ | $-z\dfrac{d}{dz}X(z)$ | $\text{ROC}_x$ |
 | Initial value | $x(0)$, causal $x$ | — | $\lim_{z\to\infty} X(z)$ | — |
-| Parseval | $\sum_n x(n)y^\ast(n)$ | $=$ | $\frac{1}{2\pi j}\oint X(v)Y^\ast(1/v^\ast)v^{-1}\,dv$ | — |
 
 ### 2.2.3 Common z-Transform Pairs
 
@@ -1058,17 +1091,7 @@ The z-transform is the **discrete-time counterpart** of the Laplace transform. T
 
 $$s = \sigma + j\Omega \xrightarrow{z = e^{sT_s}} z = e^{\sigma T_s}\, e^{j\Omega T_s} = r\, e^{j\omega}$$
 
-where each variable carries a distinct physical meaning:
-
-- $s = \sigma + j\Omega$ is the **complex frequency variable** of the Laplace transform ($s \in \mathbb{C}$), whose real and imaginary parts are independent:
-  - $\sigma = \mathrm{Re}(s)$: the **damping factor** (units: Np/s). $\sigma < 0$ → exponentially decaying signal; $\sigma > 0$ → exponentially growing signal; $\sigma = 0$ → pure sinusoid (sustained oscillation).
-  - $\Omega = \mathrm{Im}(s)$: the **analog angular frequency** (units: rad/s), i.e., the rate of oscillation in continuous time.
-
-- $T_s$: the **sampling period** (units: s/sample). Its reciprocal $f_s = 1/T_s$ is the **sampling rate** (units: Hz = samples/s).
-
-- $z = r\,e^{j\omega}$ is the **complex frequency variable** of the z-transform ($z \in \mathbb{C}$), expressed in polar form:
-  - $r = \lvert z\rvert = e^{\sigma T_s}$: the **magnitude** of $z$, encoding the growth/decay rate after sampling. $r < 1$ (inside the unit circle) $\leftrightarrow$ $\sigma < 0$ (stable); $r > 1$ (outside) $\leftrightarrow$ $\sigma > 0$ (unstable); $r = 1$ (on the unit circle) $\leftrightarrow$ $\sigma = 0$ (marginally stable, pure sinusoidal response).
-  - $\omega = \angle z = \Omega T_s = \Omega / f_s$: the **digital angular frequency** (units: rad/sample), the discrete-time counterpart of $\Omega$. It is obtained by normalizing $\Omega$ by the sampling period; it is $2\pi$-periodic by construction, with $\omega \in [-\pi, \pi]$ corresponding to the analog band $\Omega \in [-\pi/T_s,\, \pi/T_s]$ (rad/s), or equivalently $f \in [-f_s/2,\, f_s/2]$ (Hz) (one full traversal of the Nyquist interval).
+Here $s=\sigma+j\Omega$ is the Laplace variable: $\sigma$ (1/s) sets the exponential growth or decay rate of a mode, and $\Omega$ (rad/s) its oscillation frequency. Its image $z=re^{j\omega}$ has magnitude $r=e^{\sigma T_s}$ and angle $\omega=\Omega T_s$ (rad/sample). A decaying analog mode ($\sigma<0$) becomes a decaying sequence ($r<1$), and the analog frequency $\Omega$ becomes the digital frequency $\omega$ of §1.3.2.
 
 **Key correspondences**:
 
@@ -1080,11 +1103,11 @@ where each variable carries a distinct physical meaning:
 | Stable causal: poles in left half-plane | Stable causal: poles inside unit circle |
 | Analog frequency $\Omega$ (rad/s) | Digital frequency $\omega = \Omega T_s$ (rad/sample) |
 
-**Frequency mapping**: As $\Omega$ traverses $[-\pi/T_s,\; \pi/T_s]$ (rad/s), equivalently as analog cyclic frequency $f$ traverses $[-f_s/2,\; f_s/2]$ (Hz), the digital frequency $\omega = \Omega T_s$ completes one full traversal of $[-\pi, \pi]$ — one loop around the unit circle. This mapping is the theoretical basis of the **bilinear z-transform** and **impulse invariance** methods for IIR filter design.
+As $\Omega$ runs over $[-\pi/T_s,\,\pi/T_s]$, that is $f\in[-f_s/2,\,f_s/2]$, the point $z=e^{j\Omega T_s}$ goes once around the unit circle. **Impulse invariance** (§3.3.3) uses this mapping directly: an analog pole at $s_k$ becomes a digital pole at $e^{s_kT_s}$. The **bilinear transform** (§3.3.3) replaces it with a rational approximation of $z=e^{sT_s}$ that maps the whole imaginary axis onto the unit circle and so avoids aliasing.
 
-> ![Figure 2.2](<./CourseADSP2026/Fig/Chapter_1/fig_2_2.jpg>)
+> ![Figure 2.1](<./CourseADSP2026/Fig/Chapter_1/fig_2_2.jpg>)
 >
-> *Figure 2.2: s-plane to z-plane mapping via $z = e^{sT_s}$.*
+> *Figure 2.1: s-plane to z-plane mapping via $z = e^{sT_s}$.*
 
 ---
 
@@ -1101,17 +1124,23 @@ where each variable carries a distinct physical meaning:
 
 ### 2.3.1 From DTFT to DFT: Uniform Frequency Sampling
 
-The DTFT $X(e^{j\omega})$ is continuous in $\omega \in [-\pi, \pi]$. For numerical computation, we sample it at $N$ equally spaced frequencies:
+The DTFT $X(e^{j\omega})$ is continuous in $\omega \in [-\pi, \pi]$. A computer can only store it at a finite number of frequencies. For a record of $N$ samples $x(0),\ldots,x(N-1)$, sample the DTFT at $N$ equally spaced frequencies:
 
 $$\omega_k = \frac{2\pi k}{N}, \quad k = 0, 1, \ldots, N-1$$
 
-This yields the **DFT**:
+Substituting $\omega_k$ into the DTFT sum, which now runs only over $n=0,\ldots,N-1$, yields the **DFT**:
 
 $$\boxed{X(k) = \sum_{n=0}^{N-1} x(n)\, W_N^{nk}} \qquad k = 0, 1, \ldots, N-1$$
 
 $$\boxed{x(n) = \frac{1}{N}\sum_{k=0}^{N-1} X(k)\, W_N^{-nk}} \qquad n = 0, 1, \ldots, N-1$$
 
-where $W_N = e^{-j2\pi/N}$ is the **twiddle factor**.
+where $W_N = e^{-j2\pi/N}$ is the **twiddle factor**, so that $W_N^{nk}=e^{-j\omega_k n}$.
+
+**Why the inverse holds.** As for the DTFT in §2.1.1, the inverse is a consequence of the forward definition. Substitute the forward DFT into the right-hand side of the inverse and exchange the two finite sums:
+
+$$\frac1N\sum_{k=0}^{N-1}X(k)\,W_N^{-nk}=\frac1N\sum_{k=0}^{N-1}\sum_{m=0}^{N-1}x(m)\,W_N^{mk}W_N^{-nk}=\sum_{m=0}^{N-1}x(m)\left[\frac1N\sum_{k=0}^{N-1}W_N^{(m-n)k}\right].$$
+
+The bracket is the discrete counterpart of the orthogonality integral of §2.1.1. For $m=n$ every term is $1$, so the bracket equals $1$. For $m\neq n$ (both between $0$ and $N-1$) it is a geometric series whose ratio $q=W_N^{m-n}$ is not $1$ but satisfies $q^N=1$, so the series sums to $(1-q^N)/(1-q)=0$. Only the term $m=n$ survives, and the right-hand side equals $x(n)$.
 
 The DFT can be written in matrix form:
 
@@ -1121,7 +1150,7 @@ where the matrix entries are:
 
 $$[\mathbf{W}_N]_{kn} = W_N^{kn}, \qquad k,n = 0, 1, \ldots, N-1$$
 
-Thus $\mathbf{W}_N$ is the $N\times N$ DFT matrix. The inverse uses:
+Thus $\mathbf{W}_N$ is the $N\times N$ DFT matrix. The orthogonality just shown says that distinct columns of $\mathbf W_N$ are orthogonal and each has squared length $N$, that is $\mathbf W_N^{\ast}\mathbf W_N=N\mathbf I$. The inverse is therefore:
 
 $$\mathbf{W}_N^{-1} = \frac{1}{N}\mathbf{W}_N^{\ast}$$
 
@@ -1133,7 +1162,7 @@ The DFT and the DFS are closely related but apply to different objects: the DFT 
 
 The **Discrete Fourier Series (DFS)** is the frequency-domain representation of a sequence $\tilde{x}(n)$ that is periodic with period $N$, i.e., $\tilde{x}(n + N) = \tilde{x}(n)$ for all $n \in \mathbb{Z}$.
 
-Because $\tilde{x}(n)$ repeats every $N$ samples, it can be decomposed exactly into $N$ complex exponentials with frequencies $\omega_k = 2\pi k/N$:
+Because $\tilde{x}(n)$ repeats every $N$ samples, it can be decomposed exactly into $N$ complex exponentials with frequencies $\omega_k = 2\pi k/N$. The pair below has the same form as the DFT pair, and the same orthogonality argument (§2.3.1) shows that the synthesis formula recovers $\tilde x(n)$:
 
 $$\boxed{\tilde{X}(k) = \sum_{n=0}^{N-1} \tilde{x}(n)\, W_N^{nk}} \qquad \text{(DFS analysis, } k \in \mathbb{Z}\text{)}$$
 
@@ -1182,7 +1211,7 @@ The DFT values $X(k)$ are simply *one period of the (doubly-periodic) DFS coeffi
 | Relationship | Both domains periodic; extends over all $n, k \in \mathbb{Z}$ | One period of the DFS: $X(k) = \tilde{X}(k)$ for $k = 0,\ldots, N-1$ |
 | Role | Theoretical framework; explains circular convolution | Practical numerical tool; computed by the FFT |
 
-**Key implication**: Since the DFT is just one period of the DFS, and the DFS diagonalizes *periodic* (circular) convolution, the DFT likewise diagonalizes circular convolution — giving the convolution theorem $x(n) \circledast y(n) \overset{\text{DFT}}{\longleftrightarrow} X(k) \cdot Y(k)$. To compute *linear* convolution of sequences of lengths $L_1$ and $L_2$ via the DFT, the transform length must satisfy $N \geq L_1 + L_2 - 1$ (with zero-padding); otherwise the periodic wrap-around causes the tails of the linear convolution to fold back onto the result — a phenomenon called **time-domain aliasing**.
+**Key implication**: Because the DFT is one period of the DFS, it treats its input as one period of a periodic sequence. The convolution it diagonalizes is therefore the *circular* convolution, $x(n) \circledast y(n) \overset{\text{DFT}}{\longleftrightarrow} X(k) \cdot Y(k)$, defined and derived below. To compute *linear* convolution of sequences of lengths $L_1$ and $L_2$ via the DFT, the transform length must satisfy $N \geq L_1 + L_2 - 1$ (with zero-padding); otherwise the periodic wrap-around causes the tails of the linear convolution to fold back onto the result — a phenomenon called **time-domain aliasing**.
 
 #### When Does Time-Domain Aliasing Occur?
 
@@ -1218,7 +1247,13 @@ Equivalently, using the periodic extension $\tilde{h}(n) = h(\langle n \rangle_N
 
 $$y_{\text{circ}}(n) = \sum_{k=0}^{N-1} x(k)\, \tilde{h}(n - k)$$
 
-**How to compute** $y_{\text{circ}}(n)$: the same flip-and-sum as linear convolution, but the shift of $h$ wraps around modulo $N$ instead of extending to $\pm\infty$. In practice, one never computes circular convolution directly in the time domain — the point is to use the DFT: compute $X(k) = \mathrm{DFT}\lbrace x\rbrace$, $H(k) = \mathrm{DFT}\lbrace h\rbrace$, form $Y(k) = X(k) \cdot H(k)$ (pointwise), and recover $y_{\text{circ}}(n) = \mathrm{IDFT}\lbrace Y\rbrace$. This is the DFT convolution theorem, and it works because the $N$-point DFT diagonalizes exactly the $N$-point circular convolution.
+**How to compute** $y_{\text{circ}}(n)$: the same flip-and-sum as linear convolution, but the shift of $h$ wraps around modulo $N$ instead of extending to $\pm\infty$. In practice, one never computes circular convolution directly in the time domain — the point is to use the DFT: compute $X(k) = \mathrm{DFT}\lbrace x\rbrace$, $H(k) = \mathrm{DFT}\lbrace h\rbrace$, form $Y(k) = X(k) \cdot H(k)$ (pointwise), and recover $y_{\text{circ}}(n) = \mathrm{IDFT}\lbrace Y\rbrace$. This is the DFT convolution theorem.
+
+**Why the DFT turns circular convolution into multiplication.** Take the $N$-point DFT of $y_{\text{circ}}$, insert its definition, and split the twiddle factor as $W_N^{nk}=W_N^{mk}\,W_N^{(n-m)k}$:
+
+$$\sum_{n=0}^{N-1} y_{\text{circ}}(n)\,W_N^{nk}=\sum_{m=0}^{N-1}x(m)\,W_N^{mk}\sum_{n=0}^{N-1}\tilde h(n-m)\,W_N^{(n-m)k}.$$
+
+Both $\tilde h(\cdot)$ and $W_N^{(\cdot)k}$ repeat with period $N$, and as $n$ runs over $0,\ldots,N-1$ the index $n-m$ runs over one full period. The inner sum is therefore $H(k)$ for every $m$, and what remains is $X(k)\,H(k)$.
 
 ---
 
@@ -1263,73 +1298,19 @@ Point-by-point:
 
 ---
 
-**Step 2 — $N = 3$ DFT (too short — aliasing expected)**
+**Step 2 — $N = 3$ (too short — aliasing expected)**
 
-$N = 3 < 4$, so the condition is violated. Zero-pad $h$ to length 3: $h \to [1, 1, 0]$. The claim is:
+$N = 3 < 4$, so the condition is violated. Zero-pad $h$ to length 3, $h \to [1, 1, 0]$, and evaluate the circular convolution directly. The index of $h$ is taken modulo 3, so $h(-1)=h(2)=0$ and $h(-2)=h(1)=1$:
 
-$$x(n) \circledast h(n) \;\overset{\text{DFT}}{\longleftrightarrow}\; X(k) \cdot H(k)$$
+$$
+\begin{aligned}
+y_{\text{circ}}(0)&=x(0)h(0)+x(1)h(2)+x(2)h(1)=1+0+3=\mathbf{4},\\
+y_{\text{circ}}(1)&=x(0)h(1)+x(1)h(0)+x(2)h(2)=1+2+0=\mathbf{3},\\
+y_{\text{circ}}(2)&=x(0)h(2)+x(1)h(1)+x(2)h(0)=0+2+3=\mathbf{5}.
+\end{aligned}
+$$
 
-We verify this by carrying out the full DFT $\to$ pointwise multiply $\to$ IDFT pipeline numerically and checking that it matches the time-domain circular convolution.
-
-Let $W_3 = e^{-j2\pi/3}$. The numerical values needed are:
-
-$$e^{-j2\pi/3} = -\tfrac{1}{2} - j\tfrac{\sqrt{3}}{2}, \qquad e^{-j4\pi/3} = -\tfrac{1}{2} + j\tfrac{\sqrt{3}}{2}$$
-
-**2a — Compute $X(k)$**
-
-$$X(k) = \sum_{n=0}^{2} x(n)\,e^{-j2\pi kn/3}$$
-
-$$X(0) = 1 + 2 + 3 = 6$$
-
-$$X(1) = 1 + 2\!\left(-\tfrac{1}{2}-j\tfrac{\sqrt3}{2}\right) + 3\!\left(-\tfrac{1}{2}+j\tfrac{\sqrt3}{2}\right) = -\tfrac{3}{2} + j\tfrac{\sqrt3}{2}$$
-
-$$X(2) = 1 + 2\!\left(-\tfrac{1}{2}+j\tfrac{\sqrt3}{2}\right) + 3\!\left(-\tfrac{1}{2}-j\tfrac{\sqrt3}{2}\right) = -\tfrac{3}{2} - j\tfrac{\sqrt3}{2}$$
-
-Note $X(2) = X^\ast(1)$, as expected for a real input sequence.
-
-**2b — Compute $H(k)$**
-
-$$H(0) = 1 + 1 + 0 = 2$$
-
-$$H(1) = 1 + 1\cdot\!\left(-\tfrac{1}{2}-j\tfrac{\sqrt3}{2}\right) + 0 = \tfrac{1}{2} - j\tfrac{\sqrt3}{2}$$
-
-$$H(2) = 1 + 1\cdot\!\left(-\tfrac{1}{2}+j\tfrac{\sqrt3}{2}\right) + 0 = \tfrac{1}{2} + j\tfrac{\sqrt3}{2}$$
-
-**2c — Pointwise multiply $Y(k) = X(k) \cdot H(k)$**
-
-$$Y(0) = 6 \times 2 = 12$$
-
-$$Y(1) = \left(-\tfrac{3}{2}+j\tfrac{\sqrt3}{2}\right)\!\left(\tfrac{1}{2}-j\tfrac{\sqrt3}{2}\right) = -\tfrac{3}{4}+j^2\!\left(-\tfrac{3}{4}\right) + j\!\left(\tfrac{3\sqrt3}{4}+\tfrac{\sqrt3}{4}\right) = j\sqrt{3}$$
-
-$$Y(2) = \left(-\tfrac{3}{2}-j\tfrac{\sqrt3}{2}\right)\!\left(\tfrac{1}{2}+j\tfrac{\sqrt3}{2}\right) = -j\sqrt{3}$$
-
-($Y(2) = Y^\ast(1)$, consistent with a real output sequence.)
-
-**2d — IDFT: $y(n) = \tfrac{1}{3}\sum_{k=0}^{2} Y(k)\,e^{j2\pi kn/3}$**
-
-$$y(0) = \frac{1}{3}\!\left[12 + j\sqrt3 + (-j\sqrt3)\right] = \frac{12}{3} = \mathbf{4}$$
-
-For $y(1)$, using $e^{j2\pi/3} = -\frac{1}{2}+j\frac{\sqrt3}{2}$ and $e^{j4\pi/3} = -\frac{1}{2}-j\frac{\sqrt3}{2}$:
-
-$$Y(1)\cdot e^{j2\pi/3} = j\sqrt3\cdot\!\left(-\tfrac{1}{2}+j\tfrac{\sqrt3}{2}\right) = -\tfrac{3}{2}-j\tfrac{\sqrt3}{2}$$
-
-$$Y(2)\cdot e^{j4\pi/3} = -j\sqrt3\cdot\!\left(-\tfrac{1}{2}-j\tfrac{\sqrt3}{2}\right) = -\tfrac{3}{2}+j\tfrac{\sqrt3}{2}$$
-
-$$y(1) = \frac{1}{3}\!\left[12 + \left(-\tfrac{3}{2}-j\tfrac{\sqrt3}{2}\right) + \left(-\tfrac{3}{2}+j\tfrac{\sqrt3}{2}\right)\right] = \frac{9}{3} = \mathbf{3}$$
-
-For $y(2)$, using $e^{j4\pi/3}$ and $e^{j8\pi/3} = e^{j2\pi/3}$ (periodicity):
-
-$$Y(1)\cdot e^{j4\pi/3} = j\sqrt3\cdot\!\left(-\tfrac{1}{2}-j\tfrac{\sqrt3}{2}\right) = \tfrac{3}{2}-j\tfrac{\sqrt3}{2}$$
-
-$$Y(2)\cdot e^{j8\pi/3} = -j\sqrt3\cdot\!\left(-\tfrac{1}{2}+j\tfrac{\sqrt3}{2}\right) = \tfrac{3}{2}+j\tfrac{\sqrt3}{2}$$
-
-$$y(2) = \frac{1}{3}\!\left[12 + \tfrac{3}{2} - j\tfrac{\sqrt3}{2} + \tfrac{3}{2} + j\tfrac{\sqrt3}{2}\right] = \frac{15}{3} = \mathbf{5}$$
-
-The full pipeline gives:
-
-$$y_{\text{circ},\,N=3} = [4,\; 3,\; 5]$$
-
-This numerically confirms $X(k)\cdot H(k) \xrightarrow{\text{IDFT}} x(n)\circledast h(n)$.
+The DFT route — three-point DFTs of $x$ and $h$, pointwise product, inverse DFT — returns the same $[4,\,3,\,5]$, as the derivation above guarantees. Step 3 carries the DFT route out in full for $N=4$, where the twiddle factors are simply $1,-j,-1,j$.
 
 Comparing with the linear convolution:
 
@@ -1347,7 +1328,7 @@ $$y_{\text{circ}}(n) = y_{\text{lin}}(n) + y_{\text{lin}}(n - 3)$$
 
 At $n = 0$: $\;y_{\text{lin}}(0) + y_{\text{lin}}(0-3) = 1 + y_{\text{lin}}(3) = 1 + 3 = 4$.
 
-The value that should appear at $n = 3$ **wraps around** and adds onto $n = 0$. That is time-domain aliasing. The DFT pipeline produces this automatically because it treats both sequences as period-3, so the modulo-$N$ wrap-around is built into the IDFT basis functions $e^{j2\pi kn/3}$ — no manual folding required.
+The value that should appear at $n = 3$ **wraps around** and adds onto $n = 0$. That is time-domain aliasing. The DFT route produces the same wrap-around, because it treats both sequences as periodic with period 3.
 
 ---
 
@@ -1469,7 +1450,7 @@ Retain the first $L_1 + L_2 - 1$ samples of $y(n)$; that is $x(n) \ast h(n)$.
 
 ## 2.4 Fast Fourier Transform (FFT)
 
-### 2.4.4 Divide-and-Conquer Strategy and Twiddle Factor Properties
+### 2.4.1 Divide-and-Conquer Strategy and Twiddle Factor Properties
 
 Direct DFT computation requires $O(N^2)$ complex multiplications and additions. The FFT exploits two fundamental properties of the twiddle factor $W_N = e^{-j2\pi/N}$:
 
@@ -1483,7 +1464,7 @@ $$W_N^{r+N/2} = -W_N^r, \qquad W_N^{N/2} = -1, \qquad W_{2N}^{2r} = W_N^r$$
 
 Using a divide-and-conquer strategy, an $N$-point DFT ($N = 2^m$) is recursively split into two $N/2$-point DFTs, reducing complexity from $O(N^2)$ to $O(N\log_2 N)$.
 
-### 2.4.5 Radix-2 DIT and DIF FFT
+### 2.4.2 Radix-2 DIT and DIF FFT
 
 #### Decimation-in-Time (DIT) FFT
 
@@ -1495,7 +1476,7 @@ Then:
 
 $$X(k) = \underbrace{\sum_{n=0}^{N/2-1} x(2n)\, W_{N/2}^{nk}}_{U(k)} + W_N^k \underbrace{\sum_{n=0}^{N/2-1} x(2n+1)\, W_{N/2}^{nk}}_{V(k)}$$
 
-Using the symmetry $W_N^{k+N/2} = -W_N^k$, the **butterfly equations** are:
+$U(k)$ and $V(k)$ are $N/2$-point DFTs of the even and odd samples, so they repeat with period $N/2$: $U(k+N/2)=U(k)$ and $V(k+N/2)=V(k)$. Together with the symmetry $W_N^{k+N/2} = -W_N^k$, this gives both halves of the output from the same $U(k)$ and $V(k)$, the **butterfly equations**:
 
 $$\boxed{X(k) = U(k) + W_N^k V(k)} \qquad k = 0, 1, \ldots, N/2-1$$
 
@@ -1503,13 +1484,13 @@ $$\boxed{X(k+N/2) = U(k) - W_N^k V(k)}$$
 
 Apply recursively for $m = \log_2 N$ stages.
 
-> ![Figure 2.3](<./CourseADSP2026/Fig/Chapter_1/fig_2_3.jpg>)
+> ![Figure 2.2](<./CourseADSP2026/Fig/Chapter_1/fig_2_3.jpg>)
 >
-> *Figure 2.3: 8-point DIT-FFT signal flow graph.*
+> *Figure 2.2: 8-point DIT-FFT signal flow graph.*
 
 #### Decimation-in-Frequency (DIF) FFT
 
-Split $x(n)$ into the first half and second half:
+Split $x(n)$ into its first half $x(n)$ and second half $x(n+N/2)$, $0\le n\le N/2-1$. Since $W_N^{(n+N/2)k}=W_N^{nk}(-1)^k$, the two halves add for even output indices and subtract for odd ones:
 
 $$X(2k) = \sum_{n=0}^{N/2-1}[x(n) + x(n+N/2)]\, W_{N/2}^{nk}$$
 
@@ -1524,244 +1505,7 @@ $$X(2k+1) = \sum_{n=0}^{N/2-1}[x(n) - x(n+N/2)]\, W_N^n\, W_{N/2}^{nk}$$
 | Structure | Butterfly inputs combined | Butterfly outputs split |
 | Complexity | $O(N\log_2 N)$ | $O(N\log_2 N)$ |
 
-### 2.4.1 How Much Faster Is FFT than Direct DFT on a CPU?
-
-The FFT does **not** compute a different transform. It computes the same DFT values, but reorganizes the calculation to reuse intermediate results.
-
-For an $N$-point transform, the direct DFT evaluates
-
-$$
-X(k)=\sum_{n=0}^{N-1}x(n)e^{-j2\pi kn/N}, \qquad k=0,1,\ldots,N-1.
-$$
-
-Each of the $N$ output bins uses all $N$ input samples, so the dominant computational cost grows as
-
-$$
-\boxed{O(N^2)}.
-$$
-
-A radix-2 FFT recursively splits the DFT into smaller transforms and reduces the dominant cost to
-
-$$
-\boxed{O(N\log_2N)}.
-$$
-
-Ignoring constant factors, the ratio of the two growth terms is
-
-$$
-\frac{N^2}{N\log_2N}=\frac{N}{\log_2N}.
-$$
-
-This ratio is useful for understanding asymptotic growth, but it is **not** an exact prediction of runtime. Real timing also depends on function-call overhead, implementation constants, cache behavior, memory traffic, vector instructions, and the quality of the underlying numerical libraries.
-
-#### CPU experiment: matrix DFT versus NumPy FFT
-
-The linked Colab notebook compares:
-
-1. a direct DFT implemented as multiplication by the full $N\times N$ DFT matrix; and
-2. `numpy.fft.fft`, an optimized CPU FFT implementation.
-
-The DFT matrix is constructed **outside** the timed region. Otherwise, the measurement would include the cost of evaluating $N^2$ complex exponentials and allocating the matrix, which would exaggerate the runtime difference.
-
-[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1HJm8PkVRJNkw1eqGHrdmDUhIaXHwp28v?usp=sharing)
-
-One CPU run produced the following results:
-
-**Total system RAM: 12.67 GB**
-
-| $N$ | Theory $N/\log_2(N)$ | Matrix DFT (ms) | FFT (ms) | Measured speedup | Maximum error | DFT memory (MB) | FFT memory (MB) | DFT/RAM | FFT/RAM |
-|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 32 | 6.4 | 0.001974 | 0.008433 | 0.2 | $7.30\times10^{-14}$ | 0.017 | 0.001 | 0.0001% | 0.000008% |
-| 64 | 10.7 | 0.043887 | 0.014811 | 3.0 | $2.10\times10^{-13}$ | 0.064 | 0.002 | 0.0005% | 0.000015% |
-| 128 | 18.3 | 0.008932 | 0.016706 | 0.5 | $1.35\times10^{-12}$ | 0.254 | 0.004 | 0.0020% | 0.000030% |
-| 256 | 32.0 | 0.032389 | 0.019282 | 1.7 | $4.11\times10^{-12}$ | 1.008 | 0.008 | 0.0078% | 0.000060% |
-| 512 | 56.9 | 0.183227 | 0.025618 | 7.2 | $1.20\times10^{-11}$ | 4.016 | 0.016 | 0.0309% | 0.000120% |
-| 1024 | 102.4 | 0.859150 | 0.033769 | 25.4 | $3.53\times10^{-11}$ | 16.031 | 0.031 | 0.1235% | 0.000241% |
-| 2048 | 186.2 | 7.523412 | 0.050983 | 147.6 | $1.03\times10^{-10}$ | 64.062 | 0.062 | 0.4937% | 0.000482% |
-| 4096 | 341.3 | 30.291469 | 0.081899 | 369.9 | $4.10\times10^{-10}$ | 256.125 | 0.125 | 1.9739% | 0.000963% |
-| 8192 | 630.2 | 123.321082 | 0.173684 | 710.0 | $1.32\times10^{-9}$ | 1024.250 | 0.250 | 7.8937% | 0.001927% |
-
-The results illustrate three important points.
-
-**Small transforms are dominated by fixed overhead.** For $N=32$ and $N=64$, both computations finish extremely quickly. Function calls, loop overhead, timer resolution, and numerical-library setup occupy a substantial fraction of the measured time. Therefore, the practical speedup is much smaller than the asymptotic ratio.
-
-**The complexity difference becomes visible as $N$ grows.** At $N=1024$, the measured speedup is approximately $25.4$; it increases to $147.6$ at $N=2048$ and $710.0$ at $N=8192$. As $N$ grows, the $N^2$ work of the matrix DFT increasingly dominates fixed overhead.
-
-**Measured speedup may exceed the simple theoretical ratio.** At $N=8192$, the full complex DFT matrix contains $8192^2$ elements. With `complex128`, it occupies approximately
-
-$$
-8192^2\times16\ \text{bytes}\approx1.07\ \text{GB}.
-$$
-
-Reading this matrix stresses the CPU cache and memory hierarchy. The FFT does not store a full $N\times N$ transform matrix; it performs staged butterfly operations using only $O(N)$ working storage. Consequently, the FFT benefits not only from fewer arithmetic operations, but also from much lower memory traffic.
-
-The nonzero maximum error is expected. Direct DFT and FFT perform the same mathematical transform, but they add and multiply floating-point numbers in different orders. The resulting errors of approximately $10^{-14}$ to $10^{-9}$ are ordinary floating-point roundoff and confirm that the two outputs agree numerically.
-
-A logarithmic vertical axis makes the runtime difference easier to visualize; the linked Colab notebook generates this plot directly.
-
-> **Conclusion.** FFT acceleration is modest for very small $N$, but becomes dramatic as $N$ grows. The advantage comes from both the reduction from $O(N^2)$ to $O(N\log N)$ and the FFT's much better memory behavior.
-
-### 2.4.2 Is FFT Actually Deployed on CPUs in Real Systems?
-
-Yes. CPUs are probably the **most widespread general-purpose platform** for FFT software, although they are not always the platform with the highest throughput or lowest power.
-
-CPU FFTs are common in:
-
-- MATLAB, NumPy, SciPy, and engineering simulation programs;
-- audio spectrum analysis and acoustic measurement;
-- vibration monitoring and condition diagnosis;
-- image and video processing;
-- laboratory instruments and desktop signal-analysis software;
-- moderate-size filtering, correlation, and convolution;
-- control and monitoring systems where FFT is only one small step in a larger software pipeline.
-
-Typical optimized CPU libraries include FFTW, Intel oneMKL, Apple Accelerate, and the FFT backends used by NumPy and SciPy. They exploit vector instructions, multithreading, cache blocking, and specialized kernels for different transform lengths.
-
-The main reason to keep an FFT on the CPU is often **data locality**, not peak arithmetic performance. If the input data already resides in CPU memory and the next processing stage also runs on the CPU, transferring the data to another accelerator may cost more than the FFT itself.
-
-However, production systems use several different platforms depending on where the FFT sits in the system:
-
-| Deployment context | Common platform | Main reason |
-|---|---|---|
-| Desktop software, scientific scripts, moderate workloads | CPU | Simplicity, mature libraries, data already in host memory |
-| Large offline reconstruction and scientific computing | CPU + GPU or GPU | High throughput for large or batched transforms |
-| Real-time sonar and hydrophone-array front ends | FPGA, DSP, or ASIC | Continuous streaming, deterministic latency, low power |
-| Battery-powered embedded sensors (e.g. sonobuoys, autonomous underwater vehicles) | DSP or dedicated ASIC block | Very high energy efficiency on limited power |
-| Research prototypes and flexible real-time systems | FPGA + CPU/GPU | FPGA handles the streaming front end; CPU/GPU handles flexible back-end processing |
-
-A typical real-time sensing chain is
-
-1. **ADC**
-2. **FPGA / DSP / ASIC**
-   - digital down-conversion
-   - filtering and decimation
-   - FFT or pulse compression
-   - preliminary beamforming
-3. **CPU / GPU**
-   - visualization
-   - tracking
-   - detection and recognition
-   - neural-network inference
-
-Therefore, the most accurate practical summary is:
-
-- **CPU:** broadest software use;
-- **GPU:** strongest for large offline or batched FFT throughput;
-- **FPGA/DSP/ASIC:** common in continuous real-time signal chains;
-
-The hardware choice is determined less by the abstract FFT algorithm than by four system questions:
-
-1. Where is the data produced?
-2. Where is the next processing stage executed?
-3. What latency and throughput are required?
-4. What are the power and programmability constraints?
-
-### 2.4.3 When Can a GPU Greatly Accelerate FFT?
-
-A GPU can accelerate both a **single large FFT** and **many repeated FFTs**. Nevertheless, its strongest and most reliable advantage usually appears when there is enough independent work to occupy many GPU execution units.
-
-#### Case 1: many independent transforms
-
-Suppose a sonar dataset has dimensions
-
-$$
-\text{ping}\times\text{channel}\times\text{fast-time sample}.
-$$
-
-For example,
-
-$$
-10{,}000\times128\times4096.
-$$
-
-If a 4096-point FFT is applied along the last dimension, the workload contains
-
-$$
-10{,}000\times128=1{,}280{,}000
-$$
-
-independent FFTs. This is an ideal GPU workload because many transforms can be scheduled concurrently.
-
-The same pattern occurs in:
-
-- multi-channel sonar range processing;
-- Doppler processing over many range bins;
-- MRI and ultrasound reconstruction over many slices or coils;
-- image or video frequency-domain processing;
-- spectral methods in computational fluid dynamics;
-- frequency-domain convolution for large batches of signals.
-
-GPU libraries refer to this arrangement as a **batched FFT**.
-
-#### Case 2: one sufficiently large transform
-
-One large FFT is also parallel. Within each FFT stage, many butterfly operations are independent and can execute simultaneously. Modern GPU FFT libraries can therefore outperform CPUs on large one-dimensional, two-dimensional, and three-dimensional transforms.
-
-However, a single large FFT is often limited by:
-
-- global-memory bandwidth;
-- repeated reading and writing between FFT stages;
-- stage-to-stage synchronization;
-- non-contiguous or strided access patterns;
-- cache capacity;
-- GPU launch and data-transfer overhead.
-
-Thus, one large FFT can benefit from a GPU, but it does not always achieve the same efficiency as a large batch of medium-size transforms.
-
-#### Case 3: the data already resides on the GPU
-
-GPU acceleration is most useful when the FFT is part of a longer GPU pipeline, for example:
-
-<p class="flow-chain">GPU-resident input<span class="chain-arrow">→</span>FFT<span class="chain-arrow">→</span>frequency-domain multiplication<span class="chain-arrow">→</span>inverse FFT<span class="chain-arrow">→</span>neural network or image reconstruction</p>
-
-If the program instead performs
-
-<p class="flow-chain">CPU memory<span class="chain-arrow">→</span>copy to GPU<span class="chain-arrow">→</span>one small FFT<span class="chain-arrow">→</span>copy back to CPU</p>
-
-PCIe transfer and kernel-launch overhead may dominate the actual FFT computation. A small CPU FFT may then be faster end to end.
-
-#### Why GPU FFT is not identical to neural-network acceleration
-
-Both FFTs and neural networks involve parallel computation, synchronization, and memory access. The important distinction is **arithmetic intensity**: the amount of arithmetic performed per byte moved from memory.
-
-A butterfly performs only a small number of complex additions and multiplications after reading and before writing its data. FFT is therefore often relatively memory-bound.
-
-By contrast, a large matrix multiplication
-
-$$
-C=AB
-$$
-
-reuses blocks of $A$ and $B$ many times while producing many multiply-accumulate operations. Its arithmetic intensity can be much higher, and GPU Tensor Cores are explicitly optimized for this pattern. This is why neural-network layers can use GPU compute resources more efficiently than some FFT workloads, even though both are highly parallel.
-
-#### GPU, FPGA, and DSP are all parallel
-
-It is incorrect to describe a GPU as one high-frequency execution path and an FPGA as the only parallel device. GPUs contain many parallel execution units and deeply pipelined arithmetic units. The difference is that:
-
-- a **GPU** provides a fixed, programmable, massively parallel architecture;
-- an **FPGA** allows the designer to construct a custom spatial pipeline and choose the exact parallelism, buffering, and numerical precision;
-- a **DSP** provides programmable signal-processing cores with specialized multiply-accumulate and addressing instructions;
-- an **ASIC** fixes a custom design permanently for maximum efficiency at production scale.
-
-For a fixed streaming chain such as DDC<span class="chain-arrow">→</span>FIR<span class="chain-arrow">→</span>FFT<span class="chain-arrow">→</span>beamforming, an FPGA or ASIC can connect dedicated stages directly with on-chip FIFOs, use carefully selected fixed-point widths, and avoid repeated trips through general-purpose memory. This can give much lower and more predictable latency and power.
-
-For a flexible offline pipeline with many frames, channels, or experiments, the GPU is often more practical because it combines high throughput with mature software libraries and easy reprogramming.
-
-#### Practical decision guide
-
-| Situation | Usually preferred |
-|---|---|
-| One small FFT with data in CPU memory | CPU |
-| Many medium-size independent FFTs | GPU |
-| One very large 1D/2D/3D FFT | GPU or multicore CPU; benchmark both |
-| FFT embedded in a larger GPU reconstruction or AI pipeline | GPU |
-| Continuous real-time FFT directly after ADC | FPGA, DSP, or ASIC |
-| Fixed low-power embedded sensing product (e.g. a sonobuoy) | DSP or ASIC |
-| Rapidly changing research algorithm | CPU or GPU |
-
-> **Key conclusion.** A GPU provides the largest FFT acceleration when the workload is large enough to amortize launch and transfer overhead, exposes substantial parallelism, and keeps the data on the GPU for subsequent processing. Large batches of independent transforms are the clearest example.
-
-### 2.4.6 Computational Complexity
+### 2.4.3 Computational Complexity
 
 For $N = 2^m$:
 
@@ -1773,9 +1517,9 @@ For $N = 2^m$:
 
 **Example** ($N = 1024 = 2^{10}$): Direct DFT requires $1{,}048{,}576$ multiplications; the FFT requires only $5{,}120$ — a speedup of $\approx 200\times$.
 
-### 2.4.7 Bit-Reversal Permutation
+### 2.4.4 Bit-Reversal Permutation
 
-> **Why DIT requires bit-reversed input.** Recall that DIT (Decimation-in-Time, §2.4.5) splits the input **recursively by even/odd indices** at each stage:
+> **Why DIT requires bit-reversed input.** Recall that DIT (Decimation-in-Time, §2.4.2) splits the input **recursively by even/odd indices** at each stage:
 > - Stage 1: separate by bit 0 (even/odd) → two groups of $N/2$
 > - Stage 2: within each group, separate by bit 1 → four groups of $N/4$
 > - $\vdots$
@@ -1783,7 +1527,7 @@ For $N = 2^m$:
 >
 > Because each stage sorts by one bit, starting from the **rightmost bit** (bit 0, which determines even/odd) and moving leftward to bit $m-1$, after all $m$ stages the element originally at index $n$ ends up at the position whose binary representation is $n$'s bits **written in reverse order**. This bit-reversed ordering is therefore not an arbitrary pre-processing step — it is the **natural outcome of DIT's recursive even/odd decomposition**, baked into the algorithm itself.
 >
-> By contrast, **DIF** (Decimation-in-Frequency, §2.4.5) splits the *output* spectrum first (even/odd frequency bins), so the *output* ends up in bit-reversed order while the input remains in natural order — a perfect input/output duality between DIT and DIF.
+> By contrast, **DIF** (Decimation-in-Frequency, §2.4.2) splits the *output* spectrum first (even/odd frequency bins), so the *output* ends up in bit-reversed order while the input remains in natural order — a perfect input/output duality between DIT and DIF.
 
 In **DIT-FFT** (Decimation-in-Time FFT), the input sequence must therefore be reordered into **bit-reversed** order before the butterfly stages can proceed. The bit-reversed index is obtained by reversing the $m$-bit binary representation of $n$:
 
@@ -1833,6 +1577,75 @@ The permutation can be performed in-place with an $O(N)$ algorithm: compare each
 - **Split-radix FFT**: Best known operation count for power-of-2 $N$
 - **Mixed-radix FFT**: Handles arbitrary $N$ by factoring $N = N_1 \times N_2 \times \cdots$ (used in FFTW)
 
+### 2.4.5 How Much Faster Is the FFT on a CPU?
+
+*Extension — optional reading.*
+
+The FFT computes the same DFT values as the direct formula; it only reorganizes the calculation to reuse intermediate results. §2.4.3 counted the operations: the speedup grows like $N/\log_2N$. That ratio describes growth, not runtime. Real timing also depends on function-call overhead, cache behavior, memory traffic, vector instructions and the quality of the numerical library, so this section measures it.
+
+#### CPU experiment: matrix DFT versus NumPy FFT
+
+The linked Colab notebook compares:
+
+1. a direct DFT implemented as multiplication by the full $N\times N$ DFT matrix; and
+2. `numpy.fft.fft`, an optimized CPU FFT implementation.
+
+The DFT matrix is constructed **outside** the timed region. Otherwise, the measurement would include the cost of evaluating $N^2$ complex exponentials and allocating the matrix, which would exaggerate the runtime difference.
+
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1HJm8PkVRJNkw1eqGHrdmDUhIaXHwp28v?usp=sharing)
+
+One CPU run produced the following results:
+
+The machine had 12.67 GB of RAM.
+
+| $N$ | Theory $N/\log_2(N)$ | Matrix DFT (ms) | FFT (ms) | Measured speedup | Maximum error | DFT memory (MB) | FFT memory (MB) | DFT/RAM | FFT/RAM |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 32 | 6.4 | 0.001974 | 0.008433 | 0.2 | $7.30\times10^{-14}$ | 0.017 | 0.001 | 0.0001% | 0.000008% |
+| 64 | 10.7 | 0.043887 | 0.014811 | 3.0 | $2.10\times10^{-13}$ | 0.064 | 0.002 | 0.0005% | 0.000015% |
+| 128 | 18.3 | 0.008932 | 0.016706 | 0.5 | $1.35\times10^{-12}$ | 0.254 | 0.004 | 0.0020% | 0.000030% |
+| 256 | 32.0 | 0.032389 | 0.019282 | 1.7 | $4.11\times10^{-12}$ | 1.008 | 0.008 | 0.0078% | 0.000060% |
+| 512 | 56.9 | 0.183227 | 0.025618 | 7.2 | $1.20\times10^{-11}$ | 4.016 | 0.016 | 0.0309% | 0.000120% |
+| 1024 | 102.4 | 0.859150 | 0.033769 | 25.4 | $3.53\times10^{-11}$ | 16.031 | 0.031 | 0.1235% | 0.000241% |
+| 2048 | 186.2 | 7.523412 | 0.050983 | 147.6 | $1.03\times10^{-10}$ | 64.062 | 0.062 | 0.4937% | 0.000482% |
+| 4096 | 341.3 | 30.291469 | 0.081899 | 369.9 | $4.10\times10^{-10}$ | 256.125 | 0.125 | 1.9739% | 0.000963% |
+| 8192 | 630.2 | 123.321082 | 0.173684 | 710.0 | $1.32\times10^{-9}$ | 1024.250 | 0.250 | 7.8937% | 0.001927% |
+
+The results illustrate three important points.
+
+**Small transforms are dominated by fixed overhead.** For $N=32$ and $N=64$, both computations finish extremely quickly. Function calls, loop overhead, timer resolution, and numerical-library setup occupy a substantial fraction of the measured time. Therefore, the practical speedup is much smaller than the asymptotic ratio.
+
+**The complexity difference becomes visible as $N$ grows.** At $N=1024$, the measured speedup is approximately $25.4$; it increases to $147.6$ at $N=2048$ and $710.0$ at $N=8192$. As $N$ grows, the $N^2$ work of the matrix DFT increasingly dominates fixed overhead.
+
+**Measured speedup may exceed the simple theoretical ratio.** At $N=8192$, the full complex DFT matrix contains $8192^2$ elements. With `complex128`, it occupies approximately
+
+$$
+8192^2\times16\ \text{bytes}\approx1.07\ \text{GB}.
+$$
+
+Reading this matrix stresses the CPU cache and memory hierarchy. The FFT does not store a full $N\times N$ transform matrix; it performs staged butterfly operations using only $O(N)$ working storage. Consequently, the FFT benefits not only from fewer arithmetic operations, but also from much lower memory traffic.
+
+The nonzero maximum error is expected. Direct DFT and FFT perform the same mathematical transform, but they add and multiply floating-point numbers in different orders. The resulting errors of approximately $10^{-14}$ to $10^{-9}$ are ordinary floating-point roundoff and confirm that the two outputs agree numerically.
+
+A logarithmic vertical axis makes the runtime difference easier to visualize; the linked Colab notebook generates this plot directly.
+
+> **Conclusion.** FFT acceleration is modest for very small $N$, but becomes dramatic as $N$ grows. The advantage comes from both the reduction from $O(N^2)$ to $O(N\log N)$ and the FFT's much better memory behavior.
+
+### 2.4.6 Where Does the FFT Run in a Sonar Receiver?
+
+*Extension — optional reading.*
+
+§2.4.5 timed the FFT on a desktop CPU. A sonar receiver splits its FFT work by where the data are and how fast they arrive. A hydrophone array streams samples continuously, so the first stages — filtering, decimation and the FFT of each channel — run on an FPGA, a DSP chip or a dedicated ASIC, which give a fixed latency at low power. A sonobuoy or an autonomous underwater vehicle on battery power relies on them most. The later, flexible stages — detection, tracking, classification and display — run on a CPU, sometimes helped by a GPU.
+
+A GPU pays off when there are many independent transforms to compute at once. A recorded array data set with $10{,}000$ pings, $128$ hydrophone channels and $4096$ samples per ping holds $10{,}000\times128=1{,}280{,}000$ independent 4096-point FFTs, which a GPU computes in parallel (a *batched FFT*). For a single small FFT on data already in CPU memory, copying the data to the GPU and back costs more than the transform, and the CPU is faster.
+
+| Situation | Usually preferred |
+|---|---|
+| One small FFT, data in CPU memory | CPU |
+| Many independent FFTs (channels × pings) | GPU |
+| Continuous real-time FFT right after analog-to-digital conversion | FPGA, DSP or ASIC |
+| Battery-powered sensor (sonobuoy, autonomous underwater vehicle) | DSP or ASIC |
+| Rapidly changing research algorithm | CPU or GPU |
+
 ---
 
 ### Answer to the Guiding Question
@@ -1875,11 +1688,11 @@ $$H(z)=\frac14\left(1+z^{-1}+z^{-2}+z^{-3}\right).$$
 
 Determine its tap values, number of delay elements in a direct-form realization, DC gain, gains at $\omega=\pi/2$ and $\omega=\pi$, and group delay. For a sensor input $x(n)=4+2(-1)^n$ consisting of a constant pressure offset plus sample-to-sample electronic ripple, what steady-state output remains?
 
-The transform tools of Part II reveal what a given system does, but selecting a realizable structure and reading its filtering behavior from its coefficients requires Part III.
+Part III builds the tools needed to answer these questions. The tap values and the delay count come from the direct-form realization ([§3.1.1](#311-direct-form--transversal-filter)). The gains come from the frequency response ([§3.0.3](#303-the-frequency-response--what-the-filter-does-in-the-frequency-domain)), and the group delay from the symmetry argument at the start of [§3.1](#31-fir-filter-implementations). The steady-state output follows because a filter scales each sinusoid by its gain (§3.0.3). The worked answer is at the [end of Part III](#answer-to-the-guiding-question-2).
 
 ---
 
-> 📖 Textbook §2.3 (Discrete-Time Systems); §2.4 (Minimum-Phase and System Invertibility); §2.5 (Lattice Filter Realizations)
+> 📖 Textbook §2.3 (Discrete-Time Systems). Lattice filter realizations (§2.5) are taught in Chapter 3.
 
 ---
 
@@ -1894,13 +1707,7 @@ The transform tools of Part II reveal what a given system does, but selecting a 
 
 ## 3.0 Characterizing Discrete-Time Systems
 
-> **Guiding question**: How do we characterize a discrete-time system and design it to perform a desired signal transformation?
-
-A **discrete-time LTI (Linear Time-Invariant) system** is any processor that maps an input sequence $x(n)$ to an output sequence $y(n)$ while satisfying two properties:
-- **Linearity**: $\mathcal{H}\lbrace ax_1(n) + bx_2(n)\rbrace = a\mathcal{H}\lbrace x_1(n)\rbrace + b\mathcal{H}\lbrace x_2(n)\rbrace$
-- **Time-invariance**: if $y(n) = \mathcal{H}\lbrace x(n)\rbrace$, then $\mathcal{H}\lbrace x(n-k)\rbrace = y(n-k)$ for any integer $k$
-
-These two properties together guarantee that an LTI system is *completely characterized* by a single function — its **impulse response** $h(n)$ — and that system behavior in frequency is described by the **frequency response** $H(e^{j\omega})$. The difference equation is the computational recipe for implementing the system.
+§1.4.5 defined a **linear time-invariant (LTI)** system and showed that its impulse response $h(n)$ determines the output through the convolution sum. Part III describes such a system in three equivalent ways: the **difference equation** says how to compute it (§3.0.1), the **impulse response** says what it does in time (§3.0.2), and the **frequency response** says what it does to each frequency (§3.0.3).
 
 ---
 
@@ -1908,31 +1715,33 @@ These two properties together guarantee that an LTI system is *completely charac
 
 The most general form of a causal LTI digital filter is the **$N$-th order Linear Constant-Coefficient Difference Equation (LCCDE)**:
 
-$$\boxed{y(n) = \underbrace{-\sum_{k=1}^{N} b_k\, y(n-k)}_{\text{feedback (IIR part)}} + \underbrace{\sum_{k=0}^{M} a_k\, x(n-k)}_{\text{feedforward (FIR part)}}}$$
+$$\boxed{y(n) = \underbrace{-\sum_{k=1}^{N} a_k\, y(n-k)}_{\text{feedback (IIR part)}} + \underbrace{\sum_{k=0}^{M} b_k\, x(n-k)}_{\text{feedforward (FIR part)}}}$$
 
-or in the equivalent symmetric form (dividing through and setting $b_0 = 1$):
+or, moving the feedback terms to the left and setting $a_0 = 1$:
 
-$$\sum_{k=0}^{N} b_k\, y(n-k) = \sum_{k=0}^{M} a_k\, x(n-k)$$
+$$\sum_{k=0}^{N} a_k\, y(n-k) = \sum_{k=0}^{M} b_k\, x(n-k)$$
+
+The coefficients $b_k$ multiply inputs and $a_k$ multiply past outputs; this is the convention of the textbook and of MATLAB, and later chapters keep it (an AR model's coefficients are the $a_k$).
 
 **What each term means physically**: At each time step $n$, the new output $y(n)$ is formed by two contributions: (i) a weighted sum of the current and past $M$ *inputs* $x(n), x(n-1), \ldots, x(n-M)$ — the **feedforward path**, which "looks backward" through the input — and (ii) a weighted sum of the past $N$ *outputs* $y(n-1), \ldots, y(n-N)$ — the **feedback path**, which feeds the system's own past decisions back into the computation.
 
-> **Why does feedback matter so much?** Feedback is what makes a filter's impulse response potentially infinite. A single tap of feedback — even just $y(n) = a\,y(n-1) + x(n)$ — means the output at time $n$ depends on $y(n-1)$, which depended on $y(n-2)$, and so on: the influence of a single input impulse propagates indefinitely into the future. Remove all feedback (set all $b_k = 0$, $k \geq 1$), and the equation collapses to a pure weighted sum of inputs — the impulse response is finite by construction.
+> **Why does feedback matter so much?** Feedback is what makes a filter's impulse response potentially infinite. A single tap of feedback — even just $y(n) = a\,y(n-1) + x(n)$ — means the output at time $n$ depends on $y(n-1)$, which depended on $y(n-2)$, and so on: the influence of a single input impulse propagates indefinitely into the future. Remove all feedback (set all $a_k = 0$, $k \geq 1$), and the equation collapses to a pure weighted sum of inputs — the impulse response is finite by construction.
 
 **The FIR/IIR split directly from the difference equation:**
 
 | Condition | Filter type | Equation reduces to |
 |---|---|---|
-| All $b_k = 0$ for $k \geq 1$ | **FIR** | $y(n) = \sum_{k=0}^{M} a_k\, x(n-k)$ — pure feedforward |
-| At least one $b_k \neq 0$ | **IIR** | Full **Linear Constant-Coefficient Difference Equation (LCCDE)** with feedback: $y(n) = -\sum_{k=1}^{N} b_k\,y(n-k) + \sum_{k=0}^{M} a_k\,x(n-k)$ |
+| All $a_k = 0$ for $k \geq 1$ | **FIR** | $y(n) = \sum_{k=0}^{M} b_k\, x(n-k)$ — pure feedforward |
+| At least one $a_k \neq 0$ | **IIR** | The full difference equation, with feedback |
 
 The z-transform of the LCCDE (assuming zero initial conditions) gives the **transfer function** directly. Taking $\mathcal{Z}\lbrace\cdot\rbrace$ of both sides and using the shift property $\mathcal{Z}\lbrace x(n-k)\rbrace = z^{-k} X(z)$:
 
-$$\left(\sum_{k=0}^{N} b_k\, z^{-k}\right) Y(z) = \left(\sum_{k=0}^{M} a_k\, z^{-k}\right) X(z)$$
+$$\left(\sum_{k=0}^{N} a_k\, z^{-k}\right) Y(z) = \left(\sum_{k=0}^{M} b_k\, z^{-k}\right) X(z)$$
 
-$$\boxed{H(z) = \frac{Y(z)}{X(z)} = \frac{\sum_{k=0}^{M} a_k\, z^{-k}}{\sum_{k=0}^{N} b_k\, z^{-k}} = \frac{A(z)}{B(z)}}$$
+$$\boxed{H(z) = \frac{Y(z)}{X(z)} = \frac{\sum_{k=0}^{M} b_k\, z^{-k}}{\sum_{k=0}^{N} a_k\, z^{-k}} = \frac{B(z)}{A(z)}}$$
 
-**FIR**: denominator $B(z) = 1$ (constant); $H(z)$ is a polynomial — all poles are at the origin $z = 0$.
-**IIR**: $B(z)$ is a nontrivial polynomial; $H(z)$ is rational — poles can be anywhere in the $z$-plane.
+**FIR**: denominator $A(z) = 1$ (constant); $H(z)$ is a polynomial in $z^{-1}$ — all poles are at the origin $z = 0$.
+**IIR**: $A(z)$ is a nontrivial polynomial; $H(z)$ is rational — poles can be anywhere in the $z$-plane.
 
 ---
 
@@ -1942,71 +1751,30 @@ $$\boxed{H(z) = \frac{Y(z)}{X(z)} = \frac{\sum_{k=0}^{M} a_k\, z^{-k}}{\sum_{k=0
 
 $$h(n) = \mathcal{H}\lbrace\delta(n)\rbrace \quad \text{(with zero initial conditions)}$$
 
-**Why $h(n)$ completely determines the system**: Any input signal can be decomposed into a weighted sum of shifted impulses (the sifting property):
-
-$$x(n) = \sum_{k=-\infty}^{\infty} x(k)\, \delta(n-k)$$
-
-By linearity, the system responds to each $x(k)\,\delta(n-k)$ with $x(k)\,h(n-k)$ (scaled + shifted impulse response). By time-invariance, those shifted responses are exact copies. Summing over all $k$:
-
-$$\boxed{y(n) = x(n) \ast h(n) = \sum_{k=-\infty}^{\infty} x(k)\, h(n-k)}$$
-
-This is the **convolution sum** — the universal input-output relationship for any LTI system, regardless of structure. Knowing $h(n)$ means knowing the system's response to *every* possible input.
+**Why $h(n)$ completely determines the system**: §1.4.5 wrote the input as weighted, shifted impulses and used linearity and time invariance to obtain the convolution sum $y(n)=\sum_k x(k)\,h(n-k)$. Knowing $h(n)$ therefore means knowing the system's response to *every* possible input, whatever structure computes it.
 
 > **Intuitive picture**: $h(n)$ is the system's "memory trace" — the record of how long and how strongly the system rings after being struck by a single unit impulse. A short, decaying $h(n)$ means the system forgets its input quickly. A long $h(n)$ means the system "remembers" the input for many samples — either because the designer deliberately chose many taps (FIR), or because feedback causes the response to decay slowly (IIR).
 
-**Computing $h(n)$ from the difference equation**: Set $x(n) = \delta(n)$ and solve the LCCDE with zero initial conditions. For an FIR filter, **where $M$ is the filter order and $M+1$ is the number of taps**: each tap corresponds to one coefficient $a_k$ ($k = 0, 1, \ldots, M$) multiplying a delayed copy of the input $x(n-k)$. The filter order $M$ determines both the length of the impulse response and the computational cost: every output sample requires exactly $M+1$ multiplications and $M$ additions, one per tap.
+**Computing $h(n)$ from the difference equation**: Set $x(n) = \delta(n)$ and solve the LCCDE with zero initial conditions. For an FIR filter, **where $M$ is the filter order and $M+1$ is the number of taps**: each tap corresponds to one coefficient $b_k$ ($k = 0, 1, \ldots, M$) multiplying a delayed copy of the input $x(n-k)$. The filter order $M$ determines both the length of the impulse response and the computational cost: every output sample requires exactly $M+1$ multiplications and $M$ additions, one per tap.
 
-$$h(n) = \sum_{k=0}^{M} a_k\, \delta(n-k) = \begin{cases} a_n & 0 \leq n \leq M \\ 0 & \text{otherwise} \end{cases}$$
+$$h(n) = \sum_{k=0}^{M} b_k\, \delta(n-k) = \begin{cases} b_n & 0 \leq n \leq M \\ 0 & \text{otherwise} \end{cases}$$
 
 The impulse response *is* the coefficient sequence. For an IIR filter, the feedback generates an infinite tail. **Canonical example** — first-order recursive filter $y(n) = a\,y(n-1) + x(n)$, $\lvert a\rvert < 1$:
 
 $$h(n) = a^n\, u(n) = \begin{cases} a^n & n \geq 0 \\ 0 & n < 0 \end{cases}$$
 
-Even though the difference equation has only two terms, the impulse response is a geometrically decaying infinite sequence. This single pole at $z = a$ can approximate a sharp lowpass or highpass filter far more efficiently than an FIR would.
+Here $a$ is the pole of the filter; in the notation of §3.0.1 the feedback coefficient is $a_1=-a$. Even though the difference equation has only two terms, the impulse response is a geometrically decaying infinite sequence. With one multiplication per sample, this single pole already gives a lowpass ($a>0$) or highpass ($a<0$) response with a long memory, which an FIR filter would need many taps to match.
 
-> **Deep dive: why one pole, and why can it be both lowpass and highpass?**
+> **Why one pole, and why can it be both lowpass and highpass?** The transfer function is $H(z) = 1/(1 - az^{-1}) = z/(z - a)$. The denominator is linear in $z$, so there is exactly one pole, at $z = a$. The zero at $z=0$ does not shape the response, because its distance to every point $e^{j\omega}$ of the unit circle is $1$.
 >
-> **① Why just one pole**
+> On the unit circle, $\lvert H(e^{j\omega})\rvert = 1/\lvert e^{j\omega} - a\rvert$. The denominator is the distance from the unit-circle point $e^{j\omega}$ to the pole, so the gain is large where the circle passes close to the pole and small where it is far away:
 >
-> The first-order recursive filter $y(n) = ay(n-1) + x(n)$ has transfer function:
+> | Pole | Distance at DC ($z=+1$) | Distance at Nyquist ($z=-1$) | Behavior |
+> |---|---|---|---|
+> | $0<a<1$ | $1-a$ (small) | $1+a$ (large) | lowpass |
+> | $-1<a<0$ | $1+\lvert a\rvert$ (large) | $1-\lvert a\rvert$ (small) | highpass |
 >
-> $$H(z) = \frac{1}{1 - az^{-1}} = \frac{z}{z - a}$$
->
-> The denominator is linear in $z$, so it has exactly **one root — the pole at $z = a$**. There is also a zero at $z = 0$ (the origin), but a zero at the origin contributes no frequency-selective behavior: its distance from any point $e^{j\omega}$ on the unit circle is always $\lvert e^{j\omega} - 0\rvert = 1$ — a constant. So all the filter's frequency shaping comes from the single pole alone.
->
-> **② Geometric interpretation of the frequency response**
->
-> Evaluating $H(z)$ on the unit circle ($z = e^{j\omega}$):
->
-> $$\lvert H(e^{j\omega})\rvert = \frac{1}{\lvert e^{j\omega} - a\rvert}$$
->
-> The denominator $\lvert e^{j\omega} - a\rvert$ is the **Euclidean distance** in the complex plane from the unit-circle point $e^{j\omega}$ to the pole $z = a$. As $\omega$ sweeps from $0$ to $\pi$, this distance changes, and the magnitude response is **large wherever the unit circle passes closest to the pole** and small where it is farthest away.
->
-> **③ Lowpass filter: $0 < a < 1$ (pole on the positive real axis)**
->
-> The pole sits close to the point $z = +1$ (which corresponds to DC, $\omega = 0$):
->
-> | Frequency | Unit-circle point | Distance to pole $a$ | $\lvert H\rvert$ |
-> |-----------|-------------------|-----------------------|-------|
-> | DC ($\omega = 0$) | $e^{j0} = +1$ | $1 - a$ (small, since $a \approx 1$) | **large** |
-> | Nyquist ($\omega = \pi$) | $e^{j\pi} = -1$ | $1 + a$ (large) | **small** |
->
-> Low frequencies are amplified, high frequencies are suppressed → **lowpass behavior**. The closer $a$ is to $1$, the smaller the DC-pole distance, the higher and sharper the low-frequency peak.
->
-> **④ Highpass filter: $-1 < a < 0$ (pole on the negative real axis)**
->
-> The pole now sits close to $z = -1$ (which corresponds to the Nyquist frequency, $\omega = \pi$):
->
-> | Frequency | Unit-circle point | Distance to pole $a < 0$ | $\lvert H\rvert$ |
-> |-----------|-------------------|---------------------------|-------|
-> | DC ($\omega = 0$) | $+1$ | $1 - a = 1 + \lvert a\rvert$ (large) | **small** |
-> | Nyquist ($\omega = \pi$) | $-1$ | $\lvert{-1 - a}\rvert = 1 - \lvert a\rvert$ (small, since $a \approx -1$) | **large** |
->
-> High frequencies are amplified, low frequencies are suppressed → **highpass behavior**. Symmetrically, as $a \to -1$, the filter sharpens at the Nyquist end.
->
-> **⑤ Why more efficient than FIR**
->
-> An FIR filter with $M$ taps achieves its frequency selectivity by choosing $M+1$ coefficients — more taps means sharper cutoff, but always at the cost of $M+1$ multiplications per sample. A single-pole IIR requires **exactly 1 multiplication and 1 addition per sample**, regardless of how sharp the desired rolloff is: sharpening is achieved by pushing $\lvert a\rvert$ closer to $1$ — a change to a single number, not an increase in computation. This is the fundamental computational advantage of poles over taps: a pole close to the unit circle creates a tall, narrow peak in $\lvert H(e^{j\omega})\rvert$ essentially for free.
+> The closer $\lvert a\rvert$ is to $1$, the taller and narrower the peak. This sharpening costs nothing: the filter still needs one multiplication and one addition per sample, and only the value of $a$ changes. The limit is that one pole gives only a peak. A flat passband with a steep cutoff needs several poles and zeros (§3.3.3).
 
 {% include figures/pole-zplane.html %}
 
@@ -2048,9 +1816,9 @@ For rational $H(z)$, this is equivalent to all poles lying strictly inside the u
 >
 > Since $h(n)$ is a sum of such geometric terms, the whole system is BIBO stable if and only if **every** pole satisfies $\lvert p_k\rvert < 1$ — i.e., all poles lie strictly inside the unit circle $\lvert z\rvert = 1$.
 >
-> **Step 4 — Geometric picture in the z-plane.** The unit circle $\lvert z\rvert = 1$ plays the same role for discrete-time systems that the imaginary axis plays for continuous-time systems in the s-plane (left half-plane = stable, right half-plane = unstable). The mapping $z = e^{sT_s}$ transforms: left half-plane $\operatorname{Re}(s) < 0 \;\Longleftrightarrow\; \lvert e^{sT_s}\rvert = e^{\operatorname{Re}(s)T_s} < 1 \;\Longleftrightarrow\; \lvert z\rvert < 1$. So stability boundaries are directly analogous; the unit circle is simply the discrete-time version of the imaginary axis.
+> **Step 4 — The unit circle as the boundary.** Under $z=e^{sT_s}$ (§2.2.4) the unit circle is the image of the imaginary axis of the $s$-plane, so it plays the role that the imaginary axis plays for continuous-time systems.
 >
-> **Step 5 — ROC perspective (equivalent characterization).** For a causal system, the ROC of $H(z)$ is the exterior of a disk: $\operatorname{ROC} = \left\lbrace z : \lvert z\rvert > r_{\max}\right\rbrace$ where $r_{\max} = \max_k \lvert p_k\rvert$ is the magnitude of the outermost pole. The DTFT $H(e^{j\omega})$ exists (and $h(n)$ is absolutely summable) if and only if the unit circle $\lvert z\rvert = 1$ is inside the ROC — i.e., $r_{\max} < 1$ — which is exactly the condition that all poles lie strictly inside the unit circle.
+> **Step 5 — ROC perspective.** For a causal system, the ROC of $H(z)$ is the exterior of a disk: $\operatorname{ROC} = \left\lbrace z : \lvert z\rvert > r_{\max}\right\rbrace$ where $r_{\max} = \max_k \lvert p_k\rvert$ is the magnitude of the outermost pole. The DTFT $H(e^{j\omega})$ exists (and $h(n)$ is absolutely summable) if and only if the unit circle $\lvert z\rvert = 1$ is inside the ROC — i.e., $r_{\max} < 1$ — which is exactly the condition that all poles lie strictly inside the unit circle.
 >
 > **FIR special case.** An FIR filter $H(z) = \sum_{n=0}^{M} h(n) z^{-n}$ has denominator $A(z) = z^M$ (after multiplying through) — a single pole of multiplicity $M$ at the **origin** $z = 0$. Since $\lvert 0\rvert = 0 < 1$, all FIR poles are trivially inside the unit circle, so FIR filters are unconditionally stable regardless of coefficient values.
 
@@ -2082,115 +1850,39 @@ $$H(e^{j\omega}) = \lvert H(e^{j\omega})\rvert\, e^{j\angle H(e^{j\omega})}$$
 | **Phase response** | $\angle H(e^{j\omega})$ | Phase shift (in radians) applied to frequency $\omega$ |
 | **Group delay** | $\tau(\omega) = -\dfrac{d}{d\omega}\angle H(e^{j\omega})$ | Delay (in samples) experienced by the envelope of a narrowband signal near frequency $\omega$ |
 
-> **Why group delay matters more than phase**: In most signal processing contexts, a constant phase shift $e^{-j\omega n_0}$ merely time-delays all frequencies equally by $n_0$ samples — perfectly acceptable. What causes waveform distortion is *frequency-dependent* delay: different frequency components arriving at different times, smearing the signal in time. Group delay $\tau(\omega)$ directly quantifies this frequency-dependent delay. A filter with **constant group delay** (linear phase response) delays all frequencies equally and therefore transmits waveforms without shape distortion — the key motivation for linear-phase FIR design.
+**Phase delay and group delay.** A pure delay of $n_0$ samples turns $e^{j\omega n}$ into $e^{j\omega(n-n_0)}=e^{-j\omega n_0}e^{j\omega n}$. Its phase response is $-\omega n_0$, a straight line through the origin, and its group delay is the constant $n_0$: every frequency is delayed by the same $n_0$ samples, so the waveform keeps its shape. When the phase is not linear, two delays must be told apart. For a narrowband signal near $\omega$, such as an intercepted CW sonar pulse, the **phase delay** $-\angle H(e^{j\omega})/\omega$ is how far the oscillation inside the pulse is shifted, and the **group delay** $\tau(\omega)$ is how far the pulse's envelope is shifted. An interceptor measures the arrival time of the envelope, so the group delay is the quantity that matters. If $\tau(\omega)$ varies across the band of a wideband pulse such as an LFM chirp, its frequency components arrive at different times and the pulse is smeared: this is phase distortion.
 
-> **Clarifying three easily confused concepts**:
->
-> | Concept | Definition | Meaning |
-> |---|---|---|
-> | Phase response | $\angle H(e^{j\omega})$ | Phase angle (radians) added by the filter to frequency $\omega$ |
-> | Phase delay | $-\dfrac{\angle H(e^{j\omega})}{\omega}$ | How many samples the **carrier** of frequency $\omega$ is delayed |
-> | Group delay | $-\dfrac{d\angle H}{d\omega}$ | How many samples the **envelope** (information) near frequency $\omega$ is delayed |
->
-> For signal transmission, group delay is the critical quantity because we care about the shape of the signal envelope (i.e., the information), not the phase of individual carrier cycles. Phase delay and group delay coincide only when the phase response is exactly linear.
+| Phase response | Group delay | Effect on a pulse |
+|---|---|---|
+| Linear, $\angle H=-\alpha\omega$ | Constant, $\alpha$ | Pure delay of $\alpha$ samples; shape preserved |
+| Nonlinear | Varies with $\omega$ | Components delayed by different amounts; shape distorted |
+| Constant, $\angle H=\phi_0\neq0$ | $0$ | Phase delay $-\phi_0/\omega$ differs across frequencies; shape distorted |
 
-> **What "phase response" actually means**: The phase response $\angle H(e^{j\omega})$ is the phase shift the filter applies to each frequency component. For a single-frequency input $e^{j\omega n}$, the output is
->
-> $$\lvert H(e^{j\omega})\rvert \cdot e^{j(\omega n + \angle H(e^{j\omega}))}.$$
->
-> This phase offset $\angle H(e^{j\omega})$ is not a one-time event at $n = 0$ - it applies uniformly across the entire time axis. Every sample of every frequency component carries this accumulated phase offset.
-
-> **Why linear phase equals pure time delay**: Consider a signal delayed by exactly $\alpha$ samples. Each frequency component $e^{j\omega n}$ becomes $e^{j\omega(n-\alpha)} = e^{j\omega n} \cdot e^{-j\omega\alpha}$. The phase shift accumulated at frequency $\omega$ is $-\omega\alpha$ - proportional to $\omega$. This means *higher frequencies accumulate proportionally larger phase shifts*, which is precisely what a linear phase response $\angle H(e^{j\omega}) = -\alpha\omega$ describes. Linear phase and pure time delay are therefore two descriptions of the same thing.
->
-> Importantly, a constant phase response (same phase shift for all frequencies) does **not** correspond to a uniform time delay. A fixed phase angle represents a shorter time delay for high-frequency components (whose period is short) and a longer time delay for low-frequency components (whose period is long). This frequency-dependent distortion is often overlooked.
->
-> | Phase response shape | Group delay | Physical effect |
-> |---|---|---|
-> | Linear: $\angle H = -\alpha\omega$ | $\tau = \alpha$ (constant) | Pure time shift of $\alpha$ samples — waveform shape preserved ✓ |
-> | Nonlinear | $\tau(\omega)$ varies with $\omega$ | Different frequencies delayed by different amounts — waveform distorted ✗ |
-> | Constant (flat) | $\tau = 0$ | Zero group delay — but phase delay is frequency-dependent, causing distortion ✗ |
-
-> **What "constant" group delay means in practice**: For a linear-phase FIR filter of length $N$, the group delay is the constant $\alpha = (N-1)/2$ samples — a fixed number determined entirely by filter length, independent of time $n$ and independent of signal content. The effect on the output signal is a rigid time-axis shift: if $x(n)$ is the input and $y(n)$ is the output, then $y(n) = x(n - \alpha)$ (ignoring magnitude shaping). This shift applies to every sample across the entire signal duration — it is not a transient startup effect. Since all frequency components are shifted by the same $\alpha$ samples, the waveform shape is exactly preserved. By contrast, an IIR filter with frequency-varying group delay $\tau(\omega)$ shifts different frequency components by different amounts; when the components recombine, their relative timing is disrupted and the waveform shape changes — distortion that persists throughout the entire signal, not just at the beginning.
+Symmetric FIR filters have exactly linear phase (§3.1), which is why they are the usual choice when the shape of a pulse must be preserved.
 
 **Reading the frequency response plot**: The frequency axis runs over one period $\omega \in [0, \pi]$ for a real-coefficient filter (by conjugate symmetry, $H(e^{-j\omega}) = H^{\ast}(e^{j\omega})$, so the range $[\pi, 2\pi]$ is redundant). $\omega = 0$ is DC; $\omega = \pi$ is the Nyquist frequency $f_s/2$.
 
 **FIR frequency response — a polynomial in $e^{-j\omega}$**:
 
-*Derivation.* Start from the general DTFT definition applied to the impulse response $h(n)$:
-
-$$H(e^{j\omega}) \;=\; \sum_{n=-\infty}^{\infty} h(n)\, e^{-j\omega n}$$
-
-A causal FIR filter of order $M$ has $h(n) = 0$ for $n < 0$ and $n > M$ (finite support). The infinite sum therefore collapses to a finite sum over $n = 0, 1, \ldots, M$:
-
-$$H(e^{j\omega}) \;=\; \sum_{n=0}^{M} h(n)\, e^{-j\omega n}$$
-
-Expanding term by term:
+For a causal FIR filter of order $M$, $h(n)=0$ outside $0\le n\le M$, so the DTFT sum keeps only $M+1$ terms:
 
 $$\boxed{H(e^{j\omega}) = h(0) + h(1)\,e^{-j\omega} + h(2)\,e^{-j2\omega} + \cdots + h(M)\,e^{-j\omega M}}$$
 
-**Why "polynomial"?** Substitute $\zeta = e^{-j\omega}$:
-
-$$H(\zeta) = h(0) + h(1)\,\zeta + h(2)\,\zeta^{2} + \cdots + h(M)\,\zeta^{M} = \sum_{n=0}^{M} h(n)\,\zeta^{n}$$
-
-This is a standard polynomial of degree $M$ in $\zeta$. Since $\zeta = e^{-j\omega}$ lies on the unit circle, $H$ is a *trigonometric* polynomial in $\omega$ — a finite Fourier series with exactly $M+1$ terms and no infinite tail.
-
-**Connection to the z-transform.** The z-transform of $h(n)$ is:
-
-$$H(z) = \sum_{n=0}^{M} h(n)\, z^{-n}$$
-
-Evaluating on the unit circle $z = e^{j\omega}$ (i.e., $z^{-1} = e^{-j\omega} = \zeta$) recovers the DTFT exactly:
-
-$$H(e^{j\omega}) = H(z)\big|_{z=e^{j\omega}}$$
-
-The DTFT is therefore the z-transform restricted to the unit circle. This is always valid for an FIR filter because $H(z)$ converges everywhere except possibly $z = 0$ (all poles of a FIR are at the origin).
-
-This is a trigonometric polynomial in $e^{-j\omega}$, capable of approximating any desired magnitude shape over $[0,\pi]$ given sufficiently large $M$.
+This is a polynomial of degree $M$ in $e^{-j\omega}$: a finite sum of $M+1$ complex exponentials with no infinite tail. With enough taps it can approximate any desired magnitude shape over $[0,\pi]$. Because the sum is finite, $H(z)$ converges everywhere except at $z=0$, so the frequency response of an FIR filter always exists.
 
 **IIR frequency response — a rational function of $e^{-j\omega}$**:
 
-$$H(e^{j\omega}) = \frac{a_0 + a_1 e^{-j\omega} + \cdots + a_N e^{-j\omega N}}{1 + b_1 e^{-j\omega} + \cdots + b_N e^{-j\omega N}}$$
+$$H(e^{j\omega}) = \frac{b_0 + b_1 e^{-j\omega} + \cdots + b_M e^{-j\omega M}}{1 + a_1 e^{-j\omega} + \cdots + a_N e^{-j\omega N}}$$
 
 Poles near the unit circle create **resonance peaks** — the magnitude rises sharply near the pole angle. Zeros on the unit circle create **exact nulls** — the magnitude is identically zero at the zero angle. The interaction of poles and zeros shapes the frequency response with great efficiency: an IIR filter of order $N = 6$ can achieve stopband attenuation that an FIR filter would need $M \approx 100$ taps to match.
 
 > ![Figure 3.0b](<./CourseADSP2026/Fig/Chapter_1/fig_3_0b.png>)
 >
-> *Figure 3.0b: Frequency response anatomy. (Top) Magnitude $\lvert H(e^{j\omega})\rvert$ in dB vs. normalized frequency $\omega/\pi \in [0,1]$; passband, transition band, and stopband regions labeled. (Bottom) Phase $\angle H(e^{j\omega})$: linear (constant-slope) for an FIR with symmetric coefficients $h(n) = h(M-n)$; nonlinear for a typical IIR and for non-symmetric FIR. Group delay $\tau(\omega) = -d\angle H/d\omega$: flat (constant $(M/2)$ samples) for a symmetric-coefficient FIR; frequency-varying for IIR and non-symmetric FIR.*
->
-> **FIR design** — Hamming-windowed sinc lowpass, order $M = 48$, cutoff $\omega_c = 0.4\pi$ rad/sample. The transfer function is $H_{\mathrm{FIR}}(z) = \sum_{n=0}^{48} h(n)\,z^{-n}$. Because $h(n) = h(48-n)$, only 25 independent values exist; the full 49-tap sequence is:
->
-> | $n$ | $h(n)$ | $n$ | $h(n)$ | $n$ | $h(n)$ |
-> |-----|-------------|-----|-------------|-----|-------------|
-> | 0 | −0.0010105 | 9 | −0.0000000 | 18 | +0.0437174 |
-> | 1 | −0.0006837 | 10 | −0.0091149 | 19 | −0.0000000 |
-> | 2 | +0.0008148 | 11 | −0.0069172 | 20 | −0.0711164 |
-> | 3 | +0.0016603 | 12 | +0.0084310 | 21 | −0.0602652 |
-> | 4 | −0.0000000 | 13 | +0.0165365 | 22 | +0.0922096 |
-> | 5 | −0.0027931 | 14 | −0.0000000 | 23 | +0.3019550 |
-> | 6 | −0.0022351 | 15 | −0.0241183 | **24** | **+0.4005514** |
-> | 7 | +0.0028651 | 16 | −0.0180330 | — | $h(n) = h(48-n)$ |
-> | 8 | +0.0058735 | 17 | +0.0219482 | — | for $n > 24$ |
->
-> The zeros at $h(4), h(9), h(14), \ldots$ arise from the sinc nulls at integer multiples of $1/\omega_c$. The group delay is exactly $M/2 = 24$ samples at all frequencies.
->
-> **IIR design** — 4th-order Butterworth lowpass, cutoff $\omega_c = 0.4\pi$ rad/sample, designed via the bilinear transform ($s \to \frac{2}{T}\frac{z-1}{z+1}$, $T=1$). The transfer function is:
->
-> $$H_{\mathrm{IIR}}(z) = \frac{b_0 + b_1 z^{-1} + b_2 z^{-2} + b_3 z^{-3} + b_4 z^{-4}}{1 + a_1 z^{-1} + a_2 z^{-2} + a_3 z^{-3} + a_4 z^{-4}}$$
->
-> | Coefficient | Value |
-> |-------------|--------------|
-> | $b_0 = b_4$ | +0.04658291 |
-> | $b_1 = b_3$ | +0.18633163 |
-> | $b_2$ | +0.27949744 |
-> | $a_1$ | −0.78209520 |
-> | $a_2$ | +0.67997853 |
-> | $a_3$ | −0.18267570 |
-> | $a_4$ | +0.03011888 |
->
-> The numerator coefficients follow the binomial pattern $\binom{4}{k}$ (scaled), reflecting four cascaded first-order sections in the analog prototype. The denominator poles lie inside the unit circle, guaranteeing BIBO stability; their proximity to the unit circle near $\omega_c$ produces the group delay peak visible in the bottom panel.*
+> *Figure 3.0b: Frequency response anatomy. (Top) Magnitude $\lvert H(e^{j\omega})\rvert$ in dB against normalized frequency $\omega/\pi \in [0,1]$, with passband, transition band and stopband labelled. (Bottom) Phase $\angle H(e^{j\omega})$ and group delay $\tau(\omega)$. Two lowpass filters with cutoff $\omega_c=0.4\pi$ are compared. The FIR filter has order $M=48$ (49 taps, a Hamming-windowed sinc, §3.3.2); its taps are symmetric, $h(n)=h(48-n)$, so its phase is linear and its group delay is the constant $M/2=24$ samples. The IIR filter is a 4th-order Butterworth design obtained with the bilinear transform (§3.3.3); its four zeros all sit at $z=-1$, and its poles, close to the unit circle near $\omega_c$, produce the group-delay peak.*
 
 **The connection between poles/zeros and frequency response**: The magnitude at any frequency $\omega$ can be read geometrically from the pole-zero plot:
 
-$$\lvert H(e^{j\omega})\rvert = \lvert a_0\rvert \cdot \frac{\prod_k \lvert e^{j\omega} - z_k\rvert}{\prod_k \lvert e^{j\omega} - p_k\rvert}$$
+$$\lvert H(e^{j\omega})\rvert = \lvert b_0\rvert \cdot \frac{\prod_k \lvert e^{j\omega} - z_k\rvert}{\prod_k \lvert e^{j\omega} - p_k\rvert}$$
 
 where $z_k$ are zeros and $p_k$ are poles. As the evaluation point $e^{j\omega}$ sweeps around the unit circle, the magnitude is the product of distances to all zeros divided by the product of distances to all poles. A pole *close to* the unit circle at angle $\omega_0$ makes the denominator small near $\omega_0$, creating a magnitude peak. A zero *on* the unit circle at angle $\omega_0$ makes the numerator zero at $\omega_0$, creating a notch.
 
@@ -2202,7 +1894,7 @@ Every filter design begins with choosing between FIR and IIR. The difference equ
 
 | Property | FIR | IIR |
 |---|---|---|
-| Difference equation | Pure feedforward: $y(n) = \sum_{k} a_k x(n-k)$ | Feedback + feedforward: $y(n) = -\sum b_k y(n-k) + \sum a_k x(n-k)$ |
+| Difference equation | Pure feedforward: $y(n) = \sum_{k} b_k x(n-k)$ | Feedback + feedforward: $y(n) = -\sum a_k y(n-k) + \sum b_k x(n-k)$ |
 | Transfer function $H(z)$ | Polynomial (all poles at $z=0$) | Rational (poles can be anywhere) |
 | Impulse response | Finite: $h(n) = 0$ for $n > M$ | Infinite: $h(n) \neq 0$ for all $n \geq 0$ |
 | Stability | Unconditional (no poles on/outside unit circle possible) | Must verify all poles inside unit circle |
@@ -2211,38 +1903,14 @@ Every filter design begins with choosing between FIR and IIR. The difference equ
 | Arithmetic cost per sample | $O(M+1)$ — high for sharp specs | $O(N)$ — low |
 | Suitable analog prototype | No natural counterpart | Yes (Butterworth, Chebyshev, Elliptic) |
 | Primary design methods | Window, Parks-McClellan, frequency-sampling | Bilinear transform, impulse invariance |
-| Typical application | Audio EQ, sonar matched filtering, linear-phase requirements | Anti-aliasing, data acquisition, where order efficiency matters |
+| Typical application | Sonar matched filtering; any filtering that must preserve a pulse's shape | Narrowband filtering where low order and low cost matter |
 
-> **Why the stability conditions differ: poles, unit circle, and ROC**
->
-> **FIR: why there are no poles to worry about.**
-> An FIR transfer function is a finite polynomial in $z^{-1}$:
-> $$H(z) = \sum_{n=0}^{M} h(n)\, z^{-n}$$
-> Multiplying through by $z^M$ gives a polynomial of degree $M$ in $z$, whose only "poles" are $M$ copies at $z = 0$ (the origin). Since $\lvert 0\rvert = 0 < 1$, they are always strictly inside the unit circle - no matter what the coefficients $h(n)$ are. FIR filters have no feedback: the output depends on a finite window of past inputs and nothing cycles back. Without a feedback loop there is no mechanism to generate poles at arbitrary locations, so unconditional stability is a structural guarantee, not a property that must be verified case by case.
->
-> **IIR: why poles must be strictly inside the unit circle - and not merely "off" it.**
-> For a causal IIR system, each pole $p_k$ contributes a term proportional to $p_k^n$ to the impulse response $h(n)$:
->
-> | Pole location | $\lvert p_k\rvert$ | Time-domain contribution | Stability verdict |
-> |---|---|---|---|
-> | Strictly inside unit circle | $< 1$ | $\lvert p_k\rvert^n \to 0$ - exponential decay | ✅ BIBO stable |
-> | On the unit circle | $= 1$ | $\lvert p_k\rvert^n = 1$ - sustained oscillation | ⚠️ Marginally stable (BIBO unstable: a bounded sinusoidal input at the resonant frequency produces unbounded output) |
-> | Outside unit circle | $> 1$ | $\lvert p_k\rvert^n \to \infty$ - exponential growth | ❌ Unstable |
->
-> The critical point: **"outside the unit circle" is the worst case, not a safe one.** A pole at $\lvert p\rvert = 1.01$ already causes the output to grow without bound. "Not on the unit circle" is not sufficient - only $\lvert p_k\rvert < 1$ for every pole guarantees BIBO stability.
->
-> **ROC perspective: the unified criterion.**
-> The most general stability condition, valid for any LTI system (causal or not), is:
-> $$\text{System is BIBO stable} \iff \text{ROC of } H(z) \text{ includes the unit circle } \lvert z\rvert=1$$
-> For a **causal** system, the ROC is the exterior of a disk: $\lbrace z : \lvert z\rvert > r_{\max}\rbrace $ where $r_{\max} = \max_k \lvert p_k\rvert$ is the outermost pole magnitude. The unit circle is inside this ROC precisely when $r_{\max} < 1$ - all poles strictly inside the unit circle.
->
-> For an **anti-causal** system (left-sided sequences), the ROC is the interior of a disk: $\lbrace z : \lvert z\rvert < r_{\min}\rbrace $. In that case, poles *outside* the unit circle ($\lvert p\rvert > 1$) would place the unit circle inside the ROC, making the anti-causal system stable. But this is a mathematical curiosity: anti-causal systems require future input samples, so they can only be implemented offline (e.g., `filtfilt` in MATLAB, which runs the filter forward then backward to achieve zero-phase response). In real-time signal processing, all practical filters are causal, and the condition reduces simply to: **all poles strictly inside the unit circle**.
+The stability row follows from §3.0.2: an FIR filter's poles all sit at $z=0$, while an IIR filter must have every pole strictly inside the unit circle. A pole exactly on the circle is not stable either: a bounded sinusoid at the pole's frequency drives the output without bound.
 
 **Practical decision guide**:
-- **Choose FIR** when the application requires exactly linear phase (distortion-free signal transmission, matched filtering in sonar, image processing) or when guaranteed stability is essential and the computational cost of many taps is acceptable.
+- **Choose FIR** when the application requires exactly linear phase (preserving the shape of an intercepted pulse, matched filtering in sonar) or when guaranteed stability is essential and the computational cost of many taps is acceptable.
 - **Choose IIR** when filter order and computational efficiency are the primary constraints, phase distortion is tolerable (or can be corrected separately with an allpass equalizer), and the filter resembles a classical analog prototype (Butterworth, Chebyshev, Elliptic).
 
-> **Worked example**: Suppose you need a lowpass filter with passband $[0, 0.2\pi]$, stopband $[\geq 0.25\pi]$, stopband attenuation $\geq 60$ dB. Using the Kaiser formula (§3.3.2), the FIR order is approximately $M \approx (60 - 7.95)/(2.285 \times 0.05\pi) \approx 145$ taps. An equivalent Elliptic IIR filter achieves the same specifications with order $N = 5$ — a reduction of $28\times$ in coefficient count. But the IIR introduces frequency-dependent group delay; if you need to cascade it with a linear-phase processor, you must also design an allpass phase equalizer or accept the distortion.
 
 ---
 
@@ -2261,7 +1929,7 @@ An **FIR (Finite Impulse Response)** filter of order $M$ has transfer function:
 
 $$H(z) = \sum_{n=0}^{M} h(n)\, z^{-n} = h(0) + h(1)z^{-1} + \cdots + h(M)z^{-M}$$
 
-All $M+1$ poles are at the origin $z=0$. FIR filters are **unconditionally stable**. They **can** achieve exactly linear phase, but only when the coefficients satisfy a symmetry condition — this is not automatic for all FIR filters.
+All $M$ poles are at the origin $z=0$. FIR filters are **unconditionally stable**. They **can** achieve exactly linear phase, but only when the coefficients satisfy a symmetry condition — this is not automatic for all FIR filters.
 
 > **Why symmetry gives linear phase.** Suppose $h(n) = h(M-n)$ (even symmetry). Factor out the centre-of-symmetry phase $e^{-j\omega M/2}$ from the frequency response:
 > $$H(e^{j\omega}) = \sum_{n=0}^{M} h(n)\,e^{-j\omega n} = e^{-j\omega M/2} \underbrace{\sum_{n=0}^{M} h(n)\,e^{-j\omega(n-M/2)}}_{A(\omega)\,\in\,\mathbb{R}}$$
@@ -2322,7 +1990,7 @@ $$H(z) = \underbrace{\frac{1-z^{-N}}{N}}_{\displaystyle H_1(z):\ \text{comb filt
 - $H_1(z)$: **comb filter** — $N$ zeros equally spaced at the $N$-th roots of unity
 - $H_2(z)$: **first-order IIR accumulator** — pole at $z=1$ cancels the corresponding comb zero
 
-The pole-zero cancellation preserves the FIR character, while the recursive structure reduces computation from $N$ operations to **only 2 per sample**, regardless of $N$.
+The pole-zero cancellation preserves the FIR character, while the recursive structure reduces the work from $N$ multiplications to **one multiplication and two additions per sample**, regardless of $N$.
 
 **Why this works — and why the result is still FIR.**
 
@@ -2330,7 +1998,7 @@ The direct-form moving average requires computing a fresh sum of $N$ terms for e
 
 $$y(n) = y(n-1) + \frac{1}{N}\bigl[x(n) - x(n-N)\bigr]$$
 
-which requires exactly **2 multiplications and 2 additions** per sample, independent of $N$.
+which requires exactly **1 multiplication and 2 additions** per sample, independent of $N$.
 
 A subtlety: the difference equation contains a feedback term $y(n-1)$, which would normally imply an IIR filter (infinite impulse response). The key is that $H_2(z) = 1/(1-z^{-1})$ introduces a pole at $z = 1$, but $H_1(z) = (1-z^{-N})/N$ places one of its $N$ zeros *exactly* at $z = 1$ as well. The pole and zero cancel in the product $H(z) = H_1(z) \cdot H_2(z)$, leaving a system that is mathematically equivalent to the original $N$-tap FIR — finite impulse response is preserved. In finite-precision arithmetic, this cancellation is only approximate, so care is needed; but in exact arithmetic the system is purely FIR.
 
@@ -2359,15 +2027,15 @@ This is a **comb filter** cascaded with a **bank of $N$ first-order resonators**
 
 An **IIR (Infinite Impulse Response)** filter has transfer function:
 
-$$H(z) = \frac{\sum_{k=0}^{N} a_k z^{-k}}{1 + \sum_{k=1}^{N} b_k z^{-k}}$$
+$$H(z) = \frac{\sum_{k=0}^{M} b_k z^{-k}}{1 + \sum_{k=1}^{N} a_k z^{-k}}$$
 
 IIR filters achieve sharp frequency selectivity at low order, but cannot have exactly linear phase, and stability must be explicitly ensured (all poles inside the unit circle).
 
 ### 3.2.1 Direct Form I
 
-Implements the difference equation with two separate delay chains — one for input terms $x(n-k)$ (FIR part) and one for output feedback terms $y(n-k)$.
+Implements the difference equation as written, with two separate delay chains: one for the input terms $x(n-k)$, which realize the zeros $B(z)$, and one for the output feedback terms $y(n-k)$, which realize the poles $1/A(z)$. Figure 3.4 shows the feedback half alone, an all-pole system $1/A(z)$.
 
-- Total delay elements: $2N$
+- Total delay elements: $M+N$ ($2N$ when $M=N$)
 
 > ![Figure 3.3](<./CourseADSP2026/Fig/Chapter_1/fig_3_3.png>)
 >
@@ -2379,13 +2047,13 @@ Implements the difference equation with two separate delay chains — one for in
 
 ### 3.2.2 Direct Form II — Canonical Form
 
-Merge the two delay chains by sharing a single intermediate state variable $v(n)$ (distinct from the unit step $u(n)$):
+Direct Form I applies $B(z)$ first and $1/A(z)$ second. Both parts are LTI, so their order can be swapped: $H(z)=\frac{1}{A(z)}\cdot B(z)$. After the swap, both parts delay the same intermediate signal $v(n)$ (distinct from the unit step $u(n)$), and one delay chain serves both:
 
-$$v(n) = x(n) - \sum_{k=1}^{N} b_k\, v(n-k)$$
+$$v(n) = x(n) - \sum_{k=1}^{N} a_k\, v(n-k)$$
 
-$$y(n) = \sum_{k=0}^{N} a_k\, v(n-k)$$
+$$y(n) = \sum_{k=0}^{M} b_k\, v(n-k)$$
 
-- Delay elements: $N$ — the minimum possible (**canonical form**)
+- Delay elements: $\max(M,N)$ — the minimum possible (**canonical form**)
 
 **Transposed Direct Form II**: Reversing the signal flow graph (transpose) yields different accumulation order and superior finite-precision performance.
 
@@ -2393,7 +2061,7 @@ $$y(n) = \sum_{k=0}^{N} a_k\, v(n-k)$$
 
 Factor $H(z)$ into real-coefficient second-order sections:
 
-$$H(z) = \prod_{k=1}^{\lfloor N/2 \rfloor} H_k(z), \qquad H_k(z) = \frac{a_{0k} + a_{1k}z^{-1} + a_{2k}z^{-2}}{1 + b_{1k}z^{-1} + b_{2k}z^{-2}}$$
+$$H(z) = \prod_{k=1}^{\lfloor N/2 \rfloor} H_k(z), \qquad H_k(z) = \frac{b_{0k} + b_{1k}z^{-1} + b_{2k}z^{-2}}{1 + a_{1k}z^{-1} + a_{2k}z^{-2}}$$
 
 Each biquad is implemented as Direct Form II. Coefficient sensitivity is localized; the format used by virtually all practical implementations (e.g., MATLAB `sos` format).
 
@@ -2401,7 +2069,7 @@ Each biquad is implemented as Direct Form II. Coefficient sensitivity is localiz
 
 Expand $H(z)$ via partial-fraction decomposition:
 
-$$H(z) = C + \sum_{k=1}^{\lfloor N/2 \rfloor} \frac{a_{0k} + a_{1k}z^{-1}}{1 + b_{1k}z^{-1} + b_{2k}z^{-2}}$$
+$$H(z) = C + \sum_{k=1}^{\lfloor N/2 \rfloor} \frac{b_{0k} + b_{1k}z^{-1}}{1 + a_{1k}z^{-1} + a_{2k}z^{-2}}$$
 
 Each branch is an independent second-order section computed in parallel.
 
@@ -2440,7 +2108,7 @@ In dB: passband ripple $R_p = -20\log_{10}(1-\delta_1)$ dB; stopband attenuation
 
 FIR filters can achieve **exactly linear phase** — a critical property for distortion-free applications.
 
-**① Window Method**
+**Window method.**
 
 Truncate the ideal (infinite-length) impulse response $h_d(n)$ using a window $w(n)$ of length $M+1$:
 
@@ -2449,7 +2117,7 @@ $$h(n) = w(n) \cdot h_d(n), \qquad n = 0, 1, \ldots, M$$
 | Window | Transition width | Peak sidelobe | Min. stopband attenuation |
 |--------|-----------------|--------------|--------------------------|
 | Rectangular | $0.9 \times 2\pi/M$ | $-13$ dB | 21 dB |
-| Bartlett | $1.8 \times 2\pi/M$ | $-25$ dB | 25 dB |
+| Bartlett | $3.05 \times 2\pi/M$ | $-25$ dB | 25 dB |
 | Hanning | $3.1 \times 2\pi/M$ | $-31$ dB | 44 dB |
 | Hamming | $3.3 \times 2\pi/M$ | $-41$ dB | 53 dB |
 | Blackman | $5.5 \times 2\pi/M$ | $-57$ dB | 74 dB |
@@ -2469,21 +2137,17 @@ $$\boxed{\beta = \begin{cases}
 
 Given $A_s$ and $\Delta\omega$, both $M$ and $\beta$ are fully determined.
 
-**② Frequency-Sampling Method**
+> **Worked example**: Suppose you need a lowpass filter with passband $[0, 0.2\pi]$, stopband $[\geq 0.25\pi]$, stopband attenuation $\geq 60$ dB. Using the Kaiser formula above, the FIR order is approximately $M \approx (60 - 7.95)/(2.285 \times 0.05\pi) \approx 145$, that is 146 taps. An elliptic IIR filter meets the same specifications with order $N = 5$, about 29 times lower. But the IIR introduces frequency-dependent group delay; if you need to cascade it with a linear-phase processor, you must also design an allpass phase equalizer or accept the distortion.
 
-Specify the desired response at $N$ DFT frequencies and compute the IDFT to obtain $h(n)$. Transition-band samples can be optimized iteratively to minimize maximum ripple.
+**Frequency-sampling method.** Specify the desired response at $N$ DFT frequencies and compute the inverse DFT to obtain $h(n)$; §3.1.4 gives the matching realization. Transition-band samples can be optimized iteratively to minimize maximum ripple.
 
-**③ Chebyshev (Equiripple) Approximation**
-
-Minimizes the maximum frequency-domain error $\lVert H(e^{j\omega}) - H_d(e^{j\omega})\rVert_\infty$ over specified bands. The **Parks-McClellan algorithm** (Remez exchange) finds the optimal equiripple solution. For equal specifications, equiripple designs require lower filter order than window-based designs.
+**Chebyshev (equiripple) approximation.** This method minimizes the maximum frequency-domain error $\lVert H(e^{j\omega}) - H_d(e^{j\omega})\rVert_\infty$ over specified bands. The **Parks-McClellan algorithm** (Remez exchange) finds the optimal equiripple solution. For equal specifications, equiripple designs require lower filter order than window-based designs.
 
 ### 3.3.3 IIR Filter Design: Impulse Invariance, Bilinear Transform, Frequency Transformation
 
 IIR filter design typically proceeds from a classical analog (continuous-time) filter prototype.
 
-**① Impulse Invariance**
-
-Map an analog filter $H_a(s)$ to a digital filter $H(z)$ by matching the impulse response at sample instants: $h(n) = T_s\, h_a(nT_s)$. Poles at $s_k$ in $H_a(s)$ map to poles at $z_k = e^{s_k T_s}$ in $H(z)$.
+**Impulse invariance.** Map an analog filter $H_a(s)$ to a digital filter $H(z)$ by matching the impulse response at sample instants: $h(n) = T_s\, h_a(nT_s)$. Poles at $s_k$ in $H_a(s)$ map to poles at $z_k = e^{s_k T_s}$ in $H(z)$.
 
 **Limitation — spectral aliasing**: The frequency response satisfies:
 
@@ -2491,9 +2155,7 @@ $$H(e^{j\omega}) = \sum_{k=-\infty}^{\infty} H_a\!\left(j\frac{\omega + 2\pi k}{
 
 Replicas from adjacent periods overlap. Suitable only for **lowpass and bandpass** designs where the analog prototype is sufficiently bandlimited.
 
-**② Bilinear z-Transform**
-
-Map $s$-domain to $z$-domain via:
+**Bilinear transform.** Map the $s$-domain to the $z$-domain via:
 
 $$s = \frac{2}{T_s}\cdot\frac{1-z^{-1}}{1+z^{-1}} \qquad \Longleftrightarrow \qquad z = \frac{1 + (T_s/2)\,s}{1 - (T_s/2)\,s}$$
 
@@ -2507,9 +2169,7 @@ $$\Omega = \frac{2}{T_s}\tan\!\left(\frac{\omega}{2}\right) \qquad \Longleftrigh
 
 $$\Omega_c = \frac{2}{T_s}\tan\!\left(\frac{\omega_c}{2}\right) \qquad \text{(pre-warping)}$$
 
-**③ Frequency Transformation Method**
-
-Design a digital lowpass prototype $H_{lp}(z')$, then apply a digital-domain frequency transformation to obtain the target filter type:
+**Frequency transformation.** Design a digital lowpass prototype $H_{lp}(z')$, then apply a digital-domain frequency transformation to obtain the target filter type:
 
 | Transformation | Substitution | Purpose |
 |---|---|---|
@@ -2536,9 +2196,9 @@ so a length-4 direct form uses $4-1=3$ delay elements. Its frequency response is
 
 $$H(e^{j\omega})=\frac14\sum_{n=0}^{3}e^{-j\omega n}.$$
 
-At DC, all four terms add, giving $H(e^{j0})=1$. At $\omega=\pi/2$, the terms are $1,-j,-1,j$, whose sum is zero, so the gain is $0$. At $\omega=\pi$, the terms are $1,-1,1,-1$, again giving gain $0$. Because the taps are symmetric, the filter has linear phase with group delay
+At DC, all four terms add, giving $H(e^{j0})=1$. At $\omega=\pi/2$, the terms are $1,-j,-1,j$, whose sum is zero, so the gain is $0$. At $\omega=\pi$, the terms are $1,-1,1,-1$, again giving gain $0$. Because the taps are symmetric, $h(n)=h(3-n)$, the filter has linear phase (§3.1) with group delay
 
-$$\tau_g=\frac{L-1}{2}=\frac32=1.5\ \text{samples}.$$
+$$\tau=\frac{M}{2}=\frac32=1.5\ \text{samples}.$$
 
 The constant component of $x(n)$ is multiplied by the DC gain $1$, whereas $(-1)^n$ is the $\omega=\pi$ component and is multiplied by zero. Thus, after the initial transient,
 
@@ -2560,11 +2220,11 @@ $$H_1(z)=1-2z^{-1},\qquad H_2(z)=2-z^{-1}.$$
 
 Which filter is minimum phase? Give both zero locations, verify their equal gains at $\omega=0$ and $\omega=\pi$, and calculate the fraction of each filter's total impulse-response energy delivered in its first output sample. If low-latency transient detection favors the most front-loaded response, which filter should be used?
 
-Ordinary magnitude-response analysis does not distinguish these filters. Part IV introduces the zero geometry, allpass/minimum-phase decomposition, and energy-delay property needed to make the choice.
+The magnitude response cannot tell these filters apart. Part IV builds the tools needed to answer these questions. The definition of minimum phase by zero location is in [§4.2.1](#421-definition), together with the energy property that decides which response is most front-loaded; [§4.2.2](#422-theorem-11-minimum-phase--allpass-decomposition) shows why two filters can share a magnitude response at all. The worked answer is at the [end of Part IV](#answer-to-the-guiding-question-3).
 
 ---
 
-> 📖 Textbook §2.4 (Minimum-Phase and System Invertibility, §2.4.1–§2.4.4); §2.5 (Lattice Filter Realizations)
+> 📖 Textbook §2.4 (Minimum-Phase and System Invertibility, §2.4.1–§2.4.4)
 
 ---
 
@@ -2598,6 +2258,8 @@ $$\boxed{H_{ap}(z)\, H_{ap}^{\ast}(1/z^{\ast}) = 1}$$
 
 $$H_{ap1}(z) = \frac{z^{-1} - \alpha^{\ast}}{1 - \alpha\, z^{-1}}$$
 
+On the unit circle the numerator is $e^{-j\omega} - \alpha^{\ast} = e^{-j\omega}\big(1-\alpha^{\ast}e^{j\omega}\big)$, and $1-\alpha^{\ast}e^{j\omega}$ is the complex conjugate of the denominator $1-\alpha e^{-j\omega}$. A number and its conjugate have the same magnitude, and $\lvert e^{-j\omega}\rvert=1$, so $\lvert H_{ap1}(e^{j\omega})\rvert=1$ for every $\omega$. The pole is at $z=\alpha$ and the zero at $z=1/\alpha^{\ast}$: the conjugate-reciprocal pair stated above.
+
 **General $N$-th order allpass**:
 
 $$H_{ap}(z) = \prod_{k=1}^{N} \frac{z^{-1} - \alpha_k^{\ast}}{1 - \alpha_k\, z^{-1}} = \frac{z^{-N} + a_1^{\ast} z^{-N+1} + \cdots + a_N^{\ast}}{1 + a_1 z^{-1} + \cdots + a_N z^{-N}}$$
@@ -2608,7 +2270,7 @@ The numerator polynomial is the **conjugate-reversed** polynomial of the denomin
 >
 > *Figure 4.1: Typical pole-zero patterns of a PZ (pole-zero) system, all-pass system: (a) complex-valued coefficients and (b) real-valued coefficients.*
 
-**Use cases**: Phase equalization (correcting phase distortion without altering magnitude), building blocks in lattice filters and filter banks, Schur-Cohn stability testing.
+**Use cases**: phase equalization (correcting phase distortion without altering magnitude), and building blocks of lattice filters (Chapter 3).
 
 ### 4.1.2 Group Delay of Allpass Filters — Proof That Group Delay is Always Positive
 
@@ -2620,13 +2282,19 @@ For the first-order real allpass filter
 
 $$H_{ap}(z) = \frac{z^{-1} - \alpha}{1 - \alpha z^{-1}}$$
 
-where $\lvert\alpha\rvert \lt 1$ and $\alpha \in \mathbb{R}$, the phase response is:
+where $\lvert\alpha\rvert \lt 1$ and $\alpha \in \mathbb{R}$, factor $e^{-j\omega}$ out of the numerator on the unit circle:
 
-$$\angle H_{ap}(e^{j\omega}) = \omega - 2\arctan\!\left(\frac{\alpha \sin\omega}{1 - \alpha\cos\omega}\right) - \pi$$
+$$H_{ap}(e^{j\omega}) = e^{-j\omega}\,\frac{1-\alpha e^{j\omega}}{1-\alpha e^{-j\omega}}.$$
 
-Differentiating and negating:
+The numerator and denominator of the fraction are complex conjugates, so their angles are opposite. The denominator $1-\alpha\cos\omega+j\alpha\sin\omega$ has angle $\theta(\omega)=\arctan\!\big(\alpha\sin\omega/(1-\alpha\cos\omega)\big)$, so the phase response is
 
-$$\tau(\omega) = -\frac{d}{d\omega}\angle H_{ap}(e^{j\omega}) = \frac{1 - \alpha^2}{1 - 2\alpha\cos\omega + \alpha^2}$$
+$$\angle H_{ap}(e^{j\omega}) = -\omega - 2\theta(\omega).$$
+
+Differentiating the arctangent gives $\theta'(\omega)=(\alpha\cos\omega-\alpha^2)/(1-2\alpha\cos\omega+\alpha^2)$, and therefore
+
+$$\tau(\omega) = -\frac{d}{d\omega}\angle H_{ap}(e^{j\omega}) = 1+2\theta'(\omega) = \frac{1-2\alpha\cos\omega+\alpha^2+2\alpha\cos\omega-2\alpha^2}{1-2\alpha\cos\omega+\alpha^2} = \frac{1 - \alpha^2}{1 - 2\alpha\cos\omega + \alpha^2}.$$
+
+The denominator equals $\lvert 1-\alpha e^{-j\omega}\rvert^2$, which gives the form
 
 $$\boxed{\tau(\omega) = \frac{1 - \lvert\alpha\rvert^2}{\lvert 1 - \alpha e^{-j\omega}\rvert^2} \gt 0 \quad \forall\,\omega}$$
 
@@ -2656,17 +2324,27 @@ This is a sum of positive terms. An allpass filter is a pure **phase-lag device*
 
 ### 4.2.1 Definition
 
-A causal, stable filter $H_m(z)$ is **minimum-phase** if and only if:
-1. **Stable**: ROC includes the unit circle (all poles inside)
-2. **Causal**: $h_m(n) = 0$ for $n \lt 0$
-3. **All zeros inside or on the unit circle**
+A causal, stable filter $H_m(z)$ — all poles inside the unit circle — is **minimum-phase** if all its zeros are inside the unit circle as well. (Some texts also allow zeros on the circle; the inverse filter below is then only marginally stable.)
 
 Among all causal, stable filters with the same magnitude response, the minimum-phase filter has:
-- The smallest phase lag at every frequency
-- The fastest energy buildup: among all causal, stable filters $H(z)$ sharing
-  the same magnitude response $|H(e^{j\omega})| = |H_m(e^{j\omega})|$,
-  $$\sum_{n=0}^{k}\lvert h_m(n)\rvert^2 \geq \sum_{n=0}^{k}\lvert h(n)\rvert^2 \quad \forall\, k$$
-- A **causal, stable inverse** $1/H_m(z)$ (all zeros inside the unit circle → all inverse poles inside)
+- the smallest phase lag at every frequency;
+- the fastest energy buildup: for every causal, stable $H(z)$ with $\lvert H(e^{j\omega})\rvert = \lvert H_m(e^{j\omega})\rvert$,
+  $$\sum_{n=0}^{k}\lvert h_m(n)\rvert^2 \geq \sum_{n=0}^{k}\lvert h(n)\rvert^2 \quad \forall\, k;$$
+- a **causal, stable inverse** $1/H_m(z)$: the zeros of $H_m$ become the poles of the inverse, and they are inside the unit circle.
+
+**Why the energy builds up fastest.** Compare a filter with a zero at $c$ inside the unit circle, $\lvert c\rvert<1$, with the filter obtained by flipping that zero to $1/c^{\ast}$. Write the first as $H(z)=Q(z)\,(1-cz^{-1})$, where $Q(z)$ collects all other factors, and the second as $H'(z)=Q(z)\,(c^{\ast}-z^{-1})$. On the unit circle $c^{\ast}-e^{-j\omega}=-e^{-j\omega}\big(1-c^{\ast}e^{j\omega}\big)$, and $1-c^{\ast}e^{j\omega}$ is the conjugate of $1-ce^{-j\omega}$, so the two filters have the same magnitude response. Their impulse responses are
+
+$$h(n)=q(n)-c\,q(n-1),\qquad h'(n)=c^{\ast}q(n)-q(n-1).$$
+
+Expanding both squared magnitudes, the cross terms are equal (both are $-2\,\mathrm{Re}\{c\,q(n-1)\,q^{\ast}(n)\}$), so
+
+$$\lvert h(n)\rvert^2-\lvert h'(n)\rvert^2=(1-\lvert c\rvert^2)\big(\lvert q(n)\rvert^2-\lvert q(n-1)\rvert^2\big).$$
+
+Summing from $n=0$ to $k$, the right-hand side telescopes, because $q(-1)=0$:
+
+$$\sum_{n=0}^{k}\lvert h(n)\rvert^2-\sum_{n=0}^{k}\lvert h'(n)\rvert^2=(1-\lvert c\rvert^2)\,\lvert q(k)\rvert^2\ \ge 0.$$
+
+Flipping a zero from inside to outside the unit circle can therefore only delay the energy. Every causal, stable filter with the same magnitude response is obtained from $H_m$ by flipping some of its zeros, one at a time (up to a constant of unit magnitude), so none can build up energy faster than $H_m$.
 
 > ![Figure 4.2](<./CourseADSP2026/Fig/Chapter_1/fig_4_2.png>)
 >
@@ -2678,7 +2356,7 @@ Among all causal, stable filters with the same magnitude response, the minimum-p
 
 ### 4.2.2 Theorem 1.1: Minimum-Phase / Allpass Decomposition
 
-> **Theorem 1.1**: Any causal, stable system $H(z)$ can be **uniquely** decomposed as:
+> **Theorem 1.1**: Any causal, stable system $H(z)$ with a rational transfer function can be decomposed, uniquely up to a constant of unit magnitude, as:
 >
 > $$\boxed{H(z) = H_{ap}(z) \cdot H_m(z)}$$
 >
@@ -2695,14 +2373,18 @@ Given $H(z)$ with poles $\lbrace p_k\rbrace$ (all inside the unit circle) and ze
 **Step 2** — Construct $H_m(z)$:
 - Assign all poles $\lbrace p_k\rbrace$ to $H_m(z)$
 - Assign all zeros in $\mathcal{Z}_{in}$ to $H_m(z)$
-- For each zero $c \in \mathcal{Z}_{out}$: add a zero at $1/c^{\ast}$ (its conjugate reciprocal, inside the unit circle) to $H_m(z)$
+- For each zero $c \in \mathcal{Z}_{out}$: add a zero at $\beta=1/c^{\ast}$ (its conjugate reciprocal, inside the unit circle) to $H_m(z)$. The identity
+
+  $$1-cz^{-1}=\big[-c\,(1-\beta z^{-1})\big]\cdot\frac{z^{-1}-\beta^{\ast}}{1-\beta z^{-1}},\qquad \beta=1/c^{\ast},$$
+
+  which follows from $\beta^{\ast}=1/c$, shows how: the bracket, a zero at $\beta$ with gain $-c$, goes to $H_m(z)$, and the fraction goes to $H_{ap}(z)$.
 
 The resulting $H_m(z)$ is causal, stable, and all-zeros-inside — minimum-phase.
 
 **Step 3** — Construct $H_{ap}(z) = H(z)/H_m(z)$:
-- For each $c \in \mathcal{Z}_{out}$, $H_{ap}(z)$ inherits a zero at $c$ (outside) and a pole at $1/c^{\ast}$ (inside) - exactly one allpass factor:
+- For each $c \in \mathcal{Z}_{out}$, $H_{ap}(z)$ inherits a zero at $1/\beta^{\ast}=c$ (outside) and a pole at $\beta=1/c^{\ast}$ (inside): exactly one first-order allpass factor of §4.1.1,
 
-  $$\dfrac{z^{-1} - c^{\ast}}{1 - c\, z^{-1}}$$
+  $$\dfrac{z^{-1} - \beta^{\ast}}{1 - \beta\, z^{-1}},\qquad \beta=1/c^{\ast}.$$
 
 **Verification**: $\lvert H(e^{j\omega})\rvert = \lvert H_{ap}(e^{j\omega})\rvert \cdot \lvert H_m(e^{j\omega})\rvert = 1 \cdot \lvert H_m(e^{j\omega})\rvert$. The phase of $H$ exceeds that of $H_m$ by the allpass phase lag (always positive group delay). ✓
 
@@ -2732,9 +2414,9 @@ $$H(e^{j\omega}) = e^{j\beta}\, e^{-j\alpha\omega}\, A(e^{j\omega})$$
 
 where $A(e^{j\omega})$ is **real-valued** (amplitude function), $\alpha$ is the **constant group delay** (samples), and $\beta \in \lbrace 0, \pm\pi/2\rbrace$.
 
-The z-transform satisfies (for real $h(n)$):
+Here $N=M+1$ is the filter length, so $N-1$ is the order $M$ of §3.1. For a real $h(n)$ with even or odd symmetry, $h(n)=\pm h(N-1-n)$, substitute the symmetry into $H(z)=\sum_n h(n)z^{-n}$ and change the summation index to $m=N-1-n$:
 
-$$H(z) = \pm z^{-(N-1)} H(1/z)$$
+$$H(z) = \pm\sum_{m} h(m)\,z^{-(N-1-m)} = \pm z^{-(N-1)} H(1/z).$$
 
 If $z_0$ is a zero of $H(z)$, then $1/z_0$ is also a zero — zeros off the unit circle come in reciprocal pairs.
 
@@ -2783,7 +2465,7 @@ Classified by symmetry type (even or odd) and filter length (odd or even):
 
 - **Type III** — forced zeros at both $\omega = 0$ and $\omega = \pi$:
 
-  Odd symmetry forces $h\!\left(\frac{N-1}{2}\right) = 0$ (center tap is zero). Evaluating $H(z)$ at $z = \pm 1$ gives $H(\pm 1) = 0$. Useful only for **bandpass**, differentiators, and Hilbert transformers.
+  Odd symmetry forces $h\!\left(\frac{N-1}{2}\right) = 0$ (the centre tap is zero). With $N-1$ even, $H(z) = -z^{-(N-1)}H(1/z)$ gives $H(1) = -H(1)$ and $H(-1) = -H(-1)$, so both are zero. Useful only for **bandpass**, differentiators, and Hilbert transformers.
 
 - **Type IV** — forced zero at $\omega = 0$:
 
@@ -2806,13 +2488,13 @@ Classified by symmetry type (even or odd) and filter length (odd or even):
 
 ## 4.4 Positive Semi-Definite Sequences
 
-### 4.4.1 Autocorrelation Sequences and Power Spectral Non-Negativity
+### 4.4.1 Autocorrelation Sequences and Spectral Non-Negativity
 
 A sequence $r(n)$ is **Hermitian (conjugate-symmetric)** if:
 
 $$r(n) = r^{\ast}(-n)$$
 
-Its DTFT is **real-valued**: $R(e^{j\omega}) \in \mathbb{R}$, and its z-transform satisfies $R(z) = R^{\ast}(1/z^{\ast})$.
+Its DTFT is **real-valued**, $R(e^{j\omega}) \in \mathbb{R}$: conjugating $R(e^{j\omega})=\sum_n r(n)e^{-j\omega n}$ and substituting $r^{\ast}(n)=r(-n)$ returns the same sum. In the same way its z-transform satisfies $R(z) = R^{\ast}(1/z^{\ast})$.
 
 A Hermitian sequence is **positive semi-definite** if additionally:
 
@@ -2822,15 +2504,17 @@ $$R(e^{j\omega}) \geq 0 \quad \forall\, \omega$$
 
 $$r_x(n) = \sum_{k=-\infty}^{\infty} x(k)\, x^{\ast}(k-n) = x(n) \ast x^{\ast}(-n)$$
 
-Its DTFT is the **power spectral density**:
+By the correlation property of §2.1.2 with $y=x$, its DTFT is
 
-$$P_x(e^{j\omega}) = \lvert X(e^{j\omega})\rvert^2 \geq 0$$
+$$P_x(e^{j\omega}) = X(e^{j\omega})X^{\ast}(e^{j\omega}) = \lvert X(e^{j\omega})\rvert^2 \geq 0,$$
 
-Autocorrelation sequences are therefore **always positive semi-definite**. The autocorrelation matrix is:
+the **energy spectral density** of $x(n)$. (For random signals, Chapter 2 defines the *power* spectral density in the same way, with an expectation.) Autocorrelation sequences are therefore **always positive semi-definite**.
 
-$$\mathbf{R} = [r_x(i-j)]_{i,j}$$
+The autocorrelation matrix $\mathbf{R} = [r_x(i-j)]_{i,j}$ is **Hermitian**, because $r_x(-n)=r_x^{\ast}(n)$, and **Toeplitz**, because each diagonal holds one value $r_x(n)$. It is also **positive semi-definite**: write each entry as an inverse DTFT, $r_x(i-j)=\frac{1}{2\pi}\int_{-\pi}^{\pi}P_x(e^{j\omega})e^{j\omega(i-j)}d\omega$; then for any vector $\mathbf a$,
 
-It is a **Hermitian Toeplitz positive semi-definite matrix** — the central object in Wiener filtering (Chapter 6) and linear prediction (Chapter 3).
+$$\mathbf a^H\mathbf R\,\mathbf a=\sum_{i,j}a_i^{\ast}a_j\,r_x(i-j)=\frac{1}{2\pi}\int_{-\pi}^{\pi}\Big\lvert\sum_j a_je^{-j\omega j}\Big\rvert^2P_x(e^{j\omega})\,d\omega\ \ge 0.$$
+
+This matrix is the central object of linear prediction (Chapter 3) and Wiener filtering (Chapter 6).
 
 ### 4.4.2 Theorem 1.2: Zero Pairing in Rational Positive Semi-Definite Sequences
 
@@ -2842,54 +2526,16 @@ It is a **Hermitian Toeplitz positive semi-definite matrix** — the central obj
 - Hermitian symmetry ($R(z) = R^{\ast}(1/z^{\ast})$, real coefficients): if $z_0$ is a zero, then so are $z_0^{\ast}$, $1/z_0$, and $1/z_0^{\ast}$
 - Non-negativity $R(e^{j\omega}) \geq 0$: zeros on the unit circle must have even multiplicity, otherwise $R(e^{j\omega})$ would change sign
 
-**Spectral Factorization**: Any rational positive semi-definite sequence factors uniquely as:
+**Spectral Factorization**: Any rational positive semi-definite sequence factors as:
 
 $$\boxed{R(z) = \sigma^2\, H_m(z)\, H_m^{\ast}(1/z^{\ast})}$$
 
-On the unit circle: $R(e^{j\omega}) = \sigma^2\lvert H_m(e^{j\omega})\rvert^2$, where $H_m(z)$ is **minimum-phase** (all zeros inside the unit circle). The quadruple structure $\lbrace z_0, z_0^{\ast}, 1/z_0, 1/z_0^{\ast}\rbrace$ splits as $\lbrace 1/z_0, 1/z_0^{\ast}\rbrace \to H_m(z)$ and $\lbrace z_0, z_0^{\ast}\rbrace \to H_m^{\ast}(1/z^{\ast})$.
+On the unit circle: $R(e^{j\omega}) = \sigma^2\lvert H_m(e^{j\omega})\rvert^2$, where $H_m(z)$ is **minimum-phase**. Of each quadruple $\lbrace z_0, z_0^{\ast}, 1/z_0, 1/z_0^{\ast}\rbrace$, the pair inside the unit circle goes to $H_m(z)$ and the pair outside goes to $H_m^{\ast}(1/z^{\ast})$; each double zero on the unit circle gives one zero to each factor. The factorization is unique once $H_m$ is normalized so that $h_m(0)=1$, with $\sigma^2$ carrying the gain.
 
 This spectral factorization theorem is **fundamental** to:
 - **Wiener filter theory** (Chapter 6): whitening the input requires the minimum-phase spectral factor
 - **Linear prediction** (Chapter 3): the prediction error filter is the inverse of the spectral factor
 - **Power spectral estimation** (Chapter 5): parametric spectral models exploit this structure
-
----
-
-**Part IV: Special Sequences and Corresponding Filters**
-
-- <a href="#41-allpass-sequences-and-allpass-filters" style="color: #a0a0a0;">4.1 Allpass Sequences and Allpass Filters</a>
-- <a href="#42-minimum-phase-sequences-and-minimum-phase-filters" style="color: #a0a0a0;">4.2 Minimum-Phase Sequences and Minimum-Phase Filters</a>
-- <a href="#43-linear-phase-sequences-and-linear-phase-filters" style="color: #a0a0a0;">4.3 Linear-Phase Sequences and Linear-Phase Filters</a>
-- <a href="#44-positive-semi-definite-sequences" style="color: #a0a0a0;">4.4 Positive Semi-Definite Sequences</a>
-- [Chapter 1 Summary](#chapter-1-summary)
-
----
-
-## Chapter 1 Summary
-
-| Concept | Key Property | Application |
-|---------|-------------|-------------|
-| DTFT | Spectrum on unit circle; $2\pi$-periodic | Frequency analysis |
-| z-Transform | Generalizes DTFT to complex plane | System analysis, filter design |
-| z–s mapping: $z=e^{sT_s}$ | Left half-plane $\leftrightarrow$ interior of unit circle | Analog-to-digital filter conversion |
-| DFT | Sampled DTFT; finite-length | Numerical computation, FFT algorithms |
-| FFT (Radix-2) | $\frac{N}{2}\log_2 N$ multiplications; $\approx 200\times$ speedup at $N=1024$ | Fast convolution, spectral analysis |
-| FIR direct form | Always stable; $M+1$ taps | Baseline implementation |
-| Comb + accumulator | Recursive FIR: 2 ops/sample | Efficient moving-average |
-| IIR Direct Form II | $N$ delays (canonical) | Efficient IIR realization |
-| IIR Parallel Form | Independent poles; best numerical stability | High-order stable filters |
-| Bilinear transform | Alias-free; pre-warp critical frequencies | IIR design from analog prototype |
-| Allpass filter | $\lVert H_{ap}\rVert=1$; group delay $\tau(\omega) \gt 0$ always | Phase equalization |
-| Min-phase decomposition | $H(z) = H_{ap}(z)\,H_m(z)$, unique | Causal inversion, equalization |
-| Linear-phase FIR | $h(n) = \pm h(N-1-n)$; four types | Distortion-free filtering |
-| Type I | Even symmetry, odd $N$; no forced zeros | All filter types |
-| Type II | Even symmetry, even $N$; zero at $\omega=\pi$ | Lowpass and bandpass only |
-| Positive semi-definite | $R(e^{j\omega}) \geq 0$; zeros in quadruples off unit circle | Autocorrelation structure |
-| Spectral factorization | $R(z) = \sigma^2 H_m(z)H_m^{\ast}(1/z^{\ast})$ | Wiener filter, linear prediction |
-
-### Looking Ahead
-
-This chapter reviewed **deterministic** signal and system theory. Starting in Chapter 2, the focus shifts to **random (stochastic) signals** — characterized by statistical properties (mean, autocorrelation, power spectrum) rather than exact waveforms. The spectral factorization of $P_x(e^{j\omega})$ (Theorem 1.2) and the minimum-phase/allpass decomposition (Theorem 1.1) will recur as key tools throughout the course.
 
 ---
 
@@ -2913,9 +2559,51 @@ At the Nyquist frequency,
 
 $$|H_1(e^{j\pi})|=|1+2|=3,\qquad |H_2(e^{j\pi})|=|2+1|=3.$$
 
-The identity $|1-2e^{-j\omega}|=|2-e^{-j\omega}|$ confirms equality at every frequency, not just these two checks. Both impulse responses have total energy $1^2+2^2=5$. For $h_1=[1,-2]$, the first-sample energy fraction is $1/5=0.20$. For $h_2=[2,-1]$, it is $4/5=0.80$.
+The identity $|1-2e^{-j\omega}|=|2-e^{-j\omega}|$ confirms equality at every frequency, not just these two checks. $H_1$ is $H_2$ with its zero flipped from $0.5$ to $2$, so by the energy property of §4.2.1 it must deliver its energy later. Both impulse responses have total energy $1^2+2^2=5$. For $h_1=[1,-2]$, the first-sample energy fraction is $1/5=0.20$. For $h_2=[2,-1]$, it is $4/5=0.80$.
 
 **Numerically, the zeros are $2$ and $0.5$; both filters have gains $1$ at DC and $3$ at $\pi$; their first-sample energy fractions are $20\%$ and $80\%$. The detector should use the minimum-phase filter $H_2$, which places four times as much of the total energy in the first sample.**
+
+---
+
+**Part IV: Special Sequences and Corresponding Filters**
+
+- <a href="#41-allpass-sequences-and-allpass-filters" style="color: #a0a0a0;">4.1 Allpass Sequences and Allpass Filters</a>
+- <a href="#42-minimum-phase-sequences-and-minimum-phase-filters" style="color: #a0a0a0;">4.2 Minimum-Phase Sequences and Minimum-Phase Filters</a>
+- <a href="#43-linear-phase-sequences-and-linear-phase-filters" style="color: #a0a0a0;">4.3 Linear-Phase Sequences and Linear-Phase Filters</a>
+- <a href="#44-positive-semi-definite-sequences" style="color: #a0a0a0;">4.4 Positive Semi-Definite Sequences</a>
+- [Chapter 1 Summary](#chapter-1-summary)
+
+---
+
+## Chapter 1 Summary
+
+| Concept | Key Property | Application |
+|---------|-------------|-------------|
+| Sampling theorem | No aliasing if $f_s>2B$; $\omega=2\pi f/f_s$ | Choosing the receiver's sampling rate |
+| Bandpass sampling | Minimum rate set by the bandwidth $B$, not the highest frequency | Sampling an intercepted band |
+| LTI system, convolution | $y=x\ast h$; causal iff $h(n)=0$ for $n<0$; stable iff $\sum\lvert h(n)\rvert<\infty$ | Any linear filter or propagation path |
+| Multipath channel | $y(n)=\sum_l h(l)x(n-l)+w(n)$; tap $l$ = delay $lT_s$ | Modelling the paths in the sea |
+| DTFT | Spectrum on unit circle; $2\pi$-periodic | Frequency analysis |
+| z-Transform | Generalizes DTFT to complex plane | System analysis, filter design |
+| z–s mapping: $z=e^{sT_s}$ | Left half-plane $\leftrightarrow$ interior of unit circle | Analog-to-digital filter conversion |
+| DFT | Sampled DTFT; finite-length; multiplication ↔ circular convolution | Numerical computation, fast convolution with zero-padding |
+| FFT (Radix-2) | $\frac{N}{2}\log_2 N$ multiplications; $\approx 200\times$ speedup at $N=1024$ | Fast convolution, spectral analysis |
+| FIR direct form | Always stable; $M+1$ taps | Baseline implementation |
+| Comb + accumulator | Recursive FIR: 1 multiplication, 2 additions per sample | Efficient moving-average |
+| IIR Direct Form II | $N$ delays (canonical) | Efficient IIR realization |
+| IIR Parallel Form | Independent poles; best numerical stability | High-order stable filters |
+| Bilinear transform | Alias-free; pre-warp critical frequencies | IIR design from analog prototype |
+| Allpass filter | $\lvert H_{ap}(e^{j\omega})\rvert=1$; group delay $\tau(\omega) \gt 0$ always | Phase equalization |
+| Min-phase decomposition | $H(z) = H_{ap}(z)\,H_m(z)$, unique | Causal inversion, equalization |
+| Linear-phase FIR | $h(n) = \pm h(N-1-n)$; four types | Distortion-free filtering |
+| Type I | Even symmetry, odd $N$; no forced zeros | All filter types |
+| Type II | Even symmetry, even $N$; zero at $\omega=\pi$ | Lowpass and bandpass only |
+| Positive semi-definite | $R(e^{j\omega}) \geq 0$; zeros in quadruples off unit circle | Autocorrelation structure |
+| Spectral factorization | $R(z) = \sigma^2 H_m(z)H_m^{\ast}(1/z^{\ast})$ | Wiener filter, linear prediction |
+
+### Looking Ahead
+
+This chapter reviewed **deterministic** signal and system theory. Starting in Chapter 2, the focus shifts to **random (stochastic) signals** — characterized by statistical properties (mean, autocorrelation, power spectrum) rather than exact waveforms. The spectral factorization of $P_x(e^{j\omega})$ (Theorem 1.2) and the minimum-phase/allpass decomposition (Theorem 1.1) will recur as key tools throughout the course.
 
 ---
 

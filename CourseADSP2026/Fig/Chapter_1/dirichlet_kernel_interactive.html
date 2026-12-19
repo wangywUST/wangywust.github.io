@@ -1,0 +1,64 @@
+---
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The spectrum of a rectangular envelope</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  body {
+    margin: 0;
+    padding: 36px 20px 56px;
+    background: #ffffff;
+    color: #000000;
+    font-family: 'Crimson Pro', Georgia, 'Times New Roman', Times, serif;
+    font-size: 22px;
+    line-height: 1.7;
+  }
+
+  main {
+    max-width: 1040px;
+    margin: 0 auto;
+  }
+
+  h1 {
+    margin: 0 0 0.5em;
+    font-size: 1.8rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  p {
+    margin: 0 0 1.2em;
+    text-align: justify;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    body {
+      background: #111418;
+      color: #e5e7eb;
+    }
+  }
+</style>
+</head>
+<body>
+<!--
+  Standalone copy of the figure that chapter 1 embeds inline.  The figure
+  itself lives in _includes/figures/dirichlet-kernel.html; this page only
+  gives it the page's typeface and a short introduction, so the two
+  can never drift apart.
+-->
+<main>
+  <h1>The spectrum of a rectangular envelope</h1>
+  <p>A CW sonar ping is a tone that the sonar keeps switched on for <i>N</i> samples. Its on/off envelope rect<sub><i>N</i></sub>(<i>n</i>) has the DTFT <i>D</i><sub><i>N</i></sub>(<i>e</i><sup><i>j&omega;</i></sup>), whose magnitude is |sin(<i>N&omega;</i>/2)&thinsp;/&thinsp;sin(<i>&omega;</i>/2)|. Move <i>N</i> and watch the main lobe.</p>
+
+  {% include figures/dirichlet-kernel.html %}
+
+  <p>The peak is <i>N</i> at <i>&omega;</i> = 0 and the first zeros are at &plusmn;2&pi;/<i>N</i>, or &plusmn;<i>f</i><sub>s</sub>/<i>N</i> = &plusmn;1/<i>T</i> in hertz: a longer envelope gives a taller, narrower main lobe.</p>
+</main>
+</body>
+</html>
