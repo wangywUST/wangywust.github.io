@@ -5,7 +5,7 @@ QPSK / 8-PSK / 16-QAM / 64-QAM
 Each subplot shows the symbol alphabet for one modulation scheme.
 Gray-coded bit labels are shown for QPSK, 8-PSK, and 16-QAM (omitted
 for 64-QAM to avoid clutter). Output is saved as fig_1_3.png to match
-the figure-naming convention used elsewhere in the lecture notes.
+the figure-naming convention used elsewhere in the course notes.
 """
 
 import numpy as np

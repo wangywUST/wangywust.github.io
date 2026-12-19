@@ -1421,12 +1421,12 @@
 
 
       /* ============================================================
-         Lecture slide layout
+         Chapter slide layout
          ------------------------------------------------------------
          Markdown stays untouched. JavaScript below automatically turns
          top-level H1/H2/H3 sections into slide-like cards.
          ============================================================ */
-      /* Minimal lecture-card system: quieter borders, tighter spacing, no decorative gradients. */
+      /* Minimal chapter-card system: quieter borders, tighter spacing, no decorative gradients. */
       body { background: #f4f6f8; }
 
       .wrapper {
@@ -1436,11 +1436,11 @@
 
       .main-content {
         padding: 26px 0 52px;
-        counter-reset: lecture-slide;
+        counter-reset: chapter-slide;
       }
 
-      .lecture-slide {
-        counter-increment: lecture-slide;
+      .chapter-slide {
+        counter-increment: chapter-slide;
         position: relative;
         overflow: hidden;
         box-sizing: border-box;
@@ -1459,12 +1459,12 @@
       }
 
       /* No colored top stripe. The card boundary itself is enough. */
-      .lecture-slide::before {
+      .chapter-slide::before {
         content: none;
       }
 
-      .lecture-slide::after {
-        content: counter(lecture-slide, decimal-leading-zero);
+      .chapter-slide::after {
+        content: counter(chapter-slide, decimal-leading-zero);
         position: absolute;
         right: 20px;
         bottom: 12px;
@@ -1573,9 +1573,9 @@
         margin-top: 0.5em;
       }
 
-      .lecture-slide > :last-child { margin-bottom: 0; }
+      .chapter-slide > :last-child { margin-bottom: 0; }
 
-      .lecture-slide iframe {
+      .chapter-slide iframe {
         display: block;
         max-width: 100%;
         margin: 1.5em auto 0;
@@ -1583,7 +1583,7 @@
         border-radius: 14px !important;
       }
 
-      .lecture-slide h4 {
+      .chapter-slide h4 {
         margin-top: 1.8em;
         padding-top: 0.35em;
         border-top: 1px dashed #cbd5e1;
@@ -1593,7 +1593,7 @@
         body { background: #f5f6f8; }
         .wrapper { padding: 0 12px; }
         .main-content { padding: 14px 0 34px; }
-        .lecture-slide {
+        .chapter-slide {
           margin: 14px 0;
           padding: 20px 18px 30px;
           border-radius: 12px;
@@ -1611,12 +1611,12 @@
         }
         .slide-level-2 { min-height: 120px; }
         .slide-level-3 { min-height: 0; }
-        .lecture-slide::after { right: 14px; bottom: 9px; }
+        .chapter-slide::after { right: 14px; bottom: 9px; }
       }
 
       @media (prefers-color-scheme: dark) {
         body { background: #111418; }
-        .lecture-slide,
+        .chapter-slide,
         .slide-level-1,
         .slide-level-2,
         .slide-level-3 {
@@ -1649,15 +1649,15 @@
         .slide-level-2 > h3 {
           color: #e5e7eb;
         }
-        .lecture-slide h4 { border-top-color: #343a43; }
-        .lecture-slide::after { color: #6b7280; }
+        .chapter-slide h4 { border-top-color: #343a43; }
+        .chapter-slide::after { color: #6b7280; }
       }
 
       @media print {
         body { background: #ffffff !important; }
         .topnav, footer { display: none !important; }
         .wrapper { max-width: none; padding: 0; }
-        .lecture-slide {
+        .chapter-slide {
           min-height: 180mm;
           margin: 0;
           border: 0;
@@ -1677,7 +1677,7 @@
       }
 
       /* ============================================================
-         Lecture card pager
+         Chapter card pager
          ------------------------------------------------------------
          A quiet wayfinding control fixed to the right edge: the
          previous card, the head of the card being read, and the next
@@ -1690,7 +1690,7 @@
          wide plus a hair of padding, so it reads as a margin note
          beside the cards instead of a second panel on top of them.
          ============================================================ */
-      .lecture-pager {
+      .chapter-pager {
         position: fixed;
         /* Rest in the gutter beside the 1320px wrapper when there is
            room — 14px clear of the card's edge, which is where a 44px
@@ -1728,7 +1728,7 @@
           visibility 0s linear 280ms;
       }
 
-      .lecture-pager.is-visible {
+      .chapter-pager.is-visible {
         opacity: 1;
         visibility: visible;
         translate: 0 0;
@@ -1739,7 +1739,7 @@
           visibility 0s;
       }
 
-      .lecture-pager button {
+      .chapter-pager button {
         -webkit-appearance: none;
         appearance: none;
         position: relative;
@@ -1762,35 +1762,35 @@
       }
 
       /* Press feedback fires on pointer-down, not on release. */
-      .lecture-pager button:active:not(:disabled) {
+      .chapter-pager button:active:not(:disabled) {
         transform: scale(0.88);
       }
 
       /* The glyph is smaller, but the pointer target is not: widen the
          hit area sideways only, so it never steals a neighbor's row. */
-      .lecture-pager button::after {
+      .chapter-pager button::after {
         content: '';
         position: absolute;
         inset: 0 -6px;
       }
 
-      .lecture-pager button:hover:not(:disabled) {
+      .chapter-pager button:hover:not(:disabled) {
         background: rgba(15, 23, 42, 0.045);
         color: #0f172a;
       }
 
-      .lecture-pager button:focus-visible {
+      .chapter-pager button:focus-visible {
         outline: 2px solid rgba(37, 99, 235, 0.65);
         outline-offset: 1px;
       }
 
       /* Boundaries resist: the button dims instead of failing silently. */
-      .lecture-pager button:disabled {
+      .chapter-pager button:disabled {
         opacity: 0.3;
         cursor: default;
       }
 
-      .lecture-pager svg {
+      .chapter-pager svg {
         width: 16px;
         height: 16px;
         display: block;
@@ -1801,7 +1801,7 @@
       /* The number doubles as a jump field: click it, type a card
          number, press Enter.  It shows the live position as its
          placeholder, and only the position — the total would widen the
-         capsule for every three-digit lecture and is one hover away in
+         capsule for every three-digit chapter and is one hover away in
          the tooltip instead. */
       .pager-count {
         box-sizing: border-box;
@@ -1855,7 +1855,7 @@
       }
 
       @media (prefers-color-scheme: dark) {
-        .lecture-pager {
+        .chapter-pager {
           border-color: rgba(255, 255, 255, 0.09);
           background: rgba(24, 28, 34, 0.72);
           box-shadow:
@@ -1864,11 +1864,11 @@
             0 2px 6px rgba(0, 0, 0, 0.25);
         }
 
-        .lecture-pager button {
+        .chapter-pager button {
           color: #cbd5e1;
         }
 
-        .lecture-pager button:hover:not(:disabled) {
+        .chapter-pager button:hover:not(:disabled) {
           background: rgba(255, 255, 255, 0.1);
           color: #f1f5f9;
         }
@@ -1891,7 +1891,7 @@
 
       /* Frostier surfaces when the user asks for less transparency. */
       @media (prefers-reduced-transparency: reduce) {
-        .lecture-pager {
+        .chapter-pager {
           background: #ffffff;
           -webkit-backdrop-filter: none;
           backdrop-filter: none;
@@ -1899,29 +1899,29 @@
       }
 
       @media (prefers-color-scheme: dark) and (prefers-reduced-transparency: reduce) {
-        .lecture-pager {
+        .chapter-pager {
           background: #181c22;
         }
       }
 
       @media (prefers-reduced-motion: reduce) {
-        .lecture-pager {
+        .chapter-pager {
           translate: none;
           transition: opacity 200ms ease, visibility 0s linear 200ms;
         }
 
-        .lecture-pager.is-visible {
+        .chapter-pager.is-visible {
           transition: opacity 200ms ease, visibility 0s;
         }
 
-        .lecture-pager button {
+        .chapter-pager button {
           transition:
             background-color 140ms ease-out,
             color 140ms ease-out,
             opacity 160ms ease-out;
         }
 
-        .lecture-pager button:active:not(:disabled) {
+        .chapter-pager button:active:not(:disabled) {
           transform: none;
         }
       }
@@ -1929,17 +1929,17 @@
       /* Touch wants a larger target than the slim desktop capsule
          gives, so the whole control grows by a few pixels. */
       @media screen and (max-width: 768px) {
-        .lecture-pager {
+        .chapter-pager {
           right: 6px;
           padding: 5px;
         }
 
-        .lecture-pager button {
+        .chapter-pager button {
           width: 36px;
           height: 36px;
         }
 
-        .lecture-pager svg {
+        .chapter-pager svg {
           width: 17px;
           height: 17px;
         }
@@ -1953,7 +1953,7 @@
       }
 
       @media print {
-        .lecture-pager {
+        .chapter-pager {
           display: none !important;
         }
       }
@@ -2233,43 +2233,43 @@
 
 
     <!--
-      The course index Markdown wraps each lecture in <details class="lecture-toggle">
-      and then includes lecture_N.md inside it.  The look of that index (rows, header
-      of an opened lecture) belongs to the page's own inline <style>; only the layout
+      The course index Markdown wraps each chapter in <details class="chapter-toggle">
+      and then includes chapter_N.md inside it.  The look of that index (rows, header
+      of an opened chapter) belongs to the page's own inline <style>; only the layout
       of the nested slide cards is settled here.  These rules intentionally live
       AFTER the page content so they win over that inline <style>.  (Keep Liquid out
       of this comment: anything rendered here is a second, invisible copy of the
       whole page, and a closing comment marker inside that copy would leak it into
       the document.)
     -->
-    <style id="nested-lecture-slide-overrides">
+    <style id="nested-chapter-slide-overrides">
       /* Anchors that land on a heading inside a card (a subsection that
          did not open its own card) keep the cards' breathing room, so
          every anchor stop reads the same. */
-      .main-content .lecture-slide :is(h1, h2, h3, h4, h5, h6)[id] {
+      .main-content .chapter-slide :is(h1, h2, h3, h4, h5, h6)[id] {
         scroll-margin-top: 12px;
       }
 
-      /* Card numbering restarts with every lecture. */
-      .main-content .lecture-toggle[open] {
-        counter-reset: lecture-slide;
+      /* Card numbering restarts with every chapter. */
+      .main-content .chapter-toggle[open] {
+        counter-reset: chapter-slide;
       }
 
-      .main-content .lecture-toggle[open] > .lecture-slide {
+      .main-content .chapter-toggle[open] > .chapter-slide {
         margin-left: 0;
         margin-right: 0;
       }
 
       /* Some Markdown/Jekyll combinations insert one extra wrapper around the
-         included lecture.  Do not let that wrapper constrain the slide width. */
-      .main-content .lecture-toggle[open] > div,
-      .main-content .lecture-toggle[open] > section:not(.lecture-slide) {
+         included chapter.  Do not let that wrapper constrain the slide width. */
+      .main-content .chapter-toggle[open] > div,
+      .main-content .chapter-toggle[open] > section:not(.chapter-slide) {
         max-width: none;
       }
     </style>
 
     <!-- Automatically group Markdown sections into PPT-like pages, even when
-         lecture Markdown is nested inside the intermediate course-index file. -->
+         chapter Markdown is nested inside the intermediate course-index file. -->
     <script>
       (function () {
         const root = document.querySelector('.main-content');
@@ -2294,8 +2294,8 @@
           function startSlide(level) {
             currentSlide = document.createElement('section');
             currentSlide.className = level
-              ? `lecture-slide slide-level-${level}`
-              : 'lecture-slide slide-level-3 slide-from-divider';
+              ? `chapter-slide slide-level-${level}`
+              : 'chapter-slide slide-level-3 slide-from-divider';
             fragment.appendChild(currentSlide);
           }
 
@@ -2357,20 +2357,20 @@
           host.dataset.slideHostProcessed = 'true';
         }
 
-        const lectureToggles = Array.from(root.querySelectorAll('.lecture-toggle'));
+        const chapterToggles = Array.from(root.querySelectorAll('.chapter-toggle'));
 
-        if (lectureToggles.length) {
-          lectureToggles.forEach((lecture) => {
+        if (chapterToggles.length) {
+          chapterToggles.forEach((chapter) => {
             /* Usually the rendered headings are direct children of <details>.
                If Jekyll adds another wrapper, process the actual parent(s) of
                H1/H2/H3 instead, so one extra nesting level cannot block styling. */
-            const boundaries = Array.from(lecture.querySelectorAll('h1, h2, h3, hr'))
+            const boundaries = Array.from(chapter.querySelectorAll('h1, h2, h3, hr'))
               .filter((boundary) => !boundary.closest('summary'));
             const hosts = Array.from(new Set(boundaries.map((boundary) => boundary.parentElement)));
             hosts.forEach(slideifyDirectChildren);
           });
         } else {
-          /* Backward compatible: a page that contains lecture Markdown directly. */
+          /* Backward compatible: a page that contains chapter Markdown directly. */
           slideifyDirectChildren(root);
         }
 
@@ -2404,16 +2404,16 @@
            Three rules make every anchor land where the pager lands —
            at the head of the card, with the card's own 24px margin:
 
-           - A link resolves inside its own lecture first, so an earlier
-             lecture's identically named heading cannot hijack it (every
-             lecture opens with a "Notation and Variable Definitions"
+           - A link resolves inside its own chapter first, so an earlier
+             chapter's identically named heading cannot hijack it (every
+             chapter opens with a "Notation and Variable Definitions"
              section, and kramdown hands the bare id to the first one).
            - kramdown disambiguates repeated heading slugs with a
   <h3 id="definition-5">2.1.1 Definition</h3>
              form (14-review -> review) may be missing entirely, so the
              suffixed variants are searched as well.
            - When the target heading opens its card, the alias lives on
-             the card (.lecture-slide), not on the heading inside it —
+             the card (.chapter-slide), not on the heading inside it —
              an anchor that pointed at the heading stopped ~30px lower,
              cutting the card head off the viewport.
            ============================================================ */
@@ -2431,8 +2431,8 @@
 
             const wantedId = decodeURIComponent(href.slice(1));
 
-            /* Prefer searching inside the current lecture. */
-            const scope = link.closest('.lecture-toggle') || root;
+            /* Prefer searching inside the current chapter. */
+            const scope = link.closest('.chapter-toggle') || root;
 
             /*
              * Examples of what kramdown wrote on the heading:
@@ -2456,15 +2456,15 @@
                 bases.some((base) => isSuffixedVariant(el.id, base))
               );
             }
-            if (!target) return; /* nothing inside this lecture; leave the link */
+            if (!target) return; /* nothing inside this chapter; leave the link */
 
             /*
-             * H1/H2/H3 have already been wrapped in .lecture-slide.
+             * H1/H2/H3 have already been wrapped in .chapter-slide.
              * The heading that opens a card is that card's first element;
              * for it the alias belongs on the card, so the anchor stops
              * at the card head instead of inside the card.
              */
-            const slide = target.closest('.lecture-slide');
+            const slide = target.closest('.chapter-slide');
             const opensSlide = Boolean(slide) && slide.firstElementChild === target;
             const place = opensSlide && slide && !slide.id ? slide : null;
             const owner = document.getElementById(wantedId);
@@ -2485,9 +2485,9 @@
 
             if (owner) {
               /* An earlier element — usually the same heading text in
-                 another lecture — owns this string. Give this link a
+                 another chapter — owns this string. Give this link a
                  private, unique alias so it stops scrolling to the
-                 other lecture's copy. */
+                 other chapter's copy. */
               let candidate = wantedId;
               let n = 2;
               while (document.getElementById(candidate)) {
@@ -2531,7 +2531,7 @@
 
             /* Land once per layout settlement.  A single frame-in scroll
                is not enough: the course-index script hides the other
-               lectures at DOMContentLoaded, and the load-time MathJax
+               chapters at DOMContentLoaded, and the load-time MathJax
                typeset resizes the cards above the target — either can
                drag the landing point off the card head.  So land again
                after load and after that typeset finishes.  A reader who
@@ -2566,7 +2566,7 @@
     </script>
 
     <!--
-      Lecture card pager — a quiet wayfinding control for the slide cards.
+      Chapter card pager — a quiet wayfinding control for the slide cards.
       Previous card / head of the card being read / next card.  The state
       (current card, counter, disabled boundaries) is recomputed from the
       live scroll position, so it stays truthful while the user scrolls
@@ -2575,7 +2575,7 @@
     -->
     <script>
       (function () {
-        if (document.querySelector('.lecture-pager')) return;
+        if (document.querySelector('.chapter-pager')) return;
 
         const reduceMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -2610,8 +2610,8 @@
         }
 
         const pager = document.createElement('nav');
-        pager.className = 'lecture-pager';
-        pager.setAttribute('aria-label', 'Lecture card pager');
+        pager.className = 'chapter-pager';
+        pager.setAttribute('aria-label', 'Chapter card pager');
 
         /* The number is also the jump field: click it, type a card
            number, press Enter.  The live position stays visible as the
@@ -2688,7 +2688,7 @@
         /* --- state -------------------------------------------------------- */
 
         /* A card counts only when it is actually rendered: every ancestor
-           <details> open and nothing hidden.  Closed lectures contribute
+           <details> open and nothing hidden.  Closed chapters contribute
            nothing, which is exactly what the counter should show. */
         function slideIsVisible(slide) {
           for (let node = slide; node && node !== document.body; node = node.parentElement) {
@@ -2698,15 +2698,15 @@
           return true;
         }
 
-        /* Only a lecture's cards can be paged through.  The shared layout
+        /* Only a chapter's cards can be paged through.  The shared layout
            also wraps ordinary page sections (Teaching, Services鈥? in
-           .lecture-slide cards, and those are not a lecture to step
+           .chapter-slide cards, and those are not a chapter to step
            through — so the pager stays out of pages that have no
-           .lecture-toggle, and out of a course index until a lecture is
+           .chapter-toggle, and out of a course index until a chapter is
            opened. */
         function visibleSlides() {
           return Array.from(
-            document.querySelectorAll('.lecture-toggle .lecture-slide')
+            document.querySelectorAll('.chapter-toggle .chapter-slide')
           ).filter(slideIsVisible);
         }
 
@@ -2770,7 +2770,7 @@
           const headAtTop = cardTop > -HEAD_REACH_PX && cardTop <= EDGE_PX;
           const headScroll =
             Math.min(
-              cardTop + window.scrollY - 12, /* .lecture-slide scroll-margin */
+              cardTop + window.scrollY - 12, /* .chapter-slide scroll-margin */
               document.documentElement.scrollHeight - window.innerHeight
             ) - window.scrollY;
           topButton.disabled = headAtTop || Math.abs(headScroll) <= 4;
@@ -2857,7 +2857,7 @@
         window.addEventListener('scroll', scheduleUpdate, { passive: true });
         window.addEventListener('resize', scheduleUpdate, { passive: true });
 
-        /* Opening or closing a lecture changes which cards exist, so any
+        /* Opening or closing a chapter changes which cards exist, so any
            in-flight target is void.  Defer one frame so the course-index
            script's show/hide pass (which also listens to this event) has
            finished before we measure. */

@@ -180,7 +180,7 @@ All symbols used in this chapter are collected below. The notation follows the c
 
 A seabed hydrophone records slowly varying pump noise. After mean removal, its measured autocorrelations are $r(0)=10$, $r(1)=6$, and $r(2)=3$. An embedded detector wants to predict the current sample from the preceding two samples so that unexpected target transients appear strongly in the residual. What are the two optimum prediction weights, what is the minimum residual power, and what percentage of the original power has prediction removed?
 
-The random-signal tools from Lecture 2 describe these correlations, but they do not yet turn them into a finite-order predictor. Section 1 develops that LMMSE construction.
+The random-signal tools from Chapter 2 describe these correlations, but they do not yet turn them into a finite-order predictor. Section 1 develops that LMMSE construction.
 
 ---
 
@@ -3200,7 +3200,7 @@ The decoder reconstructs speech by exciting the all-pole synthesis filter.
 
 ### Hybrid Coding
 
-Hybrid coding combines waveform accuracy with model-based compression. Code-excited linear prediction (CELP) is the classic example conceptually, although detailed CELP standards and implementation details are beyond the scope of this lecture.
+Hybrid coding combines waveform accuracy with model-based compression. Code-excited linear prediction (CELP) is the classic example conceptually, although detailed CELP standards and implementation details are beyond the scope of this chapter.
 
 ---
 
@@ -3304,9 +3304,9 @@ Thus LPC separates source and filter in a computationally efficient way.
 
 ## Figure Source Checklist
 
-All figures displayed in this lecture are rendered from the uploaded textbook PDF, *Statistical and Adaptive Signal Processing* by Manolakis, Ingle, and Kogon.
+All figures displayed in this chapter are rendered from the uploaded textbook PDF, *Statistical and Adaptive Signal Processing* by Manolakis, Ingle, and Kogon.
 
-| Lecture Figure | Textbook Figure | Textbook Page | Role in Lecture |
+| Chapter Figure | Textbook Figure | Textbook Page | Role in Chapter |
 |----------------|-----------------|---------------|-----------------|
 | Figure 1.1 | Fig. 6.16 | p. 283 | Linear signal estimation, FLP, BLP |
 | Figure 2.1 | Fig. 9.12 | p. 452 | All-pole spectral envelope |

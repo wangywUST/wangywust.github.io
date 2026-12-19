@@ -340,7 +340,7 @@
 
       /* Draw in CSS pixels at device resolution, so a hairline stays a
          hairline on any display.  Returns null while the figure has no
-         layout yet (a closed lecture); the ResizeObserver below draws it
+         layout yet (a closed chapter); the ResizeObserver below draws it
          as soon as it does. */
       function prepare(canvas) {
         const w = canvas.clientWidth;
@@ -548,7 +548,7 @@
         requestAnimationFrame(tick);
       }
 
-      /* Redraw whenever the figure gets its size (opening a lecture,
+      /* Redraw whenever the figure gets its size (opening a chapter,
          resizing the window) or the page changes theme. */
       if ('ResizeObserver' in window) {
         const observer = new ResizeObserver(render);

@@ -113,7 +113,7 @@
 
 ## Notation and Variable Definitions
 
-This chapter uses the notation of the previous three lectures. The new emphasis is that a random signal is represented by a **linear model** driven by an excitation process, usually white noise.
+This chapter uses the notation of the previous three chapters. The new emphasis is that a random signal is represented by a **linear model** driven by an excitation process, usually white noise.
 
 ### Time Index, Model Order, and Data Length
 
@@ -186,7 +186,7 @@ This chapter uses the notation of the previous three lectures. The new emphasis 
 
 An underwater listening buoy samples one hydrophone for $1\,\text{s}$ at $48\,\text{kHz}$ with 16-bit samples. For long-term environmental monitoring it may store either the entire record or a ten-coefficient acoustic model plus one innovation-variance value, each model value represented by 32 bits. How many bytes does each representation require, what is the numerical storage-reduction factor, and what percentage of the original variance has the model explained if the measured signal variance is $100$ but the modeling residual variance is $25$?
 
-The preceding lectures provide prediction machinery, but they have not yet organized it into the measurement–model–validation workflow or quantified why a compact stochastic signal model is useful. Section 0 establishes that viewpoint.
+The preceding chapters provide prediction machinery, but they have not yet organized it into the measurement–model–validation workflow or quantified why a compact stochastic signal model is useful. Section 0 establishes that viewpoint.
 
 ---
 
@@ -2116,7 +2116,7 @@ Section 4 treats mixed ARMA estimation. Section 5 compares specialized AR estima
 
 ---
 
-> 📖 Textbook §9.2 (Estimation of All-Pole Models); §4.2 (All-Pole Models); Chapter 3 lecture for detailed Levinson, covariance, modified covariance, and Burg recursions
+> 📖 Textbook §9.2 (Estimation of All-Pole Models); §4.2 (All-Pole Models); Chapter 3 for detailed Levinson, covariance, modified covariance, and Burg recursions
 
 ---
 
@@ -3070,9 +3070,9 @@ The final section consolidates the chapter into a practical choice among model f
 
 ## 8.2 Figure Source Checklist
 
-All figures displayed in this lecture are rendered from the uploaded textbook PDF, *Statistical and Adaptive Signal Processing* by Manolakis, Ingle, and Kogon.
+All figures displayed in this chapter are rendered from the uploaded textbook PDF, *Statistical and Adaptive Signal Processing* by Manolakis, Ingle, and Kogon.
 
-| Lecture Figure | Textbook Figure | Textbook Page | Role in Lecture |
+| Chapter Figure | Textbook Figure | Textbook Page | Role in Chapter |
 |----------------|-----------------|---------------|-----------------|
 | Figure 0.1 | Fig. 9.1 | p. 447 | Signal model building process |
 | Figure 1.1 | Fig. 4.1 | p. 150 | White noise / harmonic excitation through LTI system |
@@ -3157,7 +3157,7 @@ This gives the MYWE method for the AR part.
 
 $$\hat R_x(e^{j\omega})=\hat\sigma_w^2\frac{\lvert \hat D(e^{j\omega})\rvert^2}{\lvert \hat A(e^{j\omega})\rvert^2}.$$
 
-End the lecture by asking students: *Does the residual look white?* If the answer is no, the model is not finished.
+End the chapter by asking students: *Does the residual look white?* If the answer is no, the model is not finished.
 
 ---
 

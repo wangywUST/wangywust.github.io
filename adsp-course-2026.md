@@ -4,58 +4,58 @@ layout: course
 
 <style>
   /* ============================================================
-     Lecture index
+     Chapter index
      ------------------------------------------------------------
      One sheet, one ink, one accent.  A syllabus should read like
-     a table of contents, so the seven lectures are rows in a
+     a table of contents, so the seven chapters are rows in a
      single surface separated by hairlines, and hierarchy is
      carried by type alone:
 
-       LECTURE 1   Title — semibold, ink                     ›
+       CHAPTER 1   Title — semibold, ink                     ›
          It is a citation, not a quotation: no rule, smaller, quieter.
      The sheet is assembled from the sibling <details> elements
      themselves: the first and last rows carry the rounded
      corners and the closing rule.  Colour is reserved for state
      (hover, press, focus, open), never for identity — no
-     per-lecture tint, no box around the abstract.
+     per-chapter tint, no box around the abstract.
      ============================================================ */
   .main-content {
-    --lecture-ink: #111827;
-    --lecture-text: #334155;
-    --lecture-muted: #5f6b7a;
-    --lecture-rule: #e1e6ec;
-    --lecture-surface: #ffffff;
-    --lecture-hover: rgba(15, 23, 42, 0.02);
-    --lecture-press: rgba(15, 23, 42, 0.045);
-    --lecture-accent: #1e3a8a;
+    --chapter-ink: #111827;
+    --chapter-text: #334155;
+    --chapter-muted: #5f6b7a;
+    --chapter-rule: #e1e6ec;
+    --chapter-surface: #ffffff;
+    --chapter-hover: rgba(15, 23, 42, 0.02);
+    --chapter-press: rgba(15, 23, 42, 0.045);
+    --chapter-accent: #1e3a8a;
   }
 
-  .lecture-toggle {
+  .chapter-toggle {
     margin: 0;
-    border: 1px solid var(--lecture-rule);
+    border: 1px solid var(--chapter-rule);
     border-bottom: 0;
-    background: var(--lecture-surface);
+    background: var(--chapter-surface);
   }
 
-  .lecture-toggle:first-of-type {
+  .chapter-toggle:first-of-type {
     border-radius: 14px 14px 0 0;
   }
 
-  .lecture-toggle:last-of-type {
-    border-bottom: 1px solid var(--lecture-rule);
+  .chapter-toggle:last-of-type {
+    border-bottom: 1px solid var(--chapter-rule);
     border-radius: 0 0 14px 14px;
   }
 
-  /* The index script hides the other lectures with [hidden];
+  /* The index script hides the other chapters with [hidden];
      no display rule here may win over that. */
-  .lecture-toggle[hidden] {
+  .chapter-toggle[hidden] {
     display: none;
   }
 
   /* Row = label | title + abstract | disclosure mark.  The label's
      baseline sits on the title's, so the numbers read as a margin
      column instead of a second line of the title. */
-  .lecture-toggle > summary {
+  .chapter-toggle > summary {
     display: grid;
     grid-template-columns: 6.5rem minmax(0, 1fr) auto;
     column-gap: 1.6rem;
@@ -71,30 +71,30 @@ layout: course
     transition: background-color 120ms ease-out;
   }
 
-  .lecture-toggle > summary::-webkit-details-marker {
+  .chapter-toggle > summary::-webkit-details-marker {
     display: none;
   }
 
-  .lecture-toggle > summary:hover {
-    background-color: var(--lecture-hover);
+  .chapter-toggle > summary:hover {
+    background-color: var(--chapter-hover);
   }
 
   /* Press feedback fires on pointer-down, not on release. */
-  .lecture-toggle > summary:active {
-    background-color: var(--lecture-press);
+  .chapter-toggle > summary:active {
+    background-color: var(--chapter-press);
     transition-duration: 60ms;
   }
 
-  .lecture-toggle > summary:focus-visible {
-    outline: 2px solid var(--lecture-accent);
+  .chapter-toggle > summary:focus-visible {
+    outline: 2px solid var(--chapter-accent);
     outline-offset: -2px;
   }
 
   /* The label of a row and the term of a syllabus fact are the
      same small-caps mark; only their placement differs. */
-  .lecture-label,
+  .chapter-label,
   .course-facts dt {
-    color: var(--lecture-muted);
+    color: var(--chapter-muted);
     font-size: 0.72em;
     font-weight: 600;
     line-height: 1.3;
@@ -104,15 +104,15 @@ layout: course
     white-space: nowrap;
   }
 
-  .lecture-label {
+  .chapter-label {
     grid-column: 1;
     grid-row: 1 / span 2;
   }
 
-  .lecture-title {
+  .chapter-title {
     grid-column: 2;
     grid-row: 1;
-    color: var(--lecture-ink);
+    color: var(--chapter-ink);
     font-size: 1.16em;
     font-weight: 600;
     line-height: 1.3;
@@ -121,18 +121,18 @@ layout: course
     transition: color 140ms ease-out;
   }
 
-  .lecture-toggle > summary:hover .lecture-title {
-    color: var(--lecture-accent);
+  .chapter-toggle > summary:hover .chapter-title {
+    color: var(--chapter-accent);
   }
 
   /* The abstract is prose, not a callout: no fill, no rule, just a
      quieter size and ink on a comfortable measure. */
-  .lecture-intro {
+  .chapter-intro {
     grid-column: 2;
     grid-row: 2;
     max-width: 36em;
     margin-top: 0.4rem;
-    color: var(--lecture-text);
+    color: var(--chapter-text);
     font-size: 0.92em;
     font-weight: 400;
     line-height: 1.6;
@@ -141,7 +141,7 @@ layout: course
   }
 
   /* Disclosure mark: a chevron that points where the row leads —
-  .lecture-toggle > summary::after {
+  .chapter-toggle > summary::after {
     content: "";
     box-sizing: border-box;
     grid-column: 3;
@@ -150,62 +150,62 @@ layout: course
     width: 0.6rem;
     height: 0.6rem;
     margin-top: 0.72rem;
-    border-right: 1.5px solid var(--lecture-muted);
-    border-bottom: 1.5px solid var(--lecture-muted);
+    border-right: 1.5px solid var(--chapter-muted);
+    border-bottom: 1.5px solid var(--chapter-muted);
     transform: rotate(-45deg);
     transition:
       transform 200ms cubic-bezier(0.2, 0, 0, 1),
       border-color 140ms ease-out;
   }
 
-  .lecture-toggle > summary:hover::after {
-    border-color: var(--lecture-accent);
+  .chapter-toggle > summary:hover::after {
+    border-color: var(--chapter-accent);
   }
 
-  .lecture-toggle[open] > summary::after {
+  .chapter-toggle[open] > summary::after {
     transform: rotate(45deg);
   }
 
   /* Open: the row's chrome falls away and the same three parts
-     become the chapter head of the lecture, set on the page itself
-     above the lecture's own cards. */
-  .lecture-toggle[open] {
+     become the head of the chapter, set on the page itself
+     above the chapter's own cards. */
+  .chapter-toggle[open] {
     margin: 0 0 2.5rem;
     border: 0;
     background: transparent;
   }
 
-  .lecture-toggle[open] > summary {
+  .chapter-toggle[open] > summary {
     grid-template-columns: minmax(0, 1fr) auto;
     padding: 0.25rem clamp(28px, 3.5vw, 46px) 1.5rem;
   }
 
   /* With no surface to tint, the title and the chevron carry the hover. */
-  .lecture-toggle[open] > summary:hover,
-  .lecture-toggle[open] > summary:active {
+  .chapter-toggle[open] > summary:hover,
+  .chapter-toggle[open] > summary:active {
     background-color: transparent;
   }
 
-  .lecture-toggle[open] .lecture-label {
+  .chapter-toggle[open] .chapter-label {
     grid-column: 1;
     grid-row: 1;
     margin-bottom: 0.45rem;
   }
 
-  .lecture-toggle[open] .lecture-title {
+  .chapter-toggle[open] .chapter-title {
     grid-column: 1;
     grid-row: 2;
     font-size: 1.5em;
     letter-spacing: -0.012em;
   }
 
-  .lecture-toggle[open] .lecture-intro {
+  .chapter-toggle[open] .chapter-intro {
     grid-column: 1;
     grid-row: 3;
     margin-top: 0.6rem;
   }
 
-  .lecture-toggle[open] > summary::after {
+  .chapter-toggle[open] > summary::after {
     grid-column: 2;
     grid-row: 2;
     margin-top: 1.02rem;
@@ -215,9 +215,9 @@ layout: course
      Course title and syllabus
      ------------------------------------------------------------
      One index-only card above the sheet: the course title (the
-     card that used to open every lecture) with the syllabus set
+     card that used to open every chapter) with the syllabus set
      directly beneath it.  It belongs to the collapsed list and
-     steps aside when a lecture is opened.
+     steps aside when a chapter is opened.
      ============================================================ */
   .course-index-card[hidden] {
     display: none;
@@ -241,10 +241,10 @@ layout: course
 
   .course-facts dd {
     margin: 0;
-    color: var(--lecture-ink);
+    color: var(--chapter-ink);
   }
 
-  /* Schedule: the page's three-line table.  The lecture number column
+  /* Schedule: the page's three-line table.  The chapter number column
      is as wide as the term column above plus the cell's own padding,
      so Topic starts where the values do, and the outer padding goes
      so the table shares their left edge.  The scroll container is a
@@ -279,35 +279,35 @@ layout: course
      moves above the title, and the chevron stays in the top-right
      corner of the row. */
   @media screen and (max-width: 768px) {
-    .lecture-toggle > summary {
+    .chapter-toggle > summary {
       grid-template-columns: minmax(0, 1fr) auto;
       column-gap: 1rem;
       padding: 1rem 1.15rem 1.15rem;
     }
 
-    .lecture-label {
+    .chapter-label {
       grid-column: 1;
       grid-row: 1;
       margin-bottom: 0.25rem;
     }
 
-    .lecture-title {
+    .chapter-title {
       grid-column: 1;
       grid-row: 2;
     }
 
-    .lecture-intro {
+    .chapter-intro {
       grid-column: 1 / span 2;
       grid-row: 3;
     }
 
-    .lecture-toggle > summary::after {
+    .chapter-toggle > summary::after {
       grid-column: 2;
       grid-row: 1;
       margin-top: 0.34rem;
     }
 
-    .lecture-toggle[open] > summary {
+    .chapter-toggle[open] > summary {
       padding: 0.25rem 18px 1.25rem;
     }
 
@@ -337,37 +337,37 @@ layout: course
 
   @media (prefers-color-scheme: dark) {
     .main-content {
-      --lecture-ink: #f3f4f6;
-      --lecture-text: #c3ccd8;
-      --lecture-muted: #8d98a6;
-      --lecture-rule: #2d333b;
-      --lecture-surface: #181c22;
-      --lecture-hover: rgba(255, 255, 255, 0.04);
-      --lecture-press: rgba(255, 255, 255, 0.07);
-      --lecture-accent: #93c5fd;
+      --chapter-ink: #f3f4f6;
+      --chapter-text: #c3ccd8;
+      --chapter-muted: #8d98a6;
+      --chapter-rule: #2d333b;
+      --chapter-surface: #181c22;
+      --chapter-hover: rgba(255, 255, 255, 0.04);
+      --chapter-press: rgba(255, 255, 255, 0.07);
+      --chapter-accent: #93c5fd;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .lecture-toggle > summary,
-    .lecture-toggle > summary::after,
-    .lecture-title {
+    .chapter-toggle > summary,
+    .chapter-toggle > summary::after,
+    .chapter-title {
       transition: none;
     }
   }
 </style>
 
 <!-- Course title and syllabus in one card.  The title card that used to open
-     every lecture now sits once, above the collapsed list, and carries the
+     every chapter now sits once, above the collapsed list, and carries the
      syllabus with it.  The layout's slide script leaves this section alone (it
-     only groups the Markdown inside the lectures), so it is written out here. -->
-<section class="lecture-slide slide-level-1 course-index-card" markdown="1">
+     only groups the Markdown inside the chapters), so it is written out here. -->
+<section class="chapter-slide slide-level-1 course-index-card" markdown="1">
 
 # Modern Digital Signal Processing
 
 This course develops the statistical and adaptive signal-processing methods that build on an undergraduate course in digital signal processing. It moves from a review of discrete-time signals and systems, through the analysis of random signals, linear prediction, parametric signal models, and power-spectrum estimation, to optimum linear filtering (Wiener and Kalman filters) and adaptive filtering (LMS, RLS, and tracking).
 
-**One record, seven lectures.** Every lecture looks at the same noisy record and takes something different from it. Let the tour play, or move the slider to stop at a lecture.
+**One record, seven chapters.** Every chapter looks at the same noisy record and takes something different from it. Let the tour play, or move the slider to stop at a chapter.
 
 {% include figures/course-map.html %}
 
@@ -386,7 +386,7 @@ This course develops the statistical and adaptive signal-processing methods that
 
 <div class="course-schedule" markdown="1">
 
-| Lecture | Topic | Textbook chapters |
+| Chapter | Topic | Textbook chapters |
 |:--|:--|:--|
 | 1 | Discrete-Time Signal Processing Undergraduate DSP Review | Ch. 1 (Introduction) · Ch. 2 (Fundamentals of Discrete-Time Signal Processing) |
 | 2 | Analysis of Discrete Random Signals | Ch. 3 (Random Variables, Vectors, and Sequences) · §3.5 (Whitening and Innovations) · §3.6 (Principles of Estimation Theory) · §4.1–§4.3 (Linear Signal Models) · §2.4 (Spectral Factorization) |
@@ -398,79 +398,79 @@ This course develops the statistical and adaptive signal-processing methods that
 
 </div>
 
-**How the ideas connect.** Each lecture's concepts sit on one spine, and a line runs from a concept to the concept that builds on it — sometimes in the next lecture, sometimes several lectures later. Point at a concept to trace its links; click it to open that part of the lecture.
+**How the ideas connect.** Each chapter's concepts sit on one spine, and a line runs from a concept to the concept that builds on it — sometimes in the next chapter, sometimes several chapters later. Point at a concept to trace its links; click it to open that part of the chapter.
 
 {% include figures/concept-map.html %}
 
 </section>
 
-<details class="lecture-toggle" markdown="1">
-<summary><span class="lecture-label">Lecture 1</span><span class="lecture-title">Discrete-Time Signal Processing Undergraduate DSP Review</span><span class="lecture-intro">This lecture reviews the core tools of undergraduate digital signal processing, including discrete-time signals, transforms, systems, filtering, and stability. It prepares the notation and intuition needed for the statistical and adaptive methods used later in the course.</span></summary>
+<details class="chapter-toggle" markdown="1">
+<summary><span class="chapter-label">Chapter 1</span><span class="chapter-title">Discrete-Time Signal Processing Undergraduate DSP Review</span><span class="chapter-intro">This chapter reviews the core tools of undergraduate digital signal processing, including discrete-time signals, transforms, systems, filtering, and stability. It prepares the notation and intuition needed for the statistical and adaptive methods used later in the course.</span></summary>
 
-{% include_relative CourseADSP2026/lecture_1.md %}
-
-</details>
-
-<details class="lecture-toggle" markdown="1">
-<summary><span class="lecture-label">Lecture 2</span><span class="lecture-title">Analysis of Discrete Random Signals</span><span class="lecture-intro">This lecture introduces random signals from a signal-processing perspective, focusing on stationarity, correlation, covariance, power spectra, and spectral factorization. These ideas provide the probabilistic foundation for prediction, estimation, and optimum filtering.</span></summary>
-
-{% include_relative CourseADSP2026/lecture_2.md %}
+{% include_relative CourseADSP2026/chapter_1.md %}
 
 </details>
 
-<details class="lecture-toggle" markdown="1">
-<summary><span class="lecture-label">Lecture 3</span><span class="lecture-title">Linear Prediction and Lattice Filters</span><span class="lecture-intro">This lecture studies how future or missing signal samples can be estimated from past observations using linear prediction. It also develops lattice filter structures and related algorithms that are central to speech modeling, spectral analysis, and adaptive filtering.</span></summary>
+<details class="chapter-toggle" markdown="1">
+<summary><span class="chapter-label">Chapter 2</span><span class="chapter-title">Analysis of Discrete Random Signals</span><span class="chapter-intro">This chapter introduces random signals from a signal-processing perspective, focusing on stationarity, correlation, covariance, power spectra, and spectral factorization. These ideas provide the probabilistic foundation for prediction, estimation, and optimum filtering.</span></summary>
 
-{% include_relative CourseADSP2026/lecture_3.md %}
-
-</details>
-
-<details class="lecture-toggle" markdown="1">
-<summary><span class="lecture-label">Lecture 4</span><span class="lecture-title">Linear Signal Modeling and Parametric Spectral Estimation</span><span class="lecture-intro">This lecture connects random signal behavior with compact parametric models such as AR, MA, and ARMA processes. It emphasizes how model assumptions lead to practical spectral estimation methods and how residual analysis helps judge model quality.</span></summary>
-
-{% include_relative CourseADSP2026/lecture_4.md %}
+{% include_relative CourseADSP2026/chapter_2.md %}
 
 </details>
 
-<details class="lecture-toggle" markdown="1">
-<summary><span class="lecture-label">Lecture 5</span><span class="lecture-title">Power Spectrum Estimation</span><span class="lecture-intro">This lecture focuses on estimating power spectra from finite data records. It compares nonparametric and model-based approaches, highlighting the trade-offs among resolution, variance, bias, data length, and prior modeling assumptions.</span></summary>
+<details class="chapter-toggle" markdown="1">
+<summary><span class="chapter-label">Chapter 3</span><span class="chapter-title">Linear Prediction and Lattice Filters</span><span class="chapter-intro">This chapter studies how future or missing signal samples can be estimated from past observations using linear prediction. It also develops lattice filter structures and related algorithms that are central to speech modeling, spectral analysis, and adaptive filtering.</span></summary>
 
-{% include_relative CourseADSP2026/lecture_5.md %}
-
-</details>
-
-<details class="lecture-toggle" markdown="1">
-<summary><span class="lecture-label">Lecture 6</span><span class="lecture-title">Optimum Linear Filtering, Wiener Filters and Kalman Filters</span><span class="lecture-intro">This lecture develops optimum linear filtering as a framework for estimation, denoising, prediction, and tracking. It covers Wiener filtering and Kalman filtering, showing how second-order statistics and state-space models lead to principled signal estimates.</span></summary>
-
-{% include_relative CourseADSP2026/lecture_6.md %}
+{% include_relative CourseADSP2026/chapter_3.md %}
 
 </details>
 
-<details class="lecture-toggle" markdown="1">
-<summary><span class="lecture-label">Lecture 7</span><span class="lecture-title">Adaptive Filters, LMS, RLS, and Tracking</span><span class="lecture-intro">This lecture explains how filters can learn and update from streaming data when signal statistics are unknown or changing. It introduces adaptive filtering algorithms such as LMS and RLS, with attention to convergence, stability, tracking, and practical implementation.</span></summary>
+<details class="chapter-toggle" markdown="1">
+<summary><span class="chapter-label">Chapter 4</span><span class="chapter-title">Linear Signal Modeling and Parametric Spectral Estimation</span><span class="chapter-intro">This chapter connects random signal behavior with compact parametric models such as AR, MA, and ARMA processes. It emphasizes how model assumptions lead to practical spectral estimation methods and how residual analysis helps judge model quality.</span></summary>
 
-{% include_relative CourseADSP2026/lecture_7.md %}
+{% include_relative CourseADSP2026/chapter_4.md %}
+
+</details>
+
+<details class="chapter-toggle" markdown="1">
+<summary><span class="chapter-label">Chapter 5</span><span class="chapter-title">Power Spectrum Estimation</span><span class="chapter-intro">This chapter focuses on estimating power spectra from finite data records. It compares nonparametric and model-based approaches, highlighting the trade-offs among resolution, variance, bias, data length, and prior modeling assumptions.</span></summary>
+
+{% include_relative CourseADSP2026/chapter_5.md %}
+
+</details>
+
+<details class="chapter-toggle" markdown="1">
+<summary><span class="chapter-label">Chapter 6</span><span class="chapter-title">Optimum Linear Filtering, Wiener Filters and Kalman Filters</span><span class="chapter-intro">This chapter develops optimum linear filtering as a framework for estimation, denoising, prediction, and tracking. It covers Wiener filtering and Kalman filtering, showing how second-order statistics and state-space models lead to principled signal estimates.</span></summary>
+
+{% include_relative CourseADSP2026/chapter_6.md %}
+
+</details>
+
+<details class="chapter-toggle" markdown="1">
+<summary><span class="chapter-label">Chapter 7</span><span class="chapter-title">Adaptive Filters, LMS, RLS, and Tracking</span><span class="chapter-intro">This chapter explains how filters can learn and update from streaming data when signal statistics are unknown or changing. It introduces adaptive filtering algorithms such as LMS and RLS, with attention to convergence, stability, tracking, and practical implementation.</span></summary>
+
+{% include_relative CourseADSP2026/chapter_7.md %}
 
 </details>
 
 <script>
   document.addEventListener("DOMContentLoaded", function () {
-    const lectureToggles = Array.from(document.querySelectorAll(".lecture-toggle"));
+    const chapterToggles = Array.from(document.querySelectorAll(".chapter-toggle"));
     const indexCards = Array.from(document.querySelectorAll(".course-index-card"));
 
-    function showOnly(openLecture) {
-      lectureToggles.forEach(function (lecture) {
-        lecture.hidden = Boolean(openLecture && lecture !== openLecture);
+    function showOnly(openChapter) {
+      chapterToggles.forEach(function (chapter) {
+        chapter.hidden = Boolean(openChapter && chapter !== openChapter);
       });
       indexCards.forEach(function (card) {
-        card.hidden = Boolean(openLecture);
+        card.hidden = Boolean(openChapter);
       });
     }
 
-    lectureToggles.forEach(function (lecture) {
-      const summary = lecture.querySelector("summary");
+    chapterToggles.forEach(function (chapter) {
+      const summary = chapter.querySelector("summary");
 
-      /* A lecture opened from the list starts at its own header: the
+      /* A chapter opened from the list starts at its own header: the
          index above it is taller than one screen.  A deep link (a hash
          in the URL) opens without a pointer or key press, and the
          layout scrolls to its target itself — so only a user-initiated
@@ -485,34 +485,34 @@ This course develops the statistical and adaptive signal-processing methods that
         }
       });
 
-      lecture.addEventListener("toggle", function () {
+      chapter.addEventListener("toggle", function () {
         const byUser = openedByUser;
         openedByUser = false;
 
-        if (lecture.open) {
-          showOnly(lecture);
+        if (chapter.open) {
+          showOnly(chapter);
           if (byUser) {
             window.scrollTo(0, 0);
           }
           return;
         }
 
-        const openLecture = lectureToggles.find(function (item) {
+        const openChapter = chapterToggles.find(function (item) {
           return item.open;
         });
-        showOnly(openLecture);
+        showOnly(openChapter);
       });
     });
 
-    /* A deep link opens its lecture while the page is still parsing:
+    /* A deep link opens its chapter while the page is still parsing:
        the layout's hash support sets details.open before this script's
        listeners exist, and the toggle event it fires is already past
        by the time they are attached.  Sync the state once here, so a
        refreshed deep link still hides the rest of the index exactly
-       like a click does.  With no lecture open this unhides everything
+       like a click does.  With no chapter open this unhides everything
        — the plain-load state — and changes nothing. */
-    const initiallyOpen = lectureToggles.find(function (lecture) {
-      return lecture.open;
+    const initiallyOpen = chapterToggles.find(function (chapter) {
+      return chapter.open;
     });
     showOnly(initiallyOpen);
   });

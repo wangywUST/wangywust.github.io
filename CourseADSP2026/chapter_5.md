@@ -143,7 +143,7 @@
 
 ## Notation and Variable Definitions
 
-This chapter uses the notation of the previous lectures. The new emphasis is that we no longer assume that the power spectrum is known. Instead, we estimate it from a finite data record.
+This chapter uses the notation of the previous chapters. The new emphasis is that we no longer assume that the power spectrum is known. Instead, we estimate it from a finite data record.
 
 ### Time, Data Length, and Frequency
 
@@ -217,7 +217,7 @@ This chapter uses the notation of the previous lectures. The new emphasis is tha
 
 A passive-sonar buoy records $2\,\text{s}$ of hydrophone data at $f_s=4\,\text{kHz}$ and must separate two steady machinery tones at $1000$ and $1003\,\text{Hz}$ above a broadband ocean-noise floor. How many samples are available and what is the full-record Fourier-bin spacing? If only 512-sample blocks are analyzed, what is their bin spacing and how many bins apart are the tones under each choice? Which broad estimator family is the natural starting point when the two-tone model is trusted, and which family makes fewer modeling assumptions for the noise floor?
 
-Lecture 4 turns model parameters into an ideal PSD, but it does not yet organize how finite data, resolution, and modeling assumptions determine a spectrum estimator. Section 0 supplies that roadmap.
+Chapter 4 turns model parameters into an ideal PSD, but it does not yet organize how finite data, resolution, and modeling assumptions determine a spectrum estimator. Section 0 supplies that roadmap.
 
 ---
 
@@ -2697,7 +2697,7 @@ Use subspace methods if the model is appropriate:
 
 ## 7.4 Teaching Flow for This Chapter
 
-A good lecture sequence is:
+A good teaching sequence is:
 
 1. Start with the finite-data problem and Figure 1.1.
 2. Explain that windowing causes leakage and mainlobe broadening.
@@ -2730,7 +2730,7 @@ All figures used in this chapter are screenshots from the textbook and are store
 
 `./CourseADSP2026/Fig/Chapter_5/`
 
-| Lecture Figure | Textbook Figure | File |
+| Chapter Figure | Textbook Figure | File |
 |----------------|-----------------|------|
 | Figure 0.1 | Fig. 5.1, p. 196 | `fig_0_1_textbook_fig_5_1_p196.png` |
 | Figure 1.1 | Fig. 5.2, p. 197 | `fig_1_1_textbook_fig_5_2_p197.png` |

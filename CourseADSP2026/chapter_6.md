@@ -74,8 +74,8 @@
     - [Causal IIR Wiener Filter](#causal-iir-wiener-filter)
     - [Kalman Filter](#kalman-filter)
   - [7.2 Method Selection Guide](#72-method-selection-guide)
-  - [7.3 Conceptual Links to Previous Lectures](#73-conceptual-links-to-previous-lectures)
-  - [7.4 Teaching Flow for a 2–3 Lecture Delivery](#74-teaching-flow-for-a-23-lecture-delivery)
+  - [7.3 Conceptual Links to Previous Chapters](#73-conceptual-links-to-previous-chapters)
+  - [7.4 Teaching Flow over 2–3 Class Sessions](#74-teaching-flow-over-23-class-sessions)
   - [7.5 Figure Checklist](#75-figure-checklist)
   - [End-of-Chapter Takeaway](#end-of-chapter-takeaway)
 
@@ -89,7 +89,7 @@ This chapter connects three levels of ideas:
 2. **Wiener filtering**: estimate a desired signal from an observed signal by an optimum linear filter.
 3. **Kalman filtering**: estimate a time-varying state recursively from noisy measurements and a dynamic model.
 
-The notation below follows the previous lectures: bold lower-case letters denote vectors, bold upper-case letters denote matrices, and superscript $H$ denotes Hermitian transpose.
+The notation below follows the previous chapters: bold lower-case letters denote vectors, bold upper-case letters denote matrices, and superscript $H$ denotes Hermitian transpose.
 
 ### Time, Order, and Delays
 
@@ -172,7 +172,7 @@ The notation below follows the previous lectures: bold lower-case letters denote
 
 A scalar underwater target-strength estimate has prior error variance $4$ and is observed once with independent sensor-noise variance $1$. If a linear estimator blends the prior estimate and the new measurement, what gain should multiply the measurement innovation and what posterior error variance results? Why can the same numerical gain be viewed either as a one-step Wiener/LMMSE weight or as a Kalman update gain?
 
-The previous lecture estimates spectra rather than unknown signals or states. Section 0 maps the new optimum-filtering problems and introduces the common MSE geometry behind stationary Wiener filters and recursive Kalman estimation.
+The previous chapter estimates spectra rather than unknown signals or states. Section 0 maps the new optimum-filtering problems and introduces the common MSE geometry behind stationary Wiener filters and recursive Kalman estimation.
 
 ---
 
@@ -247,7 +247,7 @@ The textbook begins by emphasizing that the data used by an estimator may come f
 
 > ![Figure 0.1](./CourseADSP2026/Fig/Chapter_6/fig_0_1_textbook_fig_6_1_p262.png)
 >
-> *Figure 0.1 (Textbook Fig. 6.1, p. 262): Data vectors for array processing and for FIR filtering/prediction. In this lecture we mainly use the single-sensor time-series case, where the vector is made from delayed samples of one signal.*
+> *Figure 0.1 (Textbook Fig. 6.1, p. 262): Data vectors for array processing and for FIR filtering/prediction. In this chapter we mainly use the single-sensor time-series case, where the vector is made from delayed samples of one signal.*
 
 ---
 
@@ -2434,8 +2434,8 @@ The final section consolidates the assumptions and costs of the chapter's method
 
 - [7.1 Core Equations](#71-core-equations)
 - <a href="#72-method-selection-guide" style="color: #a0a0a0;">7.2 Method Selection Guide</a>
-- <a href="#73-conceptual-links-to-previous-lectures" style="color: #a0a0a0;">7.3 Conceptual Links to Previous Lectures</a>
-- <a href="#74-teaching-flow-for-a-23-lecture-delivery" style="color: #a0a0a0;">7.4 Teaching Flow for a 2–3 Lecture Delivery</a>
+- <a href="#73-conceptual-links-to-previous-chapters" style="color: #a0a0a0;">7.3 Conceptual Links to Previous Chapters</a>
+- <a href="#74-teaching-flow-over-23-class-sessions" style="color: #a0a0a0;">7.4 Teaching Flow over 2–3 Class Sessions</a>
 - <a href="#75-figure-checklist" style="color: #a0a0a0;">7.5 Figure Checklist</a>
 - <a href="#end-of-chapter-takeaway" style="color: #a0a0a0;">End-of-Chapter Takeaway</a>
 
@@ -2519,8 +2519,8 @@ $$
 
 - <a href="#71-core-equations" style="color: #a0a0a0;">7.1 Core Equations</a>
 - [7.2 Method Selection Guide](#72-method-selection-guide)
-- <a href="#73-conceptual-links-to-previous-lectures" style="color: #a0a0a0;">7.3 Conceptual Links to Previous Lectures</a>
-- <a href="#74-teaching-flow-for-a-23-lecture-delivery" style="color: #a0a0a0;">7.4 Teaching Flow for a 2–3 Lecture Delivery</a>
+- <a href="#73-conceptual-links-to-previous-chapters" style="color: #a0a0a0;">7.3 Conceptual Links to Previous Chapters</a>
+- <a href="#74-teaching-flow-over-23-class-sessions" style="color: #a0a0a0;">7.4 Teaching Flow over 2–3 Class Sessions</a>
 - <a href="#75-figure-checklist" style="color: #a0a0a0;">7.5 Figure Checklist</a>
 - <a href="#end-of-chapter-takeaway" style="color: #a0a0a0;">End-of-Chapter Takeaway</a>
 
@@ -2545,14 +2545,14 @@ $$
 
 - <a href="#71-core-equations" style="color: #a0a0a0;">7.1 Core Equations</a>
 - <a href="#72-method-selection-guide" style="color: #a0a0a0;">7.2 Method Selection Guide</a>
-- [7.3 Conceptual Links to Previous Lectures](#73-conceptual-links-to-previous-lectures)
-- <a href="#74-teaching-flow-for-a-23-lecture-delivery" style="color: #a0a0a0;">7.4 Teaching Flow for a 2–3 Lecture Delivery</a>
+- [7.3 Conceptual Links to Previous Chapters](#73-conceptual-links-to-previous-chapters)
+- <a href="#74-teaching-flow-over-23-class-sessions" style="color: #a0a0a0;">7.4 Teaching Flow over 2–3 Class Sessions</a>
 - <a href="#75-figure-checklist" style="color: #a0a0a0;">7.5 Figure Checklist</a>
 - <a href="#end-of-chapter-takeaway" style="color: #a0a0a0;">End-of-Chapter Takeaway</a>
 
 ---
 
-## 7.3 Conceptual Links to Previous Lectures
+## 7.3 Conceptual Links to Previous Chapters
 
 | Previous Topic | Link to This Chapter |
 |---------------|---------------------|
@@ -2569,14 +2569,14 @@ $$
 
 - <a href="#71-core-equations" style="color: #a0a0a0;">7.1 Core Equations</a>
 - <a href="#72-method-selection-guide" style="color: #a0a0a0;">7.2 Method Selection Guide</a>
-- <a href="#73-conceptual-links-to-previous-lectures" style="color: #a0a0a0;">7.3 Conceptual Links to Previous Lectures</a>
-- [7.4 Teaching Flow for a 2–3 Lecture Delivery](#74-teaching-flow-for-a-23-lecture-delivery)
+- <a href="#73-conceptual-links-to-previous-chapters" style="color: #a0a0a0;">7.3 Conceptual Links to Previous Chapters</a>
+- [7.4 Teaching Flow over 2–3 Class Sessions](#74-teaching-flow-over-23-class-sessions)
 - <a href="#75-figure-checklist" style="color: #a0a0a0;">7.5 Figure Checklist</a>
 - <a href="#end-of-chapter-takeaway" style="color: #a0a0a0;">End-of-Chapter Takeaway</a>
 
 ---
 
-## 7.4 Teaching Flow for a 2–3 Lecture Delivery
+## 7.4 Teaching Flow over 2–3 Class Sessions
 
 A clear teaching sequence is:
 
@@ -2596,8 +2596,8 @@ A clear teaching sequence is:
 
 - <a href="#71-core-equations" style="color: #a0a0a0;">7.1 Core Equations</a>
 - <a href="#72-method-selection-guide" style="color: #a0a0a0;">7.2 Method Selection Guide</a>
-- <a href="#73-conceptual-links-to-previous-lectures" style="color: #a0a0a0;">7.3 Conceptual Links to Previous Lectures</a>
-- <a href="#74-teaching-flow-for-a-23-lecture-delivery" style="color: #a0a0a0;">7.4 Teaching Flow for a 2–3 Lecture Delivery</a>
+- <a href="#73-conceptual-links-to-previous-chapters" style="color: #a0a0a0;">7.3 Conceptual Links to Previous Chapters</a>
+- <a href="#74-teaching-flow-over-23-class-sessions" style="color: #a0a0a0;">7.4 Teaching Flow over 2–3 Class Sessions</a>
 - [7.5 Figure Checklist](#75-figure-checklist)
 - <a href="#end-of-chapter-takeaway" style="color: #a0a0a0;">End-of-Chapter Takeaway</a>
 
@@ -2605,11 +2605,11 @@ A clear teaching sequence is:
 
 ## 7.5 Figure Checklist
 
-All figures displayed in this lecture are screenshots extracted from the textbook PDF and stored in:
+All figures displayed in this chapter are screenshots extracted from the textbook PDF and stored in:
 
 `./CourseADSP2026/Fig/Chapter_6/`
 
-| Lecture Figure | Textbook Figure | File |
+| Chapter Figure | Textbook Figure | File |
 |----------------|-----------------|------|
 | Figure 0.1 | Fig. 6.1, p. 262 | `fig_0_1_textbook_fig_6_1_p262.png` |
 | Figure 0.2 | Fig. 6.2, p. 263 | `fig_0_2_textbook_fig_6_2_p263.png` |
@@ -2643,8 +2643,8 @@ All figures displayed in this lecture are screenshots extracted from the textboo
 
 - <a href="#71-core-equations" style="color: #a0a0a0;">7.1 Core Equations</a>
 - <a href="#72-method-selection-guide" style="color: #a0a0a0;">7.2 Method Selection Guide</a>
-- <a href="#73-conceptual-links-to-previous-lectures" style="color: #a0a0a0;">7.3 Conceptual Links to Previous Lectures</a>
-- <a href="#74-teaching-flow-for-a-23-lecture-delivery" style="color: #a0a0a0;">7.4 Teaching Flow for a 2–3 Lecture Delivery</a>
+- <a href="#73-conceptual-links-to-previous-chapters" style="color: #a0a0a0;">7.3 Conceptual Links to Previous Chapters</a>
+- <a href="#74-teaching-flow-over-23-class-sessions" style="color: #a0a0a0;">7.4 Teaching Flow over 2–3 Class Sessions</a>
 - <a href="#75-figure-checklist" style="color: #a0a0a0;">7.5 Figure Checklist</a>
 - [End-of-Chapter Takeaway](#end-of-chapter-takeaway)
 

@@ -654,11 +654,7 @@ Higher analog frequencies map to larger $\omega_0$; lower analog frequencies map
 
 **Role as basis functions:**
 
-The DTFT inverse formula decomposes any sequence into a continuum of complex exponentials:
-
-$$x(n) = \frac{1}{2\pi}\int_{-\pi}^{\pi} X(e^{j\omega})\, e^{j\omega n}\, d\omega$$
-
-$X(e^{j\omega})$ is the spectral weight — the amplitude and phase of each frequency component. The role of $e^{j\omega_0 n}$ in discrete-time exactly parallels that of $e^{j\Omega t}$ in continuous-time Fourier analysis:
+Just as $e^{j\Omega t}$ is the building block of continuous-time Fourier analysis, $e^{j\omega_0 n}$ is the building block of the discrete-time Fourier transform. The transform itself is defined in §2.1.1: its forward form $X(e^{j\omega})=\sum_n x(n)e^{-j\omega n}$ is inverted by integrating these complex exponentials over one $2\pi$ period, and $X(e^{j\omega})$ is then the spectral weight — the amplitude and phase of each frequency component. So $e^{j\omega_0 n}$ plays in discrete time exactly the role $e^{j\Omega t}$ plays in continuous time:
 
 | Analog domain | Digital domain |
 |---|---|
@@ -920,6 +916,26 @@ $$\boxed{X(e^{j\omega}) = \sum_{n=-\infty}^{\infty} x(n)\, e^{-j\omega n}} \qqua
 
 $$\boxed{x(n) = \frac{1}{2\pi} \int_{-\pi}^{\pi} X(e^{j\omega})\, e^{j\omega n}\, d\omega} \qquad \text{(Inverse Transform)}$$
 
+**Why does this integral reconstruct $x(n)$?** The inverse formula is not a second definition; it is a consequence of the forward one. Start from the inverse and substitute the forward definition $X(e^{j\omega})=\sum_{k}x(k)e^{-j\omega k}$ inside the integral. Because the sum converges absolutely inside the ROC, the sum and the integral can be swapped, and the $e^{j\omega n}$ factor is independent of $k$, so it comes along:
+
+$$x(n)
+= \frac{1}{2\pi}\int_{-\pi}^{\pi} X(e^{j\omega})\, e^{j\omega n}\, d\omega
+= \frac{1}{2\pi}\sum_{k} x(k) \int_{-\pi}^{\pi} e^{j\omega(n-k)}\, d\omega.$$
+
+The remaining step is to evaluate the inner integral $\int_{-\pi}^{\pi} e^{j\omega(n-k)}\, d\omega$, which is the **orthogonality of complex exponentials over one $2\pi$ period**. When $n=k$ the integrand is $1$, so the integral is $2\pi$. When $n\neq k$ it is a complex exponential running through a whole number of cycles over a full period, and the positive and negative lobes cancel, giving $0$. In one line,
+
+$$\frac{1}{2\pi}\int_{-\pi}^{\pi} e^{j\omega(n-k)}\, d\omega
+= \begin{cases} 1, & n = k \\ 0, & n \neq k \end{cases}$$
+
+which is exactly the **sifting property of the impulse** of §1.4.1 in the frequency domain. Substituting this back into the previous line, only the $k=n$ term survives the sum and the rest vanish:
+
+$$x(n)
+= \frac{1}{2\pi}\sum_{k} x(k) \int_{-\pi}^{\pi} e^{j\omega(n-k)}\, d\omega
+= \sum_{k} x(k)\,\delta_{n,k}
+= x(n).$$
+
+So the forward and inverse transforms are consistent by construction: starting from the inverse $x(n)=\frac{1}{2\pi}\int_{-\pi}^{\pi} X(e^{j\omega})e^{j\omega n}\,d\omega$ and substituting the forward definition of $X(e^{j\omega})$ returns $x(n)$, and $e^{j\omega n}$ is the basis whose weights are $X(e^{j\omega})$.
+
 **Physical meaning — DTFT as z-transform on the unit circle**:
 
 The z-transform is $X(z) = \sum_{n=-\infty}^{\infty} x(n) z^{-n}$. Setting $z = e^{j\omega}$ (i.e., evaluating on the unit circle $\lvert z\rvert = 1$):
@@ -992,6 +1008,20 @@ The ROC takes the form of an annulus $r_1 \lt \lvert z\rvert \lt r_2$ (two-sided
 $$x(n) = \frac{1}{2\pi j} \oint_C X(z) z^{n-1}\, dz$$
 
 where $C$ is a counterclockwise contour within the ROC. In practice, inverse z-transforms are computed via **partial fraction expansion**.
+
+> **Not in the ROC is not the same as a pole.** The defining sum $\sum_n x(n)z^{-n}$ either converges (the point is in the ROC) or it does not (the point is outside the ROC). A **pole** is a stronger statement: it is a value $z_0$ at which $X(z)\to\infty$, which for a rational $X(z)$ means the denominator is zero at $z_0$. Every pole lies outside the open ROC, but the converse is false — most points outside the ROC are not poles, even some where the sum itself diverges to infinity.
+>
+> Take $x(n)=\alpha^n u(n)$, whose z-transform is $X(z)=\frac{1}{1-\alpha z^{-1}}=\frac{z}{z-\alpha}$ with ROC $\lvert z\rvert>\lvert\alpha\rvert$ (§1.4.3). The table below evaluates three points outside the ROC. Only one of them is a pole:
+>
+> | Point $z$ | Sum $\sum_{n=0}^{\infty}(\alpha/z)^n$ | Closed form $\frac{1}{1-\alpha z^{-1}}$ | Pole? |
+> |---|---|---|---|
+> | $z=\alpha$ | $\sum 1^n\to\infty$ | $\to\infty$ (denominator $0$) | **Yes** |
+> | $z=\alpha/2$ | $\sum 2^n\to\infty$ | $=-1$ (finite, denominator $-\alpha/2\neq 0$) | No |
+> | $z=-\alpha$ | $\sum (-1)^n$ oscillates, no limit | $=1/2$ (finite, denominator $-2\alpha\neq 0$) | No |
+>
+> The first row is the genuine pole: the denominator vanishes, and both the sum and the closed form blow up. The second row is the trap: the sum diverges **to infinity**, just like at the pole, yet the point is **not** a pole — the closed form is finite there, and outside the ROC it is only the **continued closed form** of $X(z)$, not the z-transform's value. The third row shows a third kind of non-convergence (oscillation), also outside the ROC and also not a pole.
+>
+> The rule to keep: **a pole must send the closed form $X(z)\to\infty$ (denominator zero); the sum diverging — even to infinity — does not by itself make a pole.** This is why a rational $X(z)$ has only finitely many isolated poles (the roots of one polynomial), and why the unit circle cannot be "all poles" — the circle is a continuum, the pole set is finite.
 
 ### 2.2.2 Main Properties of the z-Transform
 

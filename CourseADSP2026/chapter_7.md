@@ -165,7 +165,7 @@ This chapter continues the notation of Chapters 3 and 6. In Chapter 6, the filte
 
 A loudspeaker-to-microphone acoustic leakage path initially has gain $0.4$, so a fixed canceller is calibrated to subtract $0.4x(n)$. After a person moves near the loudspeaker, the true path gain becomes $0.9$. For a reference sample $x(n)=2$, what leakage amplitude is present, what amplitude does the fixed filter subtract, and what residual leakage remains? What residual would an adaptive filter leave after reaching the new optimum coefficient?
 
-Lecture 6 assumes known, fixed statistics. Section 0 explains why an acoustic path that changes after deployment requires coefficients that learn and track rather than a once-designed optimum filter.
+Chapter 6 assumes known, fixed statistics. Section 0 explains why an acoustic path that changes after deployment requires coefficients that learn and track rather than a once-designed optimum filter.
 
 ---
 
@@ -338,7 +338,7 @@ The old fixed canceller still subtracts
 
 $$0.4(2)=0.8,$$
 
-leaving residual leakage $1.8-0.8=1.0$. Once an adaptive filter identifies the new coefficient $0.9$, it subtracts $0.9(2)=1.8$ and the modeled leakage residual becomes $0$. **Numerically, the path change raises leakage to $1.8$ while the fixed filter removes only $0.8$, leaving $1.0$; a converged adaptive filter leaves $0$.** The example separates the purpose of adaptation—learning or tracking unknown coefficients—from the fixed optimum filtering problem of Lecture 6.
+leaving residual leakage $1.8-0.8=1.0$. Once an adaptive filter identifies the new coefficient $0.9$, it subtracts $0.9(2)=1.8$ and the modeled leakage residual becomes $0$. **Numerically, the path change raises leakage to $1.8$ while the fixed filter removes only $0.8$, leaving $1.0$; a converged adaptive filter leaves $0$.** The example separates the purpose of adaptation—learning or tracking unknown coefficients—from the fixed optimum filtering problem of Chapter 6.
 
 ---
 
@@ -604,7 +604,7 @@ $$y=c_ox=0.75(2)=1.5,\qquad e=d-y=0.3.$$
 
 ### Guiding Question
 
-A scalar adaptive acoustic estimator has MSE surface $J(c)=5-6c+4c^2$. Starting at $c_0=0$, use the lecture's steepest-descent convention $c_{k+1}=c_k+2\mu(d-Rc_k)$ with $d=3$, $R=4$, and $\mu=0.1$. Calculate the optimum coefficient, the stability limit on $\mu$, the first two iterates, and $J(c_0)$, $J(c_1)$, $J(c_2)$.
+A scalar adaptive acoustic estimator has MSE surface $J(c)=5-6c+4c^2$. Starting at $c_0=0$, use the chapter's steepest-descent convention $c_{k+1}=c_k+2\mu(d-Rc_k)$ with $d=3$, $R=4$, and $\mu=0.1$. Calculate the optimum coefficient, the stability limit on $\mu$, the first two iterates, and $J(c_0)$, $J(c_1)$, $J(c_2)$.
 
 Section 1 shows the signal flow but not how a coefficient moves toward its optimum or how step size and curvature govern stability. Section 2 develops that deterministic geometry.
 
@@ -896,7 +896,7 @@ $$
 \mathbf{c}(n)=\mathbf{c}(n-1)+\mu\mathbf{x}(n)e^\ast(n).
 $$
 
-Both conventions describe the same algorithm. In this lecture, when discussing textbook formulas, we use the $2\mu$ convention.
+Both conventions describe the same algorithm. In this chapter, when discussing textbook formulas, we use the $2\mu$ convention.
 
 ---
 
@@ -1733,7 +1733,7 @@ The current cancellation output and error are
 
 $$y=cx=0.5(2)=1.0,\qquad e=d-y=1.8-1.0=0.8.$$
 
-Using the lecture's $2\mu$ convention,
+Using the chapter's $2\mu$ convention,
 
 $$c^+=c+2\mu xe=0.5+2(0.05)(2)(0.8)=0.66.$$
 
@@ -2201,7 +2201,7 @@ The engineering memory estimate is $1/(1-\lambda)=50$ samples. At 1 kHz, that is
 
 ### Guiding Question
 
-An underwater echo path changes substantially about every $200\,\text{ms}$, and coefficients are updated at $1\,\text{kHz}$. Compare RLS forgetting factors $\lambda=0.99$ and $0.999$ by calculating their approximate memory lengths in samples and milliseconds; which is better matched to the changing path? For an LMS alternative with $\lambda_{\max}=20$, test candidate step sizes $\mu=0.04$ and $0.06$ under the lecture's $2\mu$ convention and identify which is mean-stable.
+An underwater echo path changes substantially about every $200\,\text{ms}$, and coefficients are updated at $1\,\text{kHz}$. Compare RLS forgetting factors $\lambda=0.99$ and $0.999$ by calculating their approximate memory lengths in samples and milliseconds; which is better matched to the changing path? For an LMS alternative with $\lambda_{\max}=20$, test candidate step sizes $\mu=0.04$ and $0.06$ under the chapter's $2\mu$ convention and identify which is mean-stable.
 
 The final section distinguishes convergence to a fixed optimum from tracking a moving acoustic path and turns step size or forgetting factor into a numerical design decision.
 
@@ -2510,9 +2510,9 @@ The main concepts of the chapter are as follows.
 
 ## 7.9 Figure Checklist
 
-All figures used in this lecture were cropped from the uploaded textbook PDF and saved in `./CourseADSP2026/Fig/Chapter_7/`.
+All figures used in this chapter were cropped from the uploaded textbook PDF and saved in `./CourseADSP2026/Fig/Chapter_7/`.
 
-| Lecture Figure | Textbook Figure | File |
+| Chapter Figure | Textbook Figure | File |
 |---------------|-----------------|------|
 | Figure 0.1 | Fig. 10.3, p. 501 | `fig_0_1_textbook_fig_10_3_p501.png` |
 | Figure 0.2 | Fig. 10.5, p. 505 | `fig_0_2_textbook_fig_10_5_p505.png` |
@@ -2573,7 +2573,7 @@ All figures used in this lecture were cropped from the uploaded textbook PDF and
 
 ## 7.10 Suggested Teaching Flow
 
-For a classroom lecture, the chapter can be taught in four conceptual passes.
+In class, the chapter can be taught in four conceptual passes.
 
 ### Pass 1: Motivation and Architecture
 

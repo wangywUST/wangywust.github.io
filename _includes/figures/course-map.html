@@ -1,5 +1,5 @@
 <!--
-  Interactive figure — one noisy record, seven lectures.
+  Interactive figure — one noisy record, seven chapters.
 
   Included inline with Jekyll's include tag, so it lives in the page's own
   typography and scrolls with the page: no iframe, no card of its own, no
@@ -142,7 +142,7 @@
     border-radius: 4px;
   }
 
-  /* The lecture numbers under the first slider: one per stop of the
+  /* The chapter numbers under the first slider: one per stop of the
      tour, each centred under the marker's position. */
   .cm-ticks {
     display: flex;
@@ -238,7 +238,7 @@
   }
 
   /* The legend above each plot.  It keeps the height of two lines, so
-     the plots do not move when a lecture changes the legend. */
+     the plots do not move when a chapter changes the legend. */
   .cm-panel figcaption {
     display: flex;
     flex-wrap: wrap;
@@ -333,9 +333,9 @@
 <figure class="cm-figure">
   <div class="cm-controls">
     <div class="cm-sliders">
-      <label for="cm-lecture">Lecture</label>
+      <label for="cm-chapter">Chapter</label>
       <div class="cm-track">
-        <input id="cm-lecture" type="range" min="1" max="7" step="1" value="1" aria-label="Lecture, 1 to 7">
+        <input id="cm-chapter" type="range" min="1" max="7" step="1" value="1" aria-label="Chapter, 1 to 7">
         <div class="cm-ticks" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span></div>
       </div>
       <span></span>
@@ -353,7 +353,7 @@
   </div>
 
   <p class="cm-state">
-    <b id="cm-title">Lecture 1 · Signals and systems</b> — <span id="cm-say">A signal is a sequence of samples. This record holds two sinusoids plus noise; their sum is the signal we are after.</span>
+    <b id="cm-title">Chapter 1 · Signals and systems</b> — <span id="cm-say">A signal is a sequence of samples. This record holds two sinusoids plus noise; their sum is the signal we are after.</span>
     <span class="cm-read" id="cm-read">f<sub>1</sub> = 0.105 and f<sub>2</sub> = 0.265 cycles/sample · 96 samples · signal power 0.745</span>
   </p>
 
@@ -362,13 +362,13 @@
       <figcaption>
         <span class="cm-item"><span class="cm-key cm-key-dot"></span>observed <i>x</i>[<i>n</i>]</span><span class="cm-item" id="cm-t-gray"><span class="cm-key"></span><span>hidden signal <i>s</i>[<i>n</i>]</span></span><span class="cm-item cm-blue" id="cm-t-blue"><span class="cm-key"></span><span>signal <i>s</i>[<i>n</i>]: two sinusoids</span></span><span class="cm-item cm-red" id="cm-t-red" hidden><span class="cm-key"></span><span></span></span>
       </figcaption>
-      <canvas id="cm-record" role="img" aria-label="The observed record, sample by sample, with the hidden signal and what the current lecture takes from it"></canvas>
+      <canvas id="cm-record" role="img" aria-label="The observed record, sample by sample, with the hidden signal and what the current chapter takes from it"></canvas>
     </figure>
     <figure class="cm-panel">
       <figcaption>
         <span class="cm-item" id="cm-f-gray"><span class="cm-key"></span><span>true spectrum <i>P</i>(<i>f</i>)</span></span><span class="cm-item cm-thin" id="cm-f-thin" hidden><span class="cm-key"></span><span></span></span><span class="cm-item cm-blue" id="cm-f-blue"><span class="cm-key"></span><span>the two spectral lines</span></span>
       </figcaption>
-      <canvas id="cm-spectrum" role="img" aria-label="The spectrum of the record, with what the current lecture takes from it"></canvas>
+      <canvas id="cm-spectrum" role="img" aria-label="The spectrum of the record, with what the current chapter takes from it"></canvas>
     </figure>
   </div>
 
@@ -380,7 +380,7 @@
       root.dataset.cmReady = 'true';
 
       const $ = (id) => root.querySelector('#' + id);
-      const lectureSlider = $('cm-lecture');
+      const chapterSlider = $('cm-chapter');
       const snrSlider = $('cm-snr');
       const snrOut = $('cm-snr-out');
       const playBtn = $('cm-play');
@@ -718,54 +718,54 @@
       }
 
       /* ------------------------------------------------------------------
-         What each lecture says, and where it shows it.
+         What each chapter says, and where it shows it.
          ------------------------------------------------------------------ */
 
-      const LECTURES = [
+      const CHAPTERS = [
         {
-          title: 'Lecture 1 · Signals and systems',
+          title: 'Chapter 1 · Signals and systems',
           say: 'A signal is a sequence of samples. This record holds two sinusoids plus noise; their sum is the signal we are after.',
           read: () => 'f<sub>1</sub> = 0.105 and f<sub>2</sub> = 0.265 cycles/sample · ' + N + ' samples · signal power ' + num(P_S, 3),
           time: { blue: 'signal <i>s</i>[<i>n</i>]: two sinusoids' },
           spec: { gray: 'true spectrum <i>P</i>(<i>f</i>)', blue: 'the two spectral lines' }
         },
         {
-          title: 'Lecture 2 · Random signals',
+          title: 'Chapter 2 · Random signals',
           say: 'The noise is random: every record of the same process (faint traces) differs, but its statistics — variance, autocorrelation, spectrum — do not.',
           read: (d) => 'noise variance σ<sup>2</sup> = ' + num(d.sigma2, 3) + ' · signal power ' + num(P_S, 3),
           time: { gray: 'hidden signal <i>s</i>[<i>n</i>]', blue: 'three other records' },
           spec: { blue: '<i>P</i>(<i>f</i>): a flat noise floor plus two lines' }
         },
         {
-          title: 'Lecture 3 · Linear prediction',
+          title: 'Chapter 3 · Linear prediction',
           say: 'Each sample is predicted from the previous eight (blue). What the prediction misses (red) is nearly white: its spectrum is flat.',
           read: (d) => 'error power ' + num(d.sigmaE2, 2) + ' · prediction gain ' + num(d.predictionGain, 1) + ' dB',
           time: { gray: 'hidden signal <i>s</i>[<i>n</i>]', blue: 'prediction', red: 'error <i>e</i>[<i>n</i>]' },
           spec: { gray: 'true <i>P</i>(<i>f</i>)', blue: 'error spectrum: flat, at σ<sub>e</sub><sup>2</sup>' }
         },
         {
-          title: 'Lecture 4 · Signal models',
+          title: 'Chapter 4 · Signal models',
           say: 'The same eight coefficients, read the other way, are a model: white noise in, a signal with this spectrum (blue) out.',
           read: (d) => 'AR(' + ORDER + ') · ' + ORDER + ' parameters · residual power ' + num(d.sigmaE2, 2),
           time: { gray: 'hidden signal <i>s</i>[<i>n</i>]', red: 'residual <i>e</i>[<i>n</i>]' },
           spec: { gray: 'true <i>P</i>(<i>f</i>)', blue: 'model spectrum σ<sub>e</sub><sup>2</sup>/|<i>A</i>(<i>f</i>)|<sup>2</sup>' }
         },
         {
-          title: 'Lecture 5 · Spectrum estimation',
+          title: 'Chapter 5 · Spectrum estimation',
           say: 'From a finite record the raw periodogram (thin) is erratic. Averaging five tapered segments (thick) steadies it, at the cost of broader peaks.',
           read: () => 'periodogram: ' + N + ' samples · Welch: ' + ((N - SEG) / HOP + 1) + ' segments of ' + SEG + ', 50 % overlap',
           time: { gray: 'hidden signal <i>s</i>[<i>n</i>]', blue: 'five tapered segments' },
           spec: { gray: 'true <i>P</i>(<i>f</i>)', thin: 'periodogram', blue: 'Welch average' }
         },
         {
-          title: 'Lecture 6 · Wiener filter',
+          title: 'Chapter 6 · Wiener filter',
           say: 'Given the signal and noise spectra, the optimum filter passes the two peaks and blocks the rest. Its output (blue) recovers the hidden signal.',
           read: (d) => 'error power ' + num(d.sigma2, 3) + ' → ' + num(d.mse, 3) + ' (' + num(10 * Math.log10(d.sigma2 / d.mse), 1) + ' dB better)',
           time: { gray: 'hidden signal <i>s</i>[<i>n</i>]', blue: 'filter output' },
           spec: { blue: 'Wiener response <i>H</i>(<i>f</i>) = <i>P<sub>ss</sub></i>/(<i>P<sub>ss</sub></i> + <i>P<sub>ww</sub></i>)' }
         },
         {
-          title: 'Lecture 7 · Adaptive filter',
+          title: 'Chapter 7 · Adaptive filter',
           say: 'No statistics this time. The filter starts at zero, learns from every sample, and its response (blue) grows toward the optimum for this filter (grey).',
           read: (d) => 'normalized LMS, ' + TAPS + ' taps · error power ' + num(d.first, 2) + ' → ' + num(d.last, 2) + ' over the record',
           time: { gray: 'hidden signal <i>s</i>[<i>n</i>]', blue: 'adaptive output', red: 'error <i>e</i>[<i>n</i>]' },
@@ -806,7 +806,7 @@
 
       /* Draw in CSS pixels at device resolution, so a hairline stays a
          hairline on any display.  Returns null while the figure has no
-         layout yet (a closed lecture); the ResizeObserver below draws it
+         layout yet (a closed chapter); the ResizeObserver below draws it
          as soon as it does. */
       function prepare(canvas) {
         const w = canvas.clientWidth;
@@ -926,7 +926,7 @@
       }
 
       /* The record: what is observed, what is hidden, and what the
-         current lecture takes from it, revealed up to sample `upto`. */
+         current chapter takes from it, revealed up to sample `upto`. */
       function drawRecord(pal, d, upto) {
         const p = prepare(record);
         if (!p) return;
@@ -995,7 +995,7 @@
           ctx.stroke();
         };
 
-        if (lecture === 2) {
+        if (chapter === 2) {
           /* Other records of the same process: the ensemble. */
           ctx.lineWidth = 1;
           ctx.lineJoin = 'round';
@@ -1011,14 +1011,14 @@
           ctx.globalAlpha = 1;
         }
 
-        if (lecture === 3) red(d.resid, ORDER);
-        if (lecture === 4) red(d.resid, ORDER);
-        if (lecture === 7) red(d.error, TAPS);
+        if (chapter === 3) red(d.resid, ORDER);
+        if (chapter === 4) red(d.resid, ORDER);
+        if (chapter === 7) red(d.error, TAPS);
 
-        if (lecture === 1) blue(signal, 0, 2);
-        if (lecture === 3) blue(d.predict, ORDER, 2);
-        if (lecture === 6) blue(d.filtered, 0, 2);
-        if (lecture === 7) blue(d.adaptive, TAPS, 2);
+        if (chapter === 1) blue(signal, 0, 2);
+        if (chapter === 3) blue(d.predict, ORDER, 2);
+        if (chapter === 6) blue(d.filtered, 0, 2);
+        if (chapter === 7) blue(d.adaptive, TAPS, 2);
 
         /* The observed samples, on top of everything they are compared
            with. */
@@ -1033,7 +1033,7 @@
 
         /* Welch's segments: the windows they are cut with, drawn under
            the record as each one is swept. */
-        if (lecture === 5) {
+        if (chapter === 5) {
           ctx.lineWidth = 1.25;
           ctx.lineJoin = 'round';
           ctx.strokeStyle = pal.accent;
@@ -1062,7 +1062,7 @@
         }
       }
 
-      /* The spectrum: what is true, and what the current lecture makes
+      /* The spectrum: what is true, and what the current chapter makes
          of it. */
       function drawSpectrum(pal, d, upto) {
         const p = prepare(spectrum);
@@ -1076,9 +1076,9 @@
         const ph = h - T - B;
         if (pw <= 0 || ph <= 0) return;
 
-        /* Lectures 6 and 7 show a filter response, 0 to 1; the others a
+        /* Chapters 6 and 7 show a filter response, 0 to 1; the others a
            power spectrum in dB. */
-        const linear = lecture >= 6;
+        const linear = chapter >= 6;
         const xAt = (f) => L + (f / 0.5) * pw;
         const yAt = linear
           ? (v) => T + ph * (1 - v)
@@ -1105,9 +1105,9 @@
         ctx.rect(L, T, pw, ph);
         ctx.clip();
 
-        if (!linear && lecture !== 2) polyline(ctx, xAt, yAt, d.psd, pal.axis, 1.5);
+        if (!linear && chapter !== 2) polyline(ctx, xAt, yAt, d.psd, pal.axis, 1.5);
 
-        if (lecture === 1) {
+        if (chapter === 1) {
           /* Two lines, drawn as lines. */
           for (const t of TONES) {
             const x = xAt(t.f);
@@ -1118,14 +1118,14 @@
             ctx.fillStyle = pal.accent;
             ctx.fill();
           }
-        } else if (lecture === 2) {
+        } else if (chapter === 2) {
           polyline(ctx, xAt, yAt, d.psd, pal.accent, 2);
-        } else if (lecture === 3) {
+        } else if (chapter === 3) {
           const y = yAt(d.sigmaE2);
           stroke(ctx, L, y, L + pw, y, pal.accent, 2);
-        } else if (lecture === 4) {
+        } else if (chapter === 4) {
           polyline(ctx, xAt, yAt, d.model, pal.accent, 2);
-        } else if (lecture === 5) {
+        } else if (chapter === 5) {
           ctx.beginPath();
           for (let k = 0; k <= N / 2; k++) {
             const x = xAt(k / N);
@@ -1147,9 +1147,9 @@
             }
             polyline(ctx, xAt, yAt, average, pal.accent, 2);
           }
-        } else if (lecture === 6) {
+        } else if (chapter === 6) {
           polyline(ctx, xAt, yAt, d.wiener, pal.accent, 2);
-        } else if (lecture === 7) {
+        } else if (chapter === 7) {
           polyline(ctx, xAt, yAt, d.optimum, pal.axis, 1.5);
           const n = Math.min(upto, N) - 1;
           if (n >= TAPS) {
@@ -1160,13 +1160,13 @@
         ctx.restore();
 
         /* Labels go on last, over the geometry. */
-        if (lecture === 1) {
+        if (chapter === 1) {
           TONES.forEach((t, i) => {
             const k = Math.round((t.f / 0.5) * GRID);
             symbol(ctx, pal, 'f', String(i + 1), '', xAt(t.f), yAt(d.psd[k]) - 9, 15, pal.text, 'center', pal.surface);
           });
         }
-        if (lecture === 3) {
+        if (chapter === 3) {
           symbol(ctx, pal, 'σ', 'e', '2', L + pw - 5, yAt(d.sigmaE2) - 7, 15, pal.text, 'right', pal.surface);
         }
       }
@@ -1175,7 +1175,7 @@
          State and controls.
          ------------------------------------------------------------------ */
 
-      let lecture = 1;
+      let chapter = 1;
       let snr = SNR_DEFAULT;
       let tick = -1;            /* beats of the sweep; BEATS - 1 is the whole record */
       let held = 0;
@@ -1195,15 +1195,15 @@
       function render() {
         const pal = palette();
         const d = compute(snr);
-        const meta = LECTURES[lecture - 1];
+        const meta = CHAPTERS[chapter - 1];
 
-        lectureSlider.value = String(lecture);
-        lectureSlider.style.setProperty('--cm-t', ((lecture - 1) / 6).toFixed(4));
-        lectureSlider.setAttribute('aria-valuetext', meta.title);
+        chapterSlider.value = String(chapter);
+        chapterSlider.style.setProperty('--cm-t', ((chapter - 1) / 6).toFixed(4));
+        chapterSlider.setAttribute('aria-valuetext', meta.title);
         snrSlider.style.setProperty('--cm-t', ((snr + 10) / 30).toFixed(4));
         snrOut.textContent = num(snr, 0) + ' dB';
-        ticks.forEach((el, i) => el.classList.toggle('is-on', i === lecture - 1));
-        stepBtn.textContent = complete() ? 'Next lecture' : 'Step +' + BEAT + ' samples';
+        ticks.forEach((el, i) => el.classList.toggle('is-on', i === chapter - 1));
+        stepBtn.textContent = complete() ? 'Next chapter' : 'Step +' + BEAT + ' samples';
 
         $('cm-title').textContent = meta.title;
         $('cm-say').textContent = meta.say;
@@ -1226,20 +1226,20 @@
       }
 
       /* One beat: twelve more samples of the record, or the next
-         lecture once the record is complete. */
+         chapter once the record is complete. */
       function advance() {
         if (!complete()) {
           tick += 1;
           return;
         }
-        lecture = (lecture % LECTURES.length) + 1;
+        chapter = (chapter % CHAPTERS.length) + 1;
         tick = 0;
       }
 
-      /* Choosing a lecture shows it whole and stops the tour, so the
+      /* Choosing a chapter shows it whole and stops the tour, so the
          picture stays where it was put. */
-      lectureSlider.addEventListener('input', () => {
-        lecture = parseInt(lectureSlider.value, 10);
+      chapterSlider.addEventListener('input', () => {
+        chapter = parseInt(chapterSlider.value, 10);
         tick = BEATS - 1;
         held = 0;
         setPlaying(false);
@@ -1261,7 +1261,7 @@
       });
 
       resetBtn.addEventListener('click', () => {
-        lecture = 1;
+        chapter = 1;
         tick = BEATS - 1;
         held = 0;
         snr = SNR_DEFAULT;
@@ -1288,7 +1288,7 @@
         requestAnimationFrame(clock);
       }
 
-      /* Redraw whenever the figure gets its size (opening a lecture,
+      /* Redraw whenever the figure gets its size (opening a chapter,
          resizing the window) or the page changes theme. */
       if ('ResizeObserver' in window) {
         const observer = new ResizeObserver(render);
